@@ -1,6 +1,9 @@
 @namespace MudBlazor.Transitions
 
-<snippet-copy data-source="@SourceId">
+<snippet-copy data-source="@SourceId"
+              data-copy-pending="@T("Copying…", "Copie…")"
+              data-copy-success="@T("Copied", "Copié")"
+              data-copy-error="@T("Copy denied", "Copie refusée")">
     <span role="status" aria-live="polite"></span>
     <MudIconButton aria-label="@Label" title="@Label" Ripple="false">
         <MudIcon Class="copy-idle" Icon="@Icons.Material.Outlined.ContentCopy" />
@@ -11,5 +14,5 @@
 
 @code {
     [Parameter, EditorRequired] public string SourceId { get; set; } = "";
-    [Parameter] public string Label { get; set; } = "Copier le code";
+    [Parameter] public string Label { get; set; } = T("Copy code", "Copier le code");
 }

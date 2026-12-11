@@ -25,8 +25,8 @@
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
-    [Parameter] public string? ButtonText { get; set; } = "Draw a number";
-    [Parameter] public string Label { get; set; } = "Number drawn";
+    [Parameter] public string? ButtonText { get; set; } = T("Draw a number", "Tirer un nombre");
+    [Parameter] public string Label { get; set; } = T("Number drawn", "Numéro tiré");
     [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
     [Parameter] public Color Color { get; set; } = Color.Default;
     [Parameter] public int InitialValue { get; set; }

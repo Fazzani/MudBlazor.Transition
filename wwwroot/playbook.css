@@ -72,21 +72,44 @@ body:has(.preview-shell)::after {
     border-radius: 50%;
     color: var(--mud-palette-text-primary);
 }
+.preview-footer {
+    width: min(72rem, 94%);
+    margin-inline: auto;
+    border-top: 1px solid var(--mud-palette-divider);
+    padding-block: 1.25rem;
+    text-align: center;
+    font-size: .875rem;
+    color: var(--mud-palette-text-secondary);
+}
+.language-picker .catalog-tabs .mud-tab { padding-inline: .75rem; }
+.theme-toggle { display: inline-flex; }
 .github-link:hover { background: var(--mud-palette-action-default-hover); }
 .github-link:focus-visible { outline: 2px solid var(--mud-palette-primary); }
 @media (max-width: 30rem) {
     .preview-actions { gap: 0; }
-    .preview-actions .mud-switch .mud-typography {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-    }
+    .motion-preview-controls .language-picker .catalog-tabs .mud-tab { padding-inline: .5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .github-link { transition: scale 160ms ease-out, background-color 160ms ease-out; }
-    .github-link:active { scale: .9; }
+    .preview-shell, .interaction-stage, .setup-preview { transition: background-color 220ms ease; }
+    .github-link, .theme-toggle button { transition: scale 160ms ease-out, background-color 160ms ease-out; }
+    .github-link:active, .theme-toggle button:active { scale: .9; }
+    .github-link svg, .examples-link span { display: inline-block; transition: transform 200ms ease-out; }
+    .github-link:is(:hover, :focus-visible) svg { transform: rotate(-9deg) scale(1.08); }
+    .examples-link:is(:hover, :focus-visible) span { transform: translateX(.3em); }
+    .jump-links a, .examples-link { transition: color 160ms ease, text-underline-offset 160ms ease; text-underline-offset: .1em; }
+    .jump-links a:is(:hover, :focus-visible), .examples-link:is(:hover, :focus-visible) {
+        color: var(--mud-palette-primary);
+        text-underline-offset: .3em;
+    }
+    .interaction-sample, .setup-code pre, .snippet-panel textarea { transition: border-color 180ms ease, background-color 180ms ease; }
+    .interaction-sample:is(:hover, :focus-within), .setup-code pre:is(:hover, :focus-within), .snippet-panel textarea:hover {
+        border-color: color-mix(in srgb, var(--mud-palette-primary) 52%, var(--mud-palette-divider));
+    }
+    .playbook, .snippet-panel textarea, .setup .setup-code { animation: preview-enter 220ms ease-out; }
+    @keyframes preview-enter {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 }
 .jump-links { display: flex; flex-wrap: wrap; }
 .jump-links a:hover, .examples-link:hover { text-decoration: underline; }

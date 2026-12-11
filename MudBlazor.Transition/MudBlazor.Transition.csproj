@@ -3,7 +3,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>MudBlazor.Transitions</RootNamespace>
     <Authors>Fazzani</Authors>
-    <Description>Composants et animations pour MudBlazor, avec prise en charge du mouvement réduit.</Description>
+    <Description>Animated Razor components for MudBlazor with English and French labels, theme support and reduced motion.</Description>
+    <PackageProjectUrl>https://mudblazor-transition.onrender.com/</PackageProjectUrl>
+    <PackageTags>blazor;mudblazor;animation;razor;components</PackageTags>
+    <Copyright>© $([System.DateTime]::UtcNow.Year) Synker</Copyright>
     <RepositoryUrl>https://github.com/Fazzani/MudBlazor.Transition</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Nullable>enable</Nullable>

@@ -5,8 +5,8 @@
     <div class="motion-gallery component-catalog @(Effects ? "catalog-effects" : null)">
         <div class="catalog-story">
             <div class="catalog-controls button-samples">@Button</div>
-            <MotionSwitch Effects="Effects" Label="Désactiver le bouton" @bind-Value="_disabled" Disabled="Disabled" />
-            <p role="status">@(_clicks == 0 ? "Aucune activation" : $"Activations : {_clicks}")</p>
+            <MotionSwitch Effects="Effects" Label="@T("Disable button", "Désactiver le bouton")" @bind-Value="_disabled" Disabled="Disabled" />
+            <p role="status">@(_clicks == 0 ? T("No activations", "Aucune activation") : T($"Activations: {_clicks}", $"Activations : {_clicks}"))</p>
         </div>
     </div>
 }

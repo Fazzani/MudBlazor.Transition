@@ -26,13 +26,13 @@
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
-    [Parameter] public string RunLabel { get; set; } = "Lancer la préparation";
-    [Parameter] public string StopLabel { get; set; } = "Arrêter";
-    [Parameter] public string PendingLabel { get; set; } = "En attente";
-    [Parameter] public string FirstState { get; set; } = "Préparation";
-    [Parameter] public string SecondState { get; set; } = "Vérification";
-    [Parameter] public string ThirdState { get; set; } = "Assemblage";
-    [Parameter] public string SuccessLabel { get; set; } = "Terminé";
+    [Parameter] public string RunLabel { get; set; } = T("Start preparation", "Lancer la préparation");
+    [Parameter] public string StopLabel { get; set; } = T("Stop", "Arrêter");
+    [Parameter] public string PendingLabel { get; set; } = T("Waiting", "En attente");
+    [Parameter] public string FirstState { get; set; } = T("Preparing", "Préparation");
+    [Parameter] public string SecondState { get; set; } = T("Verifying", "Vérification");
+    [Parameter] public string ThirdState { get; set; } = T("Putting it together", "Assemblage");
+    [Parameter] public string SuccessLabel { get; set; } = T("Complete", "Terminé");
 
     /// <summary>Time each thinking message stays visible, clamped to 450–5000 milliseconds.</summary>
     [Parameter] public int StateDurationMs { get; set; } = 1150;

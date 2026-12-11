@@ -27,8 +27,8 @@
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
-    [Parameter] public string Description { get; set; } = "Move the pointer over the card or focus it and use the arrow keys.";
-    [Parameter] public string Label { get; set; } = "Tilting card";
+    [Parameter] public string Description { get; set; } = T("Move the pointer over the card or focus it and use the arrow keys.", "Déplacez le pointeur sur la carte ou utilisez les flèches lorsqu’elle a le focus.");
+    [Parameter] public string Label { get; set; } = T("Tilting card", "Carte inclinable");
     [Parameter] public string? Eyebrow { get; set; }
     [Parameter] public string? Heading { get; set; }
     [Parameter] public string? Caption { get; set; }

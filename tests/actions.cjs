@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 
 module.exports = async function checkActions(page, reduced = false) {
     const area = page.locator('.action-samples');
-    const pro = area.getByRole('button', { name: 'Get Pro', exact: true });
+    const pro = area.getByRole('button', { name: 'Passer à Pro', exact: true });
     await pro.press('Enter');
     await pro.locator('.motion-pro-flash').waitFor({ state: 'attached' });
     const orbit = await pro.locator('.motion-pro-light').evaluate(el => getComputedStyle(el, '::before').animationName);

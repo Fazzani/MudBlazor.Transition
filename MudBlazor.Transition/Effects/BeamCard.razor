@@ -52,11 +52,11 @@
     [Parameter] public int StrokeWidth { get; set; } = 3;
     [Parameter] public EventCallback OnVerify { get; set; }
     [Parameter] public string? Description { get; set; }
-    [Parameter] public string ButtonLabel { get; set; } = "Vérifier";
-    [Parameter] public string PendingLabel { get; set; } = "À vérifier";
-    [Parameter] public string BusyLabel { get; set; } = "Vérification en cours…";
-    [Parameter] public string SuccessLabel { get; set; } = "Vérifié";
-    [Parameter] public string RepeatLabel { get; set; } = "Vérifier à nouveau";
+    [Parameter] public string ButtonLabel { get; set; } = T("Verify", "Vérifier");
+    [Parameter] public string PendingLabel { get; set; } = T("Awaiting verification", "À vérifier");
+    [Parameter] public string BusyLabel { get; set; } = T("Verifying…", "Vérification en cours…");
+    [Parameter] public string SuccessLabel { get; set; } = T("Verified", "Vérifié");
+    [Parameter] public string RepeatLabel { get; set; } = T("Verify again", "Vérifier à nouveau");
 
     private readonly CancellationTokenSource _lifetime = new();
     private int _beamRun;

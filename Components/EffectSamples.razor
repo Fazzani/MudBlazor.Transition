@@ -1,24 +1,26 @@
 @namespace StoreLocator.MotionLab
 
-<InteractionExample Title="Border Beam" Description="Vérifiez l’adresse pour relancer le faisceau et tracer la coche." Effects="Effects" Source="@Beam" />
-<InteractionExample Title="Liquid Glass" Description="Appuyez sur la carte pour faire onduler le verre ou sélectionnez un autre repère." Effects="Effects" Source="@Glass" />
+<InteractionExample Title="@T("Border Beam", "Faisceau sur le contour")" Effects="Effects" Source="@Beam"
+                    Description="@T("Check the address to restart the beam and draw the checkmark.", "Vérifiez l’adresse pour relancer le faisceau et tracer la coche.")" />
+<InteractionExample Title="@T("Liquid Glass", "Verre liquide")" Effects="Effects" Source="@Glass"
+                    Description="@T("Press the map to ripple the glass or select another marker.", "Appuyez sur la carte pour faire onduler le verre ou sélectionnez un autre repère.")" />
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
 
-    private const string Beam = """
+    private static string Beam => $"""
         <BeamCard Continuous="true" DurationMs="1800" StrokeWidth="3" Effects="@Effects"
-                  Description="Point de vente · Lyon Centre"
-                  ButtonLabel="Vérifier l’adresse"
-                  PendingLabel="Adresse à vérifier"
-                  SuccessLabel="Adresse vérifiée" />
+                  Description="{T("Store · Central Lyon", "Point de vente · Lyon Centre")}"
+                  ButtonLabel="{T("Check the address", "Vérifier l’adresse")}"
+                  PendingLabel="{T("Address pending verification", "Adresse à vérifier")}"
+                  SuccessLabel="{T("Address verified", "Adresse vérifiée")}" />
         """;
 
-    private const string Glass = """
+    private static string Glass => $"""
         <LiquidGlassMap GlassThickness="54" Blur="2" Effects="@Effects"
-                        FirstTitle="Lyon Centre"
+                        FirstTitle="{T("Central Lyon", "Lyon Centre")}"
                         FirstDescription="12 rue des Tilleuls · 69002 Lyon"
-                        SecondTitle="Lyon Nord"
+                        SecondTitle="{T("North Lyon", "Lyon Nord")}"
                         SecondDescription="4 place des Jardins · 69004 Lyon" />
         """;
 }

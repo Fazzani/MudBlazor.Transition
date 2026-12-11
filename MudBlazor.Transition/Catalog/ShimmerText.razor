@@ -22,7 +22,7 @@ else
     [Parameter] public bool AutoPlay { get; set; } = true;
     [Parameter] public bool Repeat { get; set; }
     [Parameter] public string? PlayLabel { get; set; }
-    [Parameter] public string PauseLabel { get; set; } = "Mettre en pause";
+    [Parameter] public string PauseLabel { get; set; } = T("Pause", "Mettre en pause");
 
     private bool HasControls => !string.IsNullOrWhiteSpace(PlayLabel);
     private int Duration => Math.Clamp(DurationMs, 250, 30000);

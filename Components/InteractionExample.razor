@@ -7,21 +7,21 @@
     <div class="interaction-stage">
         <ErrorBoundary @key="_revision">
             <ChildContent>@_preview</ChildContent>
-            <ErrorContent>Vérifiez les paramètres de l’exemple.</ErrorContent>
+            <ErrorContent>@T("Check the example parameters.", "Vérifiez les paramètres de l’exemple.")</ErrorContent>
         </ErrorBoundary>
     </div>
     <div class="snippet-panel">
         <header>
             <MotionButton Variant="Variant.Text" Color="Color.Inherit" Effects="Effects" StartIcon="@Icons.Material.Outlined.Code" OnClick="() => _open = !_open"
-                       aria-expanded="@(_open ? "true" : "false")" aria-controls="@_id">@(_open ? "Masquer" : "Code")</MotionButton>
+                       aria-expanded="@(_open ? "true" : "false")" aria-controls="@_id">@(_open ? T("Hide", "Masquer") : "Code")</MotionButton>
             @if (_open)
             {
-                <MotionIconButton Icon="@Icons.Material.Outlined.RestartAlt" Label="Réinitialiser le code" Effects="Effects" OnClick="Reset" />
+                <MotionIconButton Icon="@Icons.Material.Outlined.RestartAlt" Label="@T("Reset code", "Réinitialiser le code")" Effects="Effects" OnClick="Reset" />
             }
             <CopyCodeButton SourceId="@_id" />
         </header>
         <div hidden="@(!_open)">
-            <textarea id="@_id" aria-label="@($"Code de {Title}")" spellcheck="false" maxlength="8000" autocapitalize="off"
+            <textarea id="@_id" aria-label="@T($"Code for {Title}", $"Code de {Title}")" spellcheck="false" maxlength="8000" autocapitalize="off"
                       aria-invalid="@(_error is not null ? "true" : "false")" aria-describedby="@(_id + "-error")"
                       @bind="_code" @bind:event="oninput" @bind:after="Edit"></textarea>
             <p class="snippet-error" id="@(_id + "-error")" role="status">@_error</p>
@@ -76,7 +76,8 @@
         }
         catch (XmlException ex)
         {
-            _error = $"Balise incomplète ou incorrecte vers la ligne {Math.Max(1, ex.LineNumber - 1)}.";
+            var line = Math.Max(1, ex.LineNumber - 1);
+            _error = T($"Incomplete or invalid tag near line {line}.", $"Balise incomplète ou incorrecte vers la ligne {line}.");
         }
         catch (FormatException ex)
         {

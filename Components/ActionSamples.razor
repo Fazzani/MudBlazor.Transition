@@ -1,45 +1,51 @@
 @namespace StoreLocator.MotionLab
 
-<InteractionExample Title="Get Pro button" Description="Survolez le bouton ou donnez-lui le focus pour intensifier le dégradé. Cliquez pour envoyer une impulsion vers le centre." Effects="Effects" Source="@Pro" />
-<InteractionExample Title="Gooey plus menu" Description="Ouvrez le menu puis choisissez une action. Échap le referme sans sélection." Effects="Effects" Source="@Menu" />
-<InteractionExample Title="Spinner to check morph" Description="Lancez la vérification pour voir le cercle se transformer en coche." Effects="Effects" Source="@Spinner" />
-<InteractionExample Title="Thinking states" Description="Suivez les trois étapes de préparation ou interrompez le traitement." Effects="Effects" Source="@Thinking" />
-<InteractionExample Title="Confetti burst" Description="Déclenchez une pluie de confettis. Les morceaux retombent sur le bouton." Effects="Effects" Source="@Confetti" />
-<InteractionExample Title="Matrix dot loader" Description="Arrêtez puis relancez le chargement pour parcourir les quatre motifs." Effects="Effects" Source="@Matrix" />
+<InteractionExample Title="@T("Get Pro button", "Bouton Passer à Pro")" Effects="Effects" Source="@Pro"
+                    Description="@T("Hover over or focus the button to brighten the gradient. Click to send a pulse toward the center.", "Survolez le bouton ou donnez-lui le focus pour intensifier le dégradé. Cliquez pour envoyer une impulsion vers le centre.")" />
+<InteractionExample Title="@T("Gooey plus menu", "Menu extensible")" Effects="Effects" Source="@Menu"
+                    Description="@T("Open the menu and choose an action. Press Escape to close it without choosing.", "Ouvrez le menu puis choisissez une action. Échap le referme sans sélection.")" />
+<InteractionExample Title="@T("Spinner to check morph", "Du cercle à la coche")" Effects="Effects" Source="@Spinner"
+                    Description="@T("Start the check to see the spinner turn into a checkmark.", "Lancez la vérification pour voir le cercle se transformer en coche.")" />
+<InteractionExample Title="@T("Thinking states", "Étapes de préparation")" Effects="Effects" Source="@Thinking"
+                    Description="@T("Follow the three preparation steps or cancel the process.", "Suivez les trois étapes de préparation ou interrompez le traitement.")" />
+<InteractionExample Title="@T("Confetti burst", "Pluie de confettis")" Effects="Effects" Source="@Confetti"
+                    Description="@T("Launch a burst of confetti and watch the pieces fall back onto the button.", "Déclenchez une pluie de confettis. Les morceaux retombent sur le bouton.")" />
+<InteractionExample Title="@T("Matrix dot loader", "Indicateur à points")" Effects="Effects" Source="@Matrix"
+                    Description="@T("Stop and restart loading to cycle through the four patterns.", "Arrêtez puis relancez le chargement pour parcourir les quatre motifs.")" />
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
 
-    private const string Pro = """
+    private static string Pro => $"""
         <GetProButton Size="Size.Medium" OrbitDurationMs="4500"
-                      Disabled="false" Effects="@Effects">Get Pro</GetProButton>
+                      Disabled="false" Effects="@Effects">{T("Get Pro", "Passer à Pro")}</GetProButton>
         """;
-    private const string Menu = """
+    private static string Menu => $"""
         <GooeyPlusMenu Color="Color.Primary"
                        FirstIcon="@Icons.Material.Outlined.Star"
                        SecondIcon="@Icons.Material.Outlined.PushPin"
                        ThirdIcon="@Icons.Material.Outlined.Share"
-                       OpenLabel="Ouvrir les actions" CloseLabel="Fermer les actions"
-                       FirstLabel="Favori" SecondLabel="Épingler" ThirdLabel="Partager"
+                       OpenLabel="{T("Open actions", "Ouvrir les actions")}" CloseLabel="{T("Close actions", "Fermer les actions")}"
+                       FirstLabel="{T("Favorite", "Favori")}" SecondLabel="{T("Pin", "Épingler")}" ThirdLabel="{T("Share", "Partager")}"
                        Effects="@Effects" />
         """;
-    private const string Spinner = """
-        <SpinnerToCheck Title="Vérification de l’adresse"
-                        DurationMs="1650" RunLabel="Vérifier" BusyLabel="Vérification en cours…"
-                        SuccessLabel="Vérification terminée" Effects="@Effects" />
+    private static string Spinner => $"""
+        <SpinnerToCheck Title="{T("Address check", "Vérification de l’adresse")}"
+                        DurationMs="1650" RunLabel="{T("Check", "Vérifier")}" BusyLabel="{T("Checking…", "Vérification en cours…")}"
+                        SuccessLabel="{T("Check complete", "Vérification terminée")}" Effects="@Effects" />
         """;
-    private const string Thinking = """
+    private static string Thinking => $"""
         <ThinkingStates StateDurationMs="1150"
-                        FirstState="Préparation de l’aperçu" SecondState="Vérification des données"
-                        ThirdState="Assemblage du résultat" SuccessLabel="Aperçu prêt" Effects="@Effects" />
+                        FirstState="{T("Preparing the preview", "Préparation de l’aperçu")}" SecondState="{T("Checking the data", "Vérification des données")}"
+                        ThirdState="{T("Building the result", "Assemblage du résultat")}" SuccessLabel="{T("Preview ready", "Aperçu prêt")}" Effects="@Effects" />
         """;
-    private const string Confetti = """
+    private static string Confetti => $"""
         <ConfettiBurst ParticleCount="28" BurstDurationMs="1000"
-                       ButtonText="Lancer les confettis" StatusText="Lancers" Effects="@Effects" />
+                       ButtonText="{T("Launch confetti", "Lancer les confettis")}" StatusText="{T("Launches", "Lancers")}" Effects="@Effects" />
         """;
-    private const string Matrix = """
+    private static string Matrix => $"""
         <MatrixDotLoader Pattern="0" CycleDurationMs="1150"
-                         StartText="Démarrer" StopText="Arrêter" IdleText="En attente"
-                         LoadingText="Chargement en cours…" Effects="@Effects" />
+                         StartText="{T("Start", "Démarrer")}" StopText="{T("Stop", "Arrêter")}" IdleText="{T("Idle", "En attente")}"
+                         LoadingText="{T("Loading…", "Chargement en cours…")}" Effects="@Effects" />
         """;
 }

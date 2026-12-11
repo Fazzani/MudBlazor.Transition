@@ -14,13 +14,13 @@
             </span>
         }
     </div>
-    <p class="confetti-status" role="status">@StatusText&nbsp;: @_count</p>
+    <p class="confetti-status" role="status">@(T($"{StatusText}: {_count}", $"{StatusText}\u00a0: {_count}"))</p>
 </div>
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
-    [Parameter] public string ButtonText { get; set; } = "Celebrate";
-    [Parameter] public string StatusText { get; set; } = "Bursts";
+    [Parameter] public string ButtonText { get; set; } = T("Celebrate", "Célébrer");
+    [Parameter] public string StatusText { get; set; } = T("Bursts", "Lancers");
     [Parameter] public Color Color { get; set; } = Color.Primary;
     [Parameter] public Variant Variant { get; set; } = Variant.Filled;
 

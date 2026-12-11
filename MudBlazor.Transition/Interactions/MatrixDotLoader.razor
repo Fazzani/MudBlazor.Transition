@@ -16,10 +16,10 @@
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
-    [Parameter] public string StartText { get; set; } = "Start";
-    [Parameter] public string StopText { get; set; } = "Stop";
-    [Parameter] public string IdleText { get; set; } = "Ready to load";
-    [Parameter] public string LoadingText { get; set; } = "Loading…";
+    [Parameter] public string StartText { get; set; } = T("Start", "Démarrer");
+    [Parameter] public string StopText { get; set; } = T("Stop", "Arrêter");
+    [Parameter] public string IdleText { get; set; } = T("Ready to load", "Prêt à charger");
+    [Parameter] public string LoadingText { get; set; } = T("Loading…", "Chargement…");
     [Parameter] public Color Color { get; set; } = Color.Primary;
     [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
 

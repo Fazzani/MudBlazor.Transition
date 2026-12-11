@@ -20,20 +20,51 @@ async function checkBeam(page, selector) {
 async function checkNavigation(page) {
     await page.goto(origin);
     await page.getByRole('heading', { name: 'MudBlazor.Transition', exact: true, level: 1 }).waitFor();
+    const nav = page.getByRole('navigation');
+    const language = page.locator('.language-picker');
+    await page.locator('html[lang=en]').waitFor();
+    await language.getByRole('tab', { name: 'EN', selected: true }).waitFor();
+    assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Home', 'Interactions']);
+    await page.getByRole('tab', { name: 'NuGet package', selected: true }).waitFor();
+    const install = page.locator('#Terminal');
+    assert.equal((await install.textContent()).trim(), 'dotnet add package MudBlazor.Transition');
+    await page.getByText(`© ${new Date().getUTCFullYear()} Synker`, { exact: true }).waitFor();
+
+    const theme = page.locator('.theme-toggle');
+    await theme.getByRole('button', { name: 'Switch to light mode' }).press('Enter');
+    await page.locator('.preview-shell[data-theme=light]').waitFor();
+    await page.reload();
+    await page.locator('.preview-shell[data-theme=light]').waitFor();
+    await theme.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await page.locator('.preview-shell[data-theme=dark]').waitFor();
+
+    const interactions = nav.getByRole('tab', { name: 'Interactions', exact: true });
+    await interactions.click();
+    await page.waitForURL('**/interactions');
+    await page.getByRole('heading', { name: 'Get Pro button', exact: true }).waitFor();
+    await language.getByRole('tab', { name: 'FR' }).click();
+    await page.locator('html[lang=fr]').waitFor();
+    assert.equal(new URL(page.url()).pathname, '/interactions');
+    await page.reload();
+    await page.locator('html[lang=fr]').waitFor();
+    await language.getByRole('tab', { name: 'FR', selected: true }).waitFor();
+    await page.getByRole('heading', { name: 'Bouton Passer à Pro', exact: true }).waitFor();
+    await nav.getByRole('tab', { name: 'Accueil' }).click();
+    await page.waitForURL(origin + '/');
+    await page.locator('.setup').waitFor();
+
     const repository = page.getByRole('link', { name: /Dépôt GitHub/ });
     assert.equal(await repository.getAttribute('href'), 'https://github.com/Fazzani/MudBlazor.Transition');
     assert.equal(await repository.getAttribute('target'), '_blank');
     await repository.locator('svg').waitFor();
-    const nav = page.getByRole('navigation');
     assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Accueil', 'Interactions']);
     assert.equal(await page.locator('.interaction-sample').count(), 0);
     const nuget = page.getByRole('tab', { name: 'Paquet NuGet' });
     await page.getByRole('tab', { name: 'Paquet NuGet', selected: true }).waitFor();
-    const install = page.locator('#PowerShell');
-    assert.match(await install.textContent(), /dotnet add package MudBlazor\.Transition/);
-    assert.match(await install.textContent(), /RestoreAdditionalProjectSources/);
+    assert.equal((await install.textContent()).trim(), 'dotnet add package MudBlazor.Transition');
     await page.getByRole('tab', { name: 'Projet local' }).click();
-    await page.locator('#Terminal').waitFor();
+    await install.waitFor({ state: 'detached' });
+    await page.locator('#local-project').waitFor();
     await nuget.click();
     await install.waitFor();
     const blocks = page.locator('.setup-code pre');
@@ -65,7 +96,7 @@ async function checkNavigation(page) {
         assert.equal(await samples.locator('.snippet-panel').count(), count);
     }
     assert.equal(await page.getByRole('heading', { name: 'Transitions MudBlazor', exact: true }).count(), 0);
-    console.log('Navigation : accueil, exemples et code réunis dans Interactions');
+    console.log('Navigation : accueil, installation, choix et persistance de la langue et du thème');
 }
 
 async function checkCatalog(page) {
@@ -147,7 +178,8 @@ async function checkCatalog(page) {
     const darkBackdrop = await backdrop();
     assert.match(darkBackdrop, /radial-gradient/);
     const dark = await bodyColor();
-    await page.getByText('Thème sombre', { exact: true }).click();
+    const theme = page.locator('.theme-toggle');
+    await theme.getByRole('button', { name: 'Passer au thème clair' }).click();
     await page.waitForFunction(oldColor => getComputedStyle(document.querySelector('main')).color !== oldColor, dark);
     assert.notEqual(await backdrop(), darkBackdrop);
     assert.equal(await page.locator('.interaction-sample .snippet-error:not(:empty)').count(), 0);
@@ -160,7 +192,7 @@ async function checkCatalog(page) {
             Math.abs(track.top + track.height / 2 - slider.top - slider.height / 2) < 1;
     });
     assert.equal(await pill.isVisible(), true);
-    await page.getByText('Thème sombre', { exact: true }).click();
+    await theme.getByRole('button', { name: 'Passer au thème sombre' }).click();
     await page.waitForFunction(oldColor => getComputedStyle(document.querySelector('main')).color === oldColor, dark);
     console.log('Composants : variantes, désactivation, saisie, sélection, onglets, progression, thème clair/sombre');
 }
@@ -225,6 +257,9 @@ async function checkReducedMotion(browser) {
     });
     page.setDefaultTimeout(8000);
     await page.goto(`${origin}/interactions`);
+    await page.locator('html[lang=en]').waitFor();
+    await page.locator('.language-picker').getByRole('tab', { name: 'FR' }).tap();
+    await page.locator('html[lang=fr]').waitFor();
     await page.getByRole('heading', { name: 'Interactions', exact: true, level: 1 }).waitFor();
     await require('./actions.cjs')(page, true);
     await page.getByRole('button', { name: 'Vérifier l’adresse', exact: true }).tap();

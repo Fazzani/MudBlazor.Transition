@@ -22,12 +22,12 @@
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
-    [Parameter] public string TextLabel { get; set; } = "Nom";
-    [Parameter] public string SelectLabel { get; set; } = "Choix";
+    [Parameter] public string TextLabel { get; set; } = T("Name", "Nom");
+    [Parameter] public string SelectLabel { get; set; } = T("Choice", "Choix");
     [Parameter] public string Options { get; set; } = "";
     [Parameter] public string? InitialSelection { get; set; }
-    [Parameter] public string EmptyText { get; set; } = "Aperçu";
-    [Parameter] public string CheckLabel { get; set; } = "Afficher le choix dans l’aperçu";
+    [Parameter] public string EmptyText { get; set; } = T("Preview", "Aperçu");
+    [Parameter] public string CheckLabel { get; set; } = T("Show the choice in the preview", "Afficher le choix dans l’aperçu");
 
     private string? _text;
     private string? _selection;

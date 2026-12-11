@@ -1,85 +1,70 @@
 @page "/"
 @namespace StoreLocator.MotionLab
 
-<PageTitle>Installation · MudBlazor.Transition</PageTitle>
+<PageTitle>@T("Getting started", "Installation") · MudBlazor.Transition</PageTitle>
 <main class="playbook setup">
     <h1>MudBlazor.Transition</h1>
-    <p>Ajoutez des interactions animées à votre application Blazor avec MudBlazor 9.15 et .NET 10. Les composants reprennent votre thème et respectent la préférence de mouvement réduit.</p>
-    <a class="examples-link" href="interactions">Explorer les interactions <span aria-hidden="true">→</span></a>
+    <p>@T("Add animated interactions to your Blazor app with MudBlazor 9.15 and .NET 10. Components use your theme and respect reduced motion preferences.", "Ajoutez des interactions animées à votre application Blazor avec MudBlazor 9.15 et .NET 10. Les composants reprennent votre thème et respectent la préférence de mouvement réduit.")</p>
+    <a class="examples-link" href="interactions">@T("Explore interactions", "Explorer les interactions") <span aria-hidden="true">→</span></a>
 
-    <h2>1. Installer la bibliothèque</h2>
-    <MotionTabs FirstTab="Paquet NuGet" SecondTab="Projet local">
+    <h2>1. @T("Install the library", "Installer la bibliothèque")</h2>
+    <MotionTabs FirstTab="@T("NuGet package", "Paquet NuGet")" SecondTab="@T("Local project", "Projet local")">
         <FirstPanel>
-            <p>Le paquet <a class="examples-link" href="https://github.com/Fazzani/MudBlazor.Transition/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">MudBlazor.Transition 0.1.0</a> est disponible sur GitHub Releases. Il n’est pas publié sur NuGet.org.</p>
-            <p>Ouvrez PowerShell dans le dossier du projet Blazor avec la <a class="examples-link" href="https://cli.github.com/" target="_blank" rel="noopener noreferrer">CLI GitHub</a> installée. Ce script télécharge le paquet, vérifie son empreinte SHA-256 et conserve vos sources NuGet.</p>
-            @Snippet("PowerShell", NuGetSetup)
+            <p>@T("Run this command in your Blazor project folder to install the package from", "Dans le dossier du projet Blazor, lancez cette commande pour installer le paquet depuis") <a class="examples-link" href="https://www.nuget.org/packages/MudBlazor.Transition/">NuGet.org</a>.</p>
+            @Snippet("Terminal", "dotnet add package MudBlazor.Transition")
         </FirstPanel>
         <SecondPanel>
-            <p>Pour développer la bibliothèque avec votre application, référencez le projet Razor à la place du paquet. Adaptez le chemin au dossier où vous avez cloné le dépôt.</p>
-            @Snippet("Terminal", "dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj")
+            <p>@T("To work on the library alongside your app, reference the Razor project. Adjust the path to your local clone.", "Pour développer la bibliothèque avec votre application, référencez le projet Razor. Adaptez le chemin au dossier où vous avez cloné le dépôt.")</p>
+            @Snippet("Terminal", "dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj", "local-project")
         </SecondPanel>
     </MotionTabs>
 
-    <h2>2. Configurer MudBlazor</h2>
-    <p>Dans une Blazor Web App en mode serveur interactif, vérifiez les lignes suivantes. Conservez les services déjà enregistrés.</p>
+    <h2>2. @T("Configure MudBlazor", "Configurer MudBlazor")</h2>
+    <p>@T("For a Blazor Web App with interactive server rendering, check the following lines. Keep your existing services.", "Dans une Blazor Web App en mode serveur interactif, vérifiez les lignes suivantes. Conservez les services déjà enregistrés.")</p>
     @Snippet("Program.cs", ProgramSetup)
     @Snippet("_Imports.razor", "@using MudBlazor\n@using MudBlazor.Transitions\n@using static Microsoft.AspNetCore.Components.Web.RenderMode")
-    <p>Placez les fournisseurs une seule fois dans le layout interactif, avant <code>@@Body</code>.</p>
+    <p>@T("Add the providers once in your interactive layout, before", "Placez les fournisseurs une seule fois dans le layout interactif, avant") <code>@@Body</code>.</p>
     @Snippet("MainLayout.razor", "<MudThemeProvider />\n<MudPopoverProvider />\n<MudDialogProvider />\n<MudSnackbarProvider />")
 
-    <h2>3. Charger les styles et les scripts</h2>
-    <p>Dans <code>App.razor</code>, chargez les styles après ceux de MudBlazor. Activez le rendu interactif sur <code>Routes</code> et conservez un seul chargement de chaque script.</p>
+    <h2>3. @T("Load styles and scripts", "Charger les styles et les scripts")</h2>
+    <p>@T("In", "Dans") <code>App.razor</code>, @T("load the library styles after MudBlazor’s. Enable interactive rendering on", "chargez les styles après ceux de MudBlazor. Activez le rendu interactif sur") <code>Routes</code> @T("and load each script only once.", "et conservez un seul chargement de chaque script.")</p>
     @Snippet("App.razor", AssetsSetup)
 
-    <h2>4. Essayer un composant</h2>
-    <p>Copiez cet extrait dans une page Razor et cliquez sur le cœur. Passez <code>Effects</code> à <code>false</code> pour garder le changement d’état sans animation.</p>
-    @Snippet("Exemple.razor", FirstExample)
+    <h2>4. @T("Try a component", "Essayer un composant")</h2>
+    <p>@T("Copy this snippet into a Razor page and click the heart. Set", "Copiez cet extrait dans une page Razor et cliquez sur le cœur. Passez") <code>Effects</code> @T("to", "à") <code>false</code> @T("to keep the state change without the animation.", "pour garder le changement d’état sans animation.")</p>
+    @Snippet(T("Example.razor", "Exemple.razor"), FirstExample)
     <div class="setup-preview">@SnippetRenderer.Parse(FirstExample)</div>
 </main>
 
 @code {
-    private RenderFragment Snippet(string file, string source) => @<div class="setup-code">
+    private RenderFragment Snippet(string file, string source, string? id = null) => @<div class="setup-code">
         <header>@file</header>
-        <pre><code id="@file">@source</code><CopyCodeButton SourceId="@file" /></pre>
+        <pre><code id="@(id ?? file)">@source</code><CopyCodeButton SourceId="@(id ?? file)" /></pre>
     </div>;
 
-    private const string NuGetSetup = """
-        $version = '0.1.0'
-        $package = "MudBlazor.Transition.$version.nupkg"
-        $feed = Join-Path $PWD ".local/nuget/$version"
-        gh release download "v$version" --repo Fazzani/MudBlazor.Transition `
-            --pattern $package --pattern SHA256SUMS --dir $feed --skip-existing
-        if ($LASTEXITCODE) { throw 'Échec du téléchargement' }
-        $hash = (Get-FileHash (Join-Path $feed $package) -Algorithm SHA256).Hash
-        if ((Get-Content (Join-Path $feed SHA256SUMS)) -notcontains "$hash  $package") {
-            throw 'Empreinte SHA-256 incorrecte'
-        }
-        dotnet add package MudBlazor.Transition --version $version --no-restore
-        dotnet restore "-p:RestoreAdditionalProjectSources=$feed"
-        """;
-    private const string ProgramSetup = """
+    private static string ProgramSetup => $"""
         using MudBlazor.Services;
 
-        // Avant builder.Build()
+        // {T("Before", "Avant")} builder.Build()
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         builder.Services.AddMudServices();
 
-        // Avant app.Run()
+        // {T("Before", "Avant")} app.Run()
         app.MapStaticAssets();
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
         """;
-    private const string AssetsSetup = """
-        <!-- Dans <head> -->
+    private static string AssetsSetup => $"""
+        <!-- {T("In", "Dans")} <head> -->
         <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
         <link rel="stylesheet" href="_content/MudBlazor.Transition/transition.css" />
 
-        <!-- Dans <body> -->
+        <!-- {T("In", "Dans")} <body> -->
         <Routes @rendermode="InteractiveServer" />
         <script src="@Assets["_framework/blazor.web.js"]"></script>
         <script src="_content/MudBlazor/MudBlazor.min.js"></script>
         <script type="module" src="_content/MudBlazor.Transition/transition.js"></script>
         """;
-    private const string FirstExample = """
-        <LikeButton Variant="Variant.Outlined" Color="Color.Primary" Effects="true">J’aime</LikeButton>
+    private static string FirstExample => $"""
+        <LikeButton Variant="Variant.Outlined" Color="Color.Primary" Effects="true">{T("Like", "J’aime")}</LikeButton>
         """;
 }

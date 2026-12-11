@@ -1,6 +1,8 @@
 @namespace StoreLocator.MotionLab
 @inherits LayoutComponentBase
+@using Microsoft.JSInterop
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <MudThemeProvider Theme="@PreviewTheme" IsDarkMode="_dark" ObserveSystemDarkModeChange="false" />
 <MudPopoverProvider />
@@ -15,22 +17,46 @@
 
 <div class="preview-shell" data-theme="@(_dark ? "dark" : "light")">
     <div class="motion-preview-controls">
-        <nav aria-label="Playbook MudBlazor">
-            <MotionTabs FirstTab="Accueil" SecondTab="Interactions" ActiveIndex="PageIndex" ActiveIndexChanged="Navigate" />
+        <nav aria-label="@T("Main navigation", "Navigation principale")">
+            <MotionTabs FirstTab="@T("Home", "Accueil")" SecondTab="Interactions" ActiveIndex="PageIndex" ActiveIndexChanged="Navigate" />
         </nav>
         <div class="preview-actions">
-            <MotionSwitch @bind-Value="_dark" Label="Thème sombre" />
+            <div class="language-picker" role="group" aria-label="@T("Language", "Langue")" title="English / Français">
+                <MotionTabs FirstTab="EN" SecondTab="FR" ActiveIndex="@(IsFrench ? 1 : 0)" ActiveIndexChanged="ChangeLanguage" />
+            </div>
+            <span class="theme-toggle">
+                <MotionIconButton Icon="@(_dark ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)"
+                                  Label="@(_dark ? T("Switch to light mode", "Passer au thème clair") : T("Switch to dark mode", "Passer au thème sombre"))"
+                                  OnClick="ToggleTheme" />
+            </span>
             <a class="github-link" href="https://github.com/Fazzani/MudBlazor.Transition" target="_blank" rel="noopener noreferrer"
-               aria-label="Dépôt GitHub de MudBlazor.Transition (nouvel onglet)" title="Voir le dépôt GitHub">
+               aria-label="@T("MudBlazor.Transition GitHub repository (new tab)", "Dépôt GitHub de MudBlazor.Transition (nouvel onglet)")" title="@T("View on GitHub", "Voir le dépôt GitHub")">
                 <MudIcon Icon="@Icons.Custom.Brands.GitHub" />
             </a>
         </div>
     </div>
     @Body
+    <footer class="preview-footer">© @DateTime.UtcNow.Year Synker</footer>
 </div>
 
 @code {
     private int PageIndex => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath == "/" ? 0 : 1;
+
+    protected override async Task OnInitializedAsync() =>
+        _dark = await JS.InvokeAsync<bool>("previewPreferences.isDark");
+
+    private async Task ToggleTheme()
+    {
+        _dark = !_dark;
+        await JS.InvokeVoidAsync("previewPreferences.setDark", _dark);
+    }
+
+    private async Task ChangeLanguage(int? index)
+    {
+        if (index is null || (index == 1) == IsFrench) return;
+        await JS.InvokeVoidAsync("previewPreferences.setLanguage", index == 1 ? "fr" : "en");
+        Navigation.Refresh(forceReload: true);
+    }
 
     private void Navigate(int? index)
     {

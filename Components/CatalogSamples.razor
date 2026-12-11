@@ -1,30 +1,30 @@
 @namespace StoreLocator.MotionLab
 @using Microsoft.AspNetCore.Components
 
-<InteractionExample Title="Shimmer Text" Description="Lancez le reflet sur les lettres. Mettez-le en pause et reprenez le mouvement au même endroit."
-                    Effects="Effects" Source="@Shimmer" />
-<InteractionExample Title="Switch" Description="Basculez l’interrupteur pour voir le curseur rebondir en fin de course."
-                    Effects="Effects" Source="@Switch" />
-<InteractionExample Title="Bouton plein" Description="Chaque activation déclenche une vague lumineuse et souligne le bord du bouton."
-                    Effects="Effects" Source="@FilledButton" />
-<InteractionExample Title="Bouton contour" Description="Activez le bouton pour faire circuler la lumière sur le contour."
-                    Effects="Effects" Source="@OutlinedButton" />
-<InteractionExample Title="Bouton texte" Description="Activez le bouton pour faire passer un reflet sur le libellé."
-                    Effects="Effects" Source="@TextButton" />
-<InteractionExample Title="Saisie" Description="Saisissez un nom, choisissez une ville, puis affichez-la ou masquez-la dans l’aperçu."
-                    Effects="Effects" Source="@Fields" />
-<InteractionExample Title="Onglets" Description="Changez d’onglet pour voir la capsule glisser sous le libellé actif."
-                    Effects="Effects" Source="@Tabs" />
-<InteractionExample Title="Progression" Description="Avancez par étapes jusqu’à la confirmation, puis réinitialisez."
-                    Effects="Effects" Source="@Progress" />
+<InteractionExample Title="@T("Shimmer text", "Reflet sur le texte")" Effects="Effects" Source="@Shimmer"
+                    Description="@T("Start the shimmer across the letters. Pause and resume it from the same spot.", "Lancez le reflet sur les lettres. Mettez-le en pause et reprenez le mouvement au même endroit.")" />
+<InteractionExample Title="@T("Switch", "Interrupteur")" Effects="Effects" Source="@Switch"
+                    Description="@T("Toggle the switch to see the thumb bounce at the end of its travel.", "Basculez l’interrupteur pour voir le curseur rebondir en fin de course.")" />
+<InteractionExample Title="@T("Filled button", "Bouton plein")" Effects="Effects" Source="@FilledButton"
+                    Description="@T("Each press sends a wave of light across the button and highlights its edge.", "Chaque activation déclenche une vague lumineuse et souligne le bord du bouton.")" />
+<InteractionExample Title="@T("Outlined button", "Bouton contour")" Effects="Effects" Source="@OutlinedButton"
+                    Description="@T("Press the button to send light around its outline.", "Activez le bouton pour faire circuler la lumière sur le contour.")" />
+<InteractionExample Title="@T("Text button", "Bouton texte")" Effects="Effects" Source="@TextButton"
+                    Description="@T("Press the button to sweep a highlight across the label.", "Activez le bouton pour faire passer un reflet sur le libellé.")" />
+<InteractionExample Title="@T("Form fields", "Saisie")" Effects="Effects" Source="@Fields"
+                    Description="@T("Enter a name and choose a city, then show or hide the city in the preview.", "Saisissez un nom, choisissez une ville, puis affichez-la ou masquez-la dans l’aperçu.")" />
+<InteractionExample Title="@T("Tabs", "Onglets")" Effects="Effects" Source="@Tabs"
+                    Description="@T("Switch tabs to see the highlight slide under the active label.", "Changez d’onglet pour voir la capsule glisser sous le libellé actif.")" />
+<InteractionExample Title="@T("Progress", "Progression")" Effects="Effects" Source="@Progress"
+                    Description="@T("Advance one step at a time until the confirmation appears, then reset.", "Avancez par étapes jusqu’à la confirmation, puis réinitialisez.")" />
 
 @code {
     [Parameter] public bool Effects { get; set; }
 
-    private const string Shimmer = """
+    private static string Shimmer => $"""
         <ShimmerText DurationMs="2400" Repeat="true" AutoPlay="false"
-                     PlayLabel="Lancer le reflet" PauseLabel="Mettre en pause" Effects="@Effects">
-            Préparation de la prochaine étape
+                     PlayLabel="{T("Start shimmer", "Lancer le reflet")}" PauseLabel="{T("Pause", "Mettre en pause")}" Effects="@Effects">
+            {T("Preparing the next step", "Préparation de la prochaine étape")}
         </ShimmerText>
         """;
 
@@ -32,34 +32,34 @@
         <MotionSwitch Label="Notifications" Value="true" Color="Color.Primary" Effects="@Effects" />
         """;
 
-    private const string FilledButton = """
+    private static string FilledButton => $"""
         <MotionButton Variant="Variant.Filled" Color="Color.Primary"
-                      Disabled="false" ShowControls="true" Effects="@Effects">Plein</MotionButton>
+                      Disabled="false" ShowControls="true" Effects="@Effects">{T("Filled", "Plein")}</MotionButton>
         """;
 
-    private const string OutlinedButton = """
+    private static string OutlinedButton => $"""
         <MotionButton Variant="Variant.Outlined" Color="Color.Inherit"
-                      Disabled="false" ShowControls="true" Effects="@Effects">Contour</MotionButton>
+                      Disabled="false" ShowControls="true" Effects="@Effects">{T("Outlined", "Contour")}</MotionButton>
         """;
 
-    private const string TextButton = """
+    private static string TextButton => $"""
         <MotionButton Variant="Variant.Text" Color="Color.Inherit"
-                      Disabled="false" ShowControls="true" Effects="@Effects">Texte</MotionButton>
+                      Disabled="false" ShowControls="true" Effects="@Effects">{T("Text", "Texte")}</MotionButton>
         """;
 
-    private const string Fields = """
-        <MotionFields TextLabel="Nom du point de vente" SelectLabel="Ville" Options="Lyon|Nantes|Lille"
-                      InitialSelection="Lyon" EmptyText="Point de vente" CheckLabel="Afficher la ville dans l’aperçu" Effects="@Effects" />
+    private static string Fields => $"""
+        <MotionFields TextLabel="{T("Store name", "Nom du point de vente")}" SelectLabel="{T("City", "Ville")}" Options="Lyon|Nantes|Lille"
+                      InitialSelection="Lyon" EmptyText="{T("Store", "Point de vente")}" CheckLabel="{T("Show city in preview", "Afficher la ville dans l’aperçu")}" Effects="@Effects" />
         """;
 
-    private const string Tabs = """
-        <MotionTabs FirstTab="Horaires" FirstContent="Du lundi au vendredi, de 9 h à 18 h."
-                    SecondTab="Accès" SecondContent="Entrée côté place du Marché."
-                    ThirdTab="Contact" ThirdContent="Accueil au rez-de-chaussée." Effects="@Effects" />
+    private static string Tabs => $"""
+        <MotionTabs FirstTab="{T("Opening hours", "Horaires")}" FirstContent="{T("Monday to Friday, 9 am to 6 pm.", "Du lundi au vendredi, de 9 h à 18 h.")}"
+                    SecondTab="{T("Access", "Accès")}" SecondContent="{T("Entrance on Place du Marché.", "Entrée côté place du Marché.")}"
+                    ThirdTab="Contact" ThirdContent="{T("Reception on the ground floor.", "Accueil au rez-de-chaussée.")}" Effects="@Effects" />
         """;
 
-    private const string Progress = """
-        <MotionProgress Step="25" Color="Color.Primary" ButtonLabel="Avancer de 25 %" ResetLabel="Réinitialiser"
-                        ProgressLabel="Progression de l’aperçu" SuccessMessage="Aperçu prêt" Effects="@Effects" />
+    private static string Progress => $"""
+        <MotionProgress Step="25" Color="Color.Primary" ButtonLabel="{T("Advance by 25%", "Avancer de 25 %")}" ResetLabel="{T("Reset", "Réinitialiser")}"
+                        ProgressLabel="{T("Preview progress", "Progression de l’aperçu")}" SuccessMessage="{T("Preview ready", "Aperçu prêt")}" Effects="@Effects" />
         """;
 }

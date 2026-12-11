@@ -18,10 +18,10 @@
     [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public int Step { get; set; } = 25;
     [Parameter] public Color Color { get; set; } = Color.Primary;
-    [Parameter] public string ButtonLabel { get; set; } = "Avancer";
-    [Parameter] public string ResetLabel { get; set; } = "Réinitialiser";
-    [Parameter] public string SuccessMessage { get; set; } = "Terminé";
-    [Parameter] public string ProgressLabel { get; set; } = "Progression";
+    [Parameter] public string ButtonLabel { get; set; } = T("Advance", "Avancer");
+    [Parameter] public string ResetLabel { get; set; } = T("Reset", "Réinitialiser");
+    [Parameter] public string SuccessMessage { get; set; } = T("Complete", "Terminé");
+    [Parameter] public string ProgressLabel { get; set; } = T("Progress", "Progression");
     [Parameter] public EventCallback<int> ProgressChanged { get; set; }
 
     private int _progress;

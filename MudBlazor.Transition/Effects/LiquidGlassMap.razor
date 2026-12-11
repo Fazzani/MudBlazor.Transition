@@ -42,11 +42,11 @@
     [Parameter] public string? FirstDescription { get; set; }
     [Parameter, EditorRequired] public string SecondTitle { get; set; } = string.Empty;
     [Parameter] public string? SecondDescription { get; set; }
-    [Parameter] public string CloseLabel { get; set; } = "Fermer la fiche";
+    [Parameter] public string CloseLabel { get; set; } = T("Close details", "Fermer la fiche");
     [Parameter] public int GlassThickness { get; set; } = 54;
     [Parameter] public int Blur { get; set; } = 2;
     [Parameter] public EventCallback<string> OnSelect { get; set; }
-    [Parameter] public string EffectLabel { get; set; } = "Effet verre";
+    [Parameter] public string EffectLabel { get; set; } = T("Glass effect", "Effet verre");
 
     private MudIconButton? _firstPin;
     private MudIconButton? _secondPin;

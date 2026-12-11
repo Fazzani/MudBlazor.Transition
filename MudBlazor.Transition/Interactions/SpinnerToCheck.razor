@@ -26,12 +26,12 @@
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
-    [Parameter] public string Title { get; set; } = "Vérification de l’adresse";
-    [Parameter] public string RunLabel { get; set; } = "Vérifier";
-    [Parameter] public string CancelLabel { get; set; } = "Annuler";
-    [Parameter] public string PendingLabel { get; set; } = "En attente de vérification";
-    [Parameter] public string BusyLabel { get; set; } = "Vérification en cours…";
-    [Parameter] public string SuccessLabel { get; set; } = "Vérification terminée";
+    [Parameter] public string Title { get; set; } = T("Address verification", "Vérification de l’adresse");
+    [Parameter] public string RunLabel { get; set; } = T("Verify", "Vérifier");
+    [Parameter] public string CancelLabel { get; set; } = T("Cancel", "Annuler");
+    [Parameter] public string PendingLabel { get; set; } = T("Awaiting verification", "En attente de vérification");
+    [Parameter] public string BusyLabel { get; set; } = T("Verifying…", "Vérification en cours…");
+    [Parameter] public string SuccessLabel { get; set; } = T("Verification complete", "Vérification terminée");
 
     /// <summary>Length of a verification run, clamped to 650–5000 milliseconds.</summary>
     [Parameter] public int DurationMs { get; set; } = 1650;

@@ -30,11 +30,11 @@
 
 @code {
     [Parameter] public bool Effects { get; set; } = true;
-    [Parameter] public string Description { get; set; } = "Drag the image or activate it to move it to the other slot.";
-    [Parameter] public string Label { get; set; } = "Move image";
-    [Parameter] public string TargetText { get; set; } = "Drop here";
-    [Parameter] public string StartStatus { get; set; } = "Image in the starting slot";
-    [Parameter] public string PlacedStatus { get; set; } = "Image placed";
+    [Parameter] public string Description { get; set; } = T("Drag the image or activate it to move it to the other slot.", "Glissez l’image vers l’autre zone ou activez-la pour la déplacer.");
+    [Parameter] public string Label { get; set; } = T("Move image", "Déplacer l’image");
+    [Parameter] public string TargetText { get; set; } = T("Drop here", "Déposer ici");
+    [Parameter] public string StartStatus { get; set; } = T("Image in the starting slot", "Image dans la zone de départ");
+    [Parameter] public string PlacedStatus { get; set; } = T("Image placed", "Image déposée");
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

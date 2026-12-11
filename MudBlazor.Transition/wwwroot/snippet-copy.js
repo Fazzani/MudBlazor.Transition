@@ -13,12 +13,12 @@ customElements.define('snippet-copy', class extends HTMLElement {
         if (!event.target.closest('button') || this.dataset.state === 'pending') return;
         clearTimeout(this.timer);
         const source = document.getElementById(this.dataset.source);
-        this.setStatus('pending', 'Copie…');
+        this.setStatus('pending', this.dataset.copyPending ?? 'Copying…');
         try {
             await navigator.clipboard.writeText(source.value ?? source.textContent);
-            this.setStatus('ok', 'Copié');
+            this.setStatus('ok', this.dataset.copySuccess ?? 'Copied');
         } catch {
-            this.setStatus('error', 'Copie refusée');
+            this.setStatus('error', this.dataset.copyError ?? 'Copy denied');
             source?.select?.();
         }
         this.timer = setTimeout(() => this.setStatus('idle', ''), 2000);

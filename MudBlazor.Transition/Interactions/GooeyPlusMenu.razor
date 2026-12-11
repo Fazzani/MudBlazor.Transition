@@ -43,11 +43,11 @@
 @code {
     [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public Color Color { get; set; } = Color.Primary;
-    [Parameter] public string OpenLabel { get; set; } = "Ouvrir les actions";
-    [Parameter] public string CloseLabel { get; set; } = "Fermer les actions";
-    [Parameter] public string FirstLabel { get; set; } = "Ajouter aux favoris";
-    [Parameter] public string SecondLabel { get; set; } = "Épingler";
-    [Parameter] public string ThirdLabel { get; set; } = "Partager";
+    [Parameter] public string OpenLabel { get; set; } = T("Open actions", "Ouvrir les actions");
+    [Parameter] public string CloseLabel { get; set; } = T("Close actions", "Fermer les actions");
+    [Parameter] public string FirstLabel { get; set; } = T("Add to favorites", "Ajouter aux favoris");
+    [Parameter] public string SecondLabel { get; set; } = T("Pin", "Épingler");
+    [Parameter] public string ThirdLabel { get; set; } = T("Share", "Partager");
     [Parameter] public string FirstIcon { get; set; } = Icons.Material.Outlined.Star;
     [Parameter] public string SecondIcon { get; set; } = Icons.Material.Outlined.PushPin;
     [Parameter] public string ThirdIcon { get; set; } = Icons.Material.Outlined.Share;

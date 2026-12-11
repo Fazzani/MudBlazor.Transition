@@ -12,7 +12,9 @@ Des composants Razor animés pour MudBlazor. Une capsule suit l’onglet actif, 
 
 ## Essayer un composant
 
-Dans [Boutons et formulaires](https://mudblazor-transition.onrender.com/interactions#controles), ouvrez **Code** sous **Shimmer Text**. Remplacez `DurationMs="2400"` par `DurationMs="4000"`, puis lancez le reflet. **Copier le code** récupère votre version.
+Le site s’ouvre en anglais. Choisissez **FR** dans l’en-tête pour afficher les exemples en français. Le bouton soleil/lune change le thème. Le navigateur mémorise ces deux choix.
+
+Dans [Boutons et formulaires](https://mudblazor-transition.onrender.com/interactions#controles), ouvrez **Code** sous **Reflet sur le texte**. Remplacez `DurationMs="2400"` par `DurationMs="4000"`, puis lancez le reflet. **Copier le code** récupère votre version.
 
 ```razor
 <ShimmerText DurationMs="4000" Repeat="true" AutoPlay="false"
@@ -28,21 +30,11 @@ L’aperçu accepte les composants du catalogue, les paramètres littéraux et u
 
 ## Installer le paquet NuGet
 
-Le paquet `.nupkg` est distribué sur [GitHub Releases](https://github.com/Fazzani/MudBlazor.Transition/releases), hors du registre NuGet.org. Ouvrez PowerShell dans le dossier du projet Blazor **.NET 10** avec la [CLI GitHub](https://cli.github.com/) installée. Cet exemple installe la version `0.1.0` après vérification de son empreinte SHA-256.
+Dans le dossier de votre projet Blazor **.NET 10**, installez [MudBlazor.Transition](https://www.nuget.org/packages/MudBlazor.Transition/) depuis NuGet.org.
 
-```powershell
-$version = '0.1.0'
-$package = "MudBlazor.Transition.$version.nupkg"
-$feed = Join-Path $PWD ".local/nuget/$version"
-gh release download "v$version" --repo Fazzani/MudBlazor.Transition --pattern $package --pattern SHA256SUMS --dir $feed
-if ($LASTEXITCODE) { throw 'Échec du téléchargement' }
-$hash = (Get-FileHash (Join-Path $feed $package) -Algorithm SHA256).Hash
-if ((Get-Content (Join-Path $feed SHA256SUMS)) -notcontains "$hash  $package") { throw 'Empreinte SHA-256 incorrecte' }
-dotnet add package MudBlazor.Transition --version $version --no-restore
-dotnet restore "-p:RestoreAdditionalProjectSources=$feed"
+```shell
+dotnet add package MudBlazor.Transition
 ```
-
-La source locale complète les sources NuGet configurées pour cette restauration. Sur une autre machine ou en CI, téléchargez aussi le paquet ou déposez-le dans votre flux NuGet interne.
 
 <details>
 <summary>Utiliser directement le projet Razor depuis un clone local</summary>
@@ -140,6 +132,7 @@ Les noms correspondent aux balises Razor à copier. Les durées sont exprimées 
 - **Entrée** ou **Espace** déplace la tuile. Les flèches inclinent la carte 3D et **Échap** la redresse.
 - **Échap** ferme le menu ou la fiche de la carte et rend le focus au déclencheur.
 - `prefers-reduced-motion` réduit les déplacements décoratifs. La fiche de la carte utilise une surface opaque lorsque la transparence est réduite. La réfraction SVG dépend du navigateur.
+- Les libellés par défaut suivent `CultureInfo.CurrentUICulture` (français pour `fr` et ses variantes, anglais sinon). Les libellés passés en paramètres restent prioritaires.
 - Les composants utilisent le thème MudBlazor actif. Le fond ardoise et ambre reste propre au site de démonstration.
 
 ## Développement local
@@ -167,7 +160,7 @@ Les tests couvrent les 22 exemples, l’édition, la copie, les thèmes clair et
 
 ### Publication et hébergement
 
-[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) teste le viewer publié avec Playwright et vérifie le démarrage du conteneur Docker ainsi que la disponibilité du script Blazor. Un tag `vX.Y.Z` publie le paquet NuGet, l’archive du viewer et les empreintes `SHA256SUMS` après validation.
+[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) teste le viewer publié avec Playwright et vérifie le démarrage du conteneur Docker ainsi que la disponibilité du script Blazor. Un tag `vX.Y.Z` publie le paquet NuGet, l’archive du viewer et les empreintes `SHA256SUMS` sur GitHub Releases après validation.
 
 Le viewer utilise Blazor Server et WebSockets. Pour le déployer sur [Render](https://render.com/docs/web-services), créez un **Web Service** basé sur `master`, avec le [Dockerfile](Dockerfile) à la racine, le port `10000` et le contrôle HTTP `/`. Pour les déploiements automatiques, connectez le fournisseur Git et choisissez **After CI Checks Pass**. Les [filtres Render](https://render.com/docs/monorepo-support#build-filters) du site ciblent le code, les ressources web et les fichiers de compilation. Les changements de documentation ou de tests seuls ne déclenchent pas de déploiement.
 
