@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MudBlazor.Transitions</RootNamespace>
+    <Authors>Fazzani</Authors>
+    <Description>Composants et animations pour MudBlazor, avec prise en charge du mouvement réduit.</Description>
+    <RepositoryUrl>https://github.com/Fazzani/MudBlazor.Transition</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.10" />
+    <PackageReference Include="MudBlazor" Version="9.15.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,95 @@
+name: CI et release
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MOTION_LAB_URL: http://127.0.0.1:5189
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Déterminer la version
+        run: |
+          version="0.0.0-ci.${GITHUB_RUN_NUMBER}"
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            [[ $GITHUB_REF_NAME =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+            version=${GITHUB_REF_NAME#v}
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Compiler et publier le viewer
+        run: |
+          dotnet publish MotionLab.csproj -c Release -p:Version="$VERSION" -o "$RUNNER_TEMP/viewer"
+          dotnet pack MudBlazor.Transition/MudBlazor.Transition.csproj -c Release --no-build -p:Version="$VERSION" -o "$RUNNER_TEMP/dist"
+      - name: Tester le viewer publié avec Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.62.1
+          cd "$RUNNER_TEMP/viewer"
+          dotnet MotionLab.dll --urls "$MOTION_LAB_URL" &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$MOTION_LAB_URL" -o /dev/null
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "$GITHUB_WORKSPACE/tests/playbook.cjs"
+      - name: Archiver le viewer et calculer les empreintes
+        run: |
+          cd "$RUNNER_TEMP/viewer"
+          zip -qr "$RUNNER_TEMP/dist/MotionLab-$VERSION.zip" .
+          cd "$RUNNER_TEMP/dist"
+          sha256sum *.nupkg *.zip > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distribution
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tester le démarrage du conteneur
+        run: |
+          docker build -t motionlab .
+          docker run -d --name viewer -p 127.0.0.1:10000:10000 motionlab
+          trap 'docker logs viewer; docker rm -f viewer' EXIT
+          curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent --show-error http://127.0.0.1:10000/interactions -o /dev/null
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [validate, container]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distribution
+      - name: Publier la release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "MudBlazor.Transition $GITHUB_REF_NAME" --generate-notes *.nupkg *.zip SHA256SUMS

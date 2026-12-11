@@ -1,0 +1,39 @@
+@namespace MudBlazor.Transitions
+
+<div class="motion-gallery component-catalog motion-tabs @(Effects ? "catalog-effects" : null)">
+    <MudTabs SliderAnimation="Effects" Color="Color.Inherit" Class="catalog-tabs" MinimumTabWidth="0px"
+             ActivePanelIndex="@(ActiveIndex ?? _selected)" ActivePanelIndexChanged="SelectTab" ActiveTabClass="playbook-current-tab">
+        <MudTabPanel Text="@FirstTab">@Panel(FirstPanel, FirstContent)</MudTabPanel>
+        <MudTabPanel Text="@SecondTab">@Panel(SecondPanel, SecondContent)</MudTabPanel>
+        @if (!string.IsNullOrWhiteSpace(ThirdTab))
+        {
+            <MudTabPanel Text="@ThirdTab">@Panel(ThirdPanel, ThirdContent)</MudTabPanel>
+        }
+    </MudTabs>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string FirstTab { get; set; } = "Premier";
+    [Parameter] public string SecondTab { get; set; } = "Second";
+    [Parameter] public string? ThirdTab { get; set; }
+    [Parameter] public string? FirstContent { get; set; }
+    [Parameter] public string? SecondContent { get; set; }
+    [Parameter] public string? ThirdContent { get; set; }
+    [Parameter] public RenderFragment? FirstPanel { get; set; }
+    [Parameter] public RenderFragment? SecondPanel { get; set; }
+    [Parameter] public RenderFragment? ThirdPanel { get; set; }
+    [Parameter] public int? ActiveIndex { get; set; }
+    [Parameter] public EventCallback<int?> ActiveIndexChanged { get; set; }
+
+    private int _selected;
+
+    private Task SelectTab(int index)
+    {
+        _selected = index;
+        return ActiveIndexChanged.InvokeAsync(index);
+    }
+
+    private static RenderFragment? Panel(RenderFragment? panel, string? content) =>
+        panel ?? (content is null ? null : @<p class="motion-tab-content">@content</p>);
+}

@@ -1,0 +1,590 @@
+.motion-gallery,
+.motion-button,
+.motion-gallery-menu {
+    --motion-ease-out: cubic-bezier(.23, 1, .32, 1);
+    --motion-quick: 160ms;
+    --motion-surface: 340ms;
+}
+
+.motion-gallery {
+    --gallery-surface: var(--mud-palette-surface);
+    --gallery-base: var(--mud-palette-background);
+    --gallery-line: var(--mud-palette-lines-default);
+    --gallery-text: var(--mud-palette-text-primary);
+    --gallery-muted: var(--mud-palette-text-secondary);
+    --gallery-accent: var(--mud-palette-tertiary);
+    --gallery-radius: var(--mud-default-borderradius);
+    width: 100%;
+    min-width: 0;
+    color: var(--gallery-text);
+}
+
+.motion-gallery p {
+    margin: 0;
+    color: var(--gallery-muted);
+    overflow-wrap: anywhere;
+}
+
+.component-catalog .catalog-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.motion-tabs .catalog-tabs .mud-tabs-tabbar {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gallery-text) 7%, var(--gallery-surface));
+}
+.motion-tabs .catalog-tabs .mud-tab {
+    min-height: 2.15rem;
+    height: auto;
+    padding: .4rem .95rem;
+    border-radius: 999px;
+    color: var(--gallery-muted);
+    font-weight: 500;
+    line-height: 1.4;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: nowrap;
+}
+.motion-tabs .catalog-tabs .mud-tab:focus-visible {
+    outline: 2px solid var(--gallery-text);
+    outline-offset: -2px;
+}
+.motion-tabs .catalog-tabs .mud-tab.mud-tab-active {
+    background: transparent;
+    color: var(--gallery-text);
+}
+.motion-tabs .motion-tab-content {
+    margin: 1rem auto 0;
+    text-align: center;
+    font-size: .925rem;
+}
+
+.component-catalog .mud-tab.playbook-current-tab,
+.component-catalog .catalog-alert .mud-alert-message {
+    color: var(--gallery-text);
+}
+
+.motion-tabs .catalog-tabs .mud-tabs-tabbar-inner {
+    min-height: 0;
+}
+.motion-tabs .catalog-tabs .mud-tab.playbook-current-tab {
+    font-weight: 500;
+    text-shadow: 0 0 .45px currentColor;
+}
+
+.component-catalog .catalog-story {
+    display: grid;
+    gap: .85rem;
+    min-width: 0;
+    padding: .85rem;
+}
+
+.component-catalog .button-samples {
+    justify-content: center;
+    padding-block: .75rem;
+}
+
+.button-samples .mud-button-root {
+    min-width: min(100%, 9rem);
+    min-height: 3rem;
+    border-radius: max(.75rem, var(--gallery-radius));
+}
+
+.motion-button.catalog-effects {
+    --gallery-accent: var(--mud-palette-tertiary);
+    isolation: isolate;
+}
+
+.motion-button:disabled :is(.beam-track, .shimmer-sample) {
+    display: none;
+}
+
+.motion-button.catalog-effects:not(:disabled),
+.catalog-effects .catalog-controls .mud-button-root:not(:disabled) {
+    transition: scale var(--motion-quick) var(--motion-ease-out),
+        background-color var(--motion-quick) var(--motion-ease-out),
+        box-shadow var(--motion-quick) var(--motion-ease-out);
+}
+
+.motion-button.catalog-effects:not(:disabled):active,
+.catalog-effects .catalog-controls .mud-button-root:not(:disabled):active {
+    scale: .92;
+}
+
+.component-catalog .catalog-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem;
+}
+
+.catalog-effects .catalog-inputs .mud-input {
+    border-radius: var(--gallery-radius);
+    transition: box-shadow var(--motion-quick) var(--motion-ease-out);
+}
+
+.catalog-effects .catalog-inputs .mud-input:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--mud-palette-primary) 16%, transparent);
+}
+
+.catalog-effects .catalog-inputs .mud-input-control:focus-within .mud-input-label {
+    color: var(--gallery-text);
+    font-weight: 600;
+}
+
+.motion-tabs .mud-tabs-tabbar-wrapper { isolation: isolate; }
+.motion-tabs .catalog-tabs .mud-tab { position: relative; z-index: 1; }
+.motion-tabs .catalog-tabs .mud-tab-slider {
+    inset-block: 0;
+    height: auto;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--mud-palette-white) 28%, var(--gallery-surface));
+    box-shadow: 0 1px 4px #0003, inset 0 1px 0 #ffffff30;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .motion-tabs.catalog-effects .mud-tab-slider {
+        /* MudTabs sets a left-only transition inline. Resize with the slide. */
+        transition: left 370ms cubic-bezier(.34,.12,.17,1.08), right 370ms cubic-bezier(.34,.12,.17,1.08), width 340ms cubic-bezier(.34,.12,.17,1) !important;
+    }
+    .motion-switch .mud-switch-base {
+        transition: transform 375ms linear(0, .66 18%, 1.13 38%, .96 61%, 1.02 82%, 1);
+    }
+    .motion-icon-feedback { animation: copy-result 260ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .motion-switch .mud-switch-base { transition: none; }
+}
+
+.component-catalog .catalog-preview {
+    display: inline-block;
+    max-width: 100%;
+}
+
+.catalog-effects .catalog-story,
+.catalog-effects .catalog-alert,
+.catalog-effects .catalog-preview,
+.motion-gallery[data-effects="true"] .glass-copy {
+    animation: motion-content-enter 360ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes motion-content-enter {
+    from { opacity: 0; translate: 0 1rem; filter: blur(5px); }
+    to { opacity: 1; translate: none; filter: none; }
+}
+
+.motion-gallery .effect-stage {
+    position: relative;
+    min-height: 14rem;
+    border: 1px solid var(--gallery-line);
+    border-radius: var(--gallery-radius);
+    overflow: hidden;
+    background: var(--gallery-base);
+}
+
+.motion-gallery .effect-controls {
+    display: flex;
+    align-items: center;
+    padding-block-start: .7rem;
+}
+
+.motion-gallery .beam-stage {
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background-image:
+        radial-gradient(ellipse at 50% 95%, color-mix(in srgb, var(--gallery-accent) 15%, transparent), transparent 67%),
+        radial-gradient(color-mix(in srgb, var(--gallery-muted) 24%, transparent) 1px, transparent 1px);
+    background-size: auto, 17px 17px;
+}
+
+.motion-gallery .beam-card {
+    position: relative;
+    width: min(100%, 20rem);
+    border: 1px solid var(--gallery-line);
+    border-radius: max(1rem, var(--gallery-radius));
+    box-shadow: var(--mud-elevation-6);
+}
+
+.motion-gallery .beam-card .beam-paper {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem;
+    border-radius: inherit;
+}
+
+.motion-gallery .beam-paper strong,
+.motion-gallery .glass-copy strong {
+    overflow-wrap: anywhere;
+}
+
+.motion-gallery .beam-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: var(--gallery-radius);
+    color: var(--gallery-text);
+    background: color-mix(in srgb, var(--gallery-accent) 18%, var(--gallery-surface));
+}
+
+.motion-gallery .beam-paper p,
+.motion-gallery .glass-card p {
+    font-size: .875rem;
+}
+
+.motion-gallery[data-effects="true"] .beam-icon .beam-check {
+    stroke-dasharray: 1;
+    animation: motion-check-enter 520ms cubic-bezier(.4, 0, .2, 1) both;
+}
+
+.motion-gallery .beam-spinner {
+    display: grid;
+}
+
+@keyframes motion-check-enter {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+
+.motion-gallery[data-effects="false"] .beam-track[data-beam] {
+    display: none;
+    animation: none;
+}
+
+:is(.motion-gallery, .motion-button) .beam-track[data-beam] {
+    --beam-stroke-opacity: 4;
+    --beam-inner-opacity: 1.65;
+    --beam-bloom-opacity: 3;
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: beam-spin-playbook var(--beam-period, 1.8s) linear 2,
+        motion-beam-fade calc(2 * var(--beam-period, 1.8s)) linear both;
+}
+
+:is(.motion-gallery, .motion-button) .beam-track[data-beam]::before,
+:is(.motion-gallery, .motion-button) .beam-track[data-beam]::after,
+:is(.motion-gallery, .motion-button) .beam-track[data-beam] [data-beam-bloom] {
+    border-radius: inherit;
+    clip-path: none;
+    animation-duration: calc(2 * var(--beam-period, 1.8s));
+    animation-iteration-count: 1;
+}
+
+:is(.motion-gallery, .motion-button) .beam-track[data-beam]::after,
+:is(.motion-gallery, .motion-button) .beam-track[data-beam] [data-beam-bloom] {
+    padding: var(--beam-width, 3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-gallery[data-effects="true"] .beam-track[data-continuous="true"] {
+        --beam-opacity-playbook: 1;
+        animation: beam-spin-playbook var(--beam-period) linear infinite;
+    }
+}
+
+@keyframes motion-beam-fade {
+    0%, 100% { --beam-opacity-playbook: 0; }
+    4%, 88% { --beam-opacity-playbook: 1; }
+}
+
+.motion-gallery .map-stage {
+    isolation: isolate;
+    display: grid;
+    align-content: end;
+    padding: 8rem .8rem .8rem;
+    background:
+        radial-gradient(ellipse at 12% 73%, var(--gallery-accent), transparent 49%),
+        radial-gradient(ellipse at 92% 93%, var(--mud-palette-primary), transparent 57%),
+        var(--gallery-base);
+}
+
+.motion-gallery .map-grid {
+    position: absolute;
+    inset: -15%;
+    width: 130%;
+    height: 130%;
+    color: var(--gallery-text);
+    pointer-events: none;
+    z-index: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-gallery[data-effects="true"] .map-grid {
+        transition: translate 720ms cubic-bezier(.22, .7, .22, 1);
+    }
+
+    .motion-gallery[data-effects="true"] .map-stage:has(.pin-nord[aria-pressed="true"]) .map-grid {
+        translate: -11% 8%;
+    }
+}
+
+.motion-gallery .map-stage .motion-pin {
+    position: absolute;
+    top: 2rem;
+    left: 36%;
+    color: var(--gallery-text);
+    background: var(--gallery-surface);
+    box-shadow: 0 0 0 1px var(--gallery-line);
+}
+
+.motion-gallery[data-effects="true"] .map-stage .motion-pin {
+    transition: box-shadow var(--motion-quick) var(--motion-ease-out), scale var(--motion-quick) var(--motion-ease-out);
+}
+
+.motion-gallery .map-stage .pin-nord {
+    top: 3.6rem;
+    left: 69%;
+}
+
+.motion-gallery .map-stage .motion-pin[aria-pressed="true"] {
+    color: var(--gallery-text);
+    box-shadow: 0 0 0 2px var(--gallery-accent);
+}
+
+.motion-gallery .map-stage .motion-pin:focus-visible,
+.motion-gallery .effect-controls button:focus-visible {
+    outline: 2px solid var(--gallery-text);
+    outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .motion-gallery[data-effects="true"] .map-stage .motion-pin:hover {
+        scale: 1.08;
+    }
+}
+
+.motion-gallery .glass-card {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem;
+    padding: .65rem .6rem .65rem .9rem;
+    border: 1px solid var(--gallery-line);
+    border-radius: var(--gallery-radius);
+    background: var(--gallery-surface);
+    opacity: 1;
+}
+
+.motion-gallery .glass-card[data-open="false"] {
+    display: none;
+}
+
+.motion-gallery[data-effects="true"] .glass-card {
+    transition: opacity var(--motion-quick) var(--motion-ease-out), translate var(--motion-surface) var(--motion-ease-out);
+}
+
+.motion-gallery[data-effects="true"] .glass-card[data-open="false"] {
+    opacity: 0;
+    translate: 0 90%;
+}
+
+@supports (transition-behavior: allow-discrete) {
+    .motion-gallery[data-effects="true"] .glass-card {
+        transition: opacity var(--motion-quick) var(--motion-ease-out),
+            translate var(--motion-surface) var(--motion-ease-out),
+            display var(--motion-surface) allow-discrete;
+    }
+}
+
+@starting-style {
+    .motion-gallery[data-effects="true"] .glass-card[data-open="true"] { opacity: 0; translate: 0 90%; }
+}
+
+.motion-gallery .glass-card .mud-icon-button {
+    color: var(--gallery-text);
+    background: color-mix(in srgb, var(--gallery-surface) 75%, transparent);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .motion-gallery .glass-card[data-glass="on"] {
+        border: 0;
+        border-radius: max(1.75rem, var(--gallery-radius));
+        background: transparent;
+    }
+
+    .motion-gallery motion-glass,
+    .motion-gallery motion-glass .lg-inner {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .motion-gallery motion-glass {
+        --glint: 24%;
+        box-shadow: var(--mud-elevation-8);
+    }
+
+    .motion-gallery motion-glass .lg-inner {
+        background:
+            radial-gradient(ellipse 32% 90% at var(--glint) -24%, #fff7, transparent),
+            linear-gradient(105deg, transparent, color-mix(in srgb, var(--gallery-surface) 84%, transparent) 8% 57%, transparent 96%);
+    }
+
+    .motion-gallery motion-glass::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background:
+            radial-gradient(ellipse 28% 100% at var(--glint) top, white, transparent),
+            linear-gradient(155deg, #fffc, #fff2 38%, #fff1 68%, #fffb);
+        mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+        mask-composite: exclude;
+    }
+
+    .motion-gallery .glass-card[data-glass="on"]:not(:has(.lg-inner)) {
+        background: var(--gallery-surface);
+    }
+
+    .motion-gallery .glass-copy {
+        position: relative;
+        padding-inline-start: .55rem;
+    }
+
+    .motion-gallery .glass-copy p {
+        color: var(--gallery-text);
+    }
+
+    .motion-gallery .glass-card[data-glass="on"] .glass-copy {
+        text-shadow: 0 1px 3px var(--gallery-surface);
+    }
+}
+
+.motion-button .shimmer-sample {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.motion-button .shimmer-sample::after {
+    content: "";
+    position: absolute;
+    inset: -35% -25%;
+    background:
+        radial-gradient(ellipse at 42% 32%, var(--mud-palette-white) 0%, transparent 36%),
+        radial-gradient(ellipse at 56% 68%, var(--gallery-accent) 0%, transparent 40%);
+    animation: motion-shimmer-sweep 900ms cubic-bezier(.3, 0, .35, 1);
+}
+
+.motion-button .shimmer-sample::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mud-palette-white) 62%, transparent);
+    animation: motion-shimmer-edge 900ms ease-out both;
+}
+
+@keyframes motion-shimmer-edge {
+    0%, 100% { opacity: 0; }
+    38% { opacity: .75; }
+}
+
+@keyframes motion-shimmer-sweep {
+    from { translate: -100% 12%; rotate: -9deg; opacity: 0; }
+    35% { opacity: .48; }
+    to { translate: 100% -12%; rotate: 8deg; opacity: 0; }
+}
+
+.mud-popover.motion-gallery-menu {
+    scale: .9 .68;
+    transform-origin: left top;
+    transition: opacity var(--motion-quick) var(--motion-ease-out),
+        scale var(--motion-surface) cubic-bezier(.3, .04, .18, 1.2),
+        visibility var(--motion-quick);
+}
+
+.mud-popover.motion-gallery-menu[data-mudpopover-flip="top"] { transform-origin: left bottom; }
+.mud-popover.motion-gallery-menu[data-mudpopover-flip="left"] { transform-origin: right top; }
+.mud-popover.motion-gallery-menu[data-mudpopover-flip="top-and-left"] { transform-origin: right bottom; }
+
+.mud-popover-open.motion-gallery-menu {
+    scale: 1;
+}
+
+@keyframes motion-content-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.motion-gallery, .motion-button) .beam-track[data-beam],
+    :is(.motion-gallery, .motion-button) .beam-track[data-beam]::after,
+    :is(.motion-gallery, .motion-button) .beam-track[data-beam]::before,
+    :is(.motion-gallery, .motion-button) .beam-track[data-beam] [data-beam-bloom] {
+        animation: none;
+    }
+
+    :is(.motion-gallery, .motion-button) .beam-track[data-beam] {
+        border: 2px solid var(--gallery-accent);
+    }
+
+    .motion-gallery[data-effects="true"] .glass-card,
+    .motion-gallery[data-effects="true"] .glass-card[data-open="false"] {
+        translate: none;
+        transition: none;
+    }
+
+    .motion-gallery[data-effects="true"] .glass-copy,
+    .catalog-effects .catalog-preview,
+    .catalog-effects .catalog-story,
+    .catalog-effects .catalog-alert {
+        animation: motion-content-fade 80ms var(--motion-ease-out);
+    }
+
+    .motion-gallery[data-effects="true"] .beam-icon .beam-check,
+    .motion-gallery .beam-icon .beam-spinner .mud-progress-circular,
+    .motion-gallery .beam-icon .beam-spinner .mud-progress-circular svg,
+    .motion-gallery .beam-icon .beam-spinner .mud-progress-circular circle {
+        animation: none;
+    }
+
+    .component-catalog .mud-tab-slider {
+        transition: none !important;
+    }
+
+    .motion-button.catalog-effects:not(:disabled):active,
+    .catalog-effects .catalog-controls .mud-button-root:not(:disabled):active {
+        scale: none;
+    }
+
+    .mud-popover.motion-gallery-menu {
+        scale: 1;
+        transition: opacity 80ms var(--motion-ease-out), visibility 80ms;
+        transition-duration: 80ms !important;
+    }
+
+    .motion-button .shimmer-sample {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .motion-gallery motion-glass { display: none; }
+    .motion-gallery .glass-card[data-glass="on"] {
+        background: var(--gallery-surface);
+        backdrop-filter: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .motion-gallery .beam-track { display: none; }
+    .motion-gallery .map-stage .motion-pin[aria-pressed="true"] { border: 2px solid Highlight; }
+}

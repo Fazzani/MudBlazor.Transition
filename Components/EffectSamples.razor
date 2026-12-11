@@ -1,0 +1,24 @@
+@namespace StoreLocator.MotionLab
+
+<InteractionExample Title="Border Beam" Description="Vérifiez l’adresse pour relancer le faisceau et tracer la coche." Effects="Effects" Source="@Beam" />
+<InteractionExample Title="Liquid Glass" Description="Appuyez sur la carte pour faire onduler le verre ou sélectionnez un autre repère." Effects="Effects" Source="@Glass" />
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private const string Beam = """
+        <BeamCard Continuous="true" DurationMs="1800" StrokeWidth="3" Effects="@Effects"
+                  Description="Point de vente · Lyon Centre"
+                  ButtonLabel="Vérifier l’adresse"
+                  PendingLabel="Adresse à vérifier"
+                  SuccessLabel="Adresse vérifiée" />
+        """;
+
+    private const string Glass = """
+        <LiquidGlassMap GlassThickness="54" Blur="2" Effects="@Effects"
+                        FirstTitle="Lyon Centre"
+                        FirstDescription="12 rue des Tilleuls · 69002 Lyon"
+                        SecondTitle="Lyon Nord"
+                        SecondDescription="4 place des Jardins · 69004 Lyon" />
+        """;
+}

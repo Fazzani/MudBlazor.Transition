@@ -1,0 +1,28 @@
+@namespace MudBlazor.Transitions
+
+<MudButton Class="motion-pro" Ripple="false" Size="Size" Disabled="Disabled" OnClick="Activate"
+           Style="@($"--pro-period: {Math.Clamp(OrbitDurationMs, 800, 30000)}ms")"
+           data-effects="@(Effects ? "true" : "false")">
+    <span class="motion-pro-light" aria-hidden="true"></span>
+    @if (_clicks > 0 && Effects)
+    {
+        <span @key="_clicks" class="motion-pro-flash" aria-hidden="true"></span>
+    }
+    <span class="motion-pro-text">@ChildContent</span>
+</MudButton>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public Size Size { get; set; } = Size.Medium;
+    [Parameter] public int OrbitDurationMs { get; set; } = 4500;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    private int _clicks;
+    private Task Activate(MouseEventArgs args)
+    {
+        _clicks++;
+        return OnClick.InvokeAsync(args);
+    }
+}

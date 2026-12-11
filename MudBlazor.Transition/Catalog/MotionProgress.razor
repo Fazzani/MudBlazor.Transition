@@ -1,0 +1,43 @@
+@namespace MudBlazor.Transitions
+
+<div class="motion-gallery component-catalog @(Effects ? "catalog-effects" : null)">
+    <div class="catalog-story">
+        <div class="catalog-controls">
+            <MudButton Color="Color.Inherit" Variant="Variant.Outlined" OnClick="Advance">@ButtonLabel</MudButton>
+            <MudButton OnClick="ResetProgress">@ResetLabel</MudButton>
+        </div>
+        <MudProgressLinear Value="_progress" Color="Color" aria-label="@ProgressLabel" />
+        <MudAlert @key="_progress" Severity="@(_progress == 100 ? Severity.Success : Severity.Info)"
+                  Variant="Variant.Outlined" Class="catalog-alert">
+            @(_progress == 100 ? SuccessMessage : $"{ProgressLabel} : {_progress} %")
+        </MudAlert>
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public int Step { get; set; } = 25;
+    [Parameter] public Color Color { get; set; } = Color.Primary;
+    [Parameter] public string ButtonLabel { get; set; } = "Avancer";
+    [Parameter] public string ResetLabel { get; set; } = "Réinitialiser";
+    [Parameter] public string SuccessMessage { get; set; } = "Terminé";
+    [Parameter] public string ProgressLabel { get; set; } = "Progression";
+    [Parameter] public EventCallback<int> ProgressChanged { get; set; }
+
+    private int _progress;
+
+    private Task Advance() => UpdateAsync(Math.Min(100, _progress + Math.Clamp(Step, 1, 100)));
+
+    private Task ResetProgress() => UpdateAsync(0);
+
+    private Task UpdateAsync(int value)
+    {
+        if (_progress == value)
+        {
+            return Task.CompletedTask;
+        }
+
+        _progress = value;
+        return ProgressChanged.InvokeAsync(value);
+    }
+}

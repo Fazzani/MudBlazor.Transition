@@ -1,0 +1,47 @@
+@namespace MudBlazor.Transitions
+
+<div class="motion-gallery interactions" data-effects="@(Effects ? "true" : "false")">
+    <MudButton Class="notification-bell" Ripple="false" aria-label="@Label" OnClick="Notify">
+        <MudBadge @key="CurrentCount" Content="@BadgeText" Color="Color" BadgeClass="notification-count" Visible="@(CurrentCount > 0)">
+            <MudIcon Icon="@Icon" />
+        </MudBadge>
+    </MudButton>
+    <span class="mud-sr-only" role="status">@CurrentCount @(CurrentCount == 1 ? Singular : Plural)</span>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public Color Color { get; set; } = Color.Error;
+    [Parameter] public int InitialCount { get; set; } = 1;
+    [Parameter] public string Label { get; set; } = "Add a notification";
+    [Parameter] public string Singular { get; set; } = "notification";
+    [Parameter] public string Plural { get; set; } = "notifications";
+
+    [Parameter] public string Icon { get; set; } = Icons.Material.Outlined.Notifications;
+    [Parameter] public int MaxBadgeCount { get; set; } = 99;
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public EventCallback<int?> CountChanged { get; set; }
+
+    private int _count;
+    private int CurrentCount => Math.Max(0, Count ?? _count);
+    private int BadgeLimit => Math.Max(1, MaxBadgeCount);
+    private string BadgeText => CurrentCount > BadgeLimit ? $"{BadgeLimit}+" : CurrentCount.ToString();
+
+    protected override void OnInitialized() => _count = Math.Max(0, InitialCount);
+
+    private Task Notify()
+    {
+        if (CurrentCount == int.MaxValue)
+        {
+            return Task.CompletedTask;
+        }
+
+        var next = CurrentCount + 1;
+        if (Count is null)
+        {
+            _count = next;
+        }
+
+        return CountChanged.InvokeAsync(next);
+    }
+}

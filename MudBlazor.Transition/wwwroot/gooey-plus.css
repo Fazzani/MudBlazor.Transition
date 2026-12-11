@@ -1,0 +1,154 @@
+.gooey-plus {
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+}
+
+.gooey-plus-stage {
+    --gooey-size: 3rem;
+    --gooey-floor: .75rem;
+    --gooey-reach: min(3.8rem, 25cqi);
+    position: relative;
+    isolation: isolate;
+    min-height: 10rem;
+}
+
+.gooey-plus-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--gooey-ink);
+    pointer-events: none;
+}
+
+.gooey-plus-layer circle {
+    cy: calc(100% - var(--gooey-floor) - var(--gooey-size) / 2);
+    r: calc(var(--gooey-size) / 2);
+    fill: currentColor;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.gooey-plus .gooey-plus-trigger,
+.gooey-plus .gooey-plus-action {
+    position: absolute;
+    inset: auto auto var(--gooey-floor) 50%;
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    width: var(--gooey-size);
+    height: var(--gooey-size);
+    min-width: 0;
+    padding: 0;
+    border-radius: 50%;
+    box-shadow: none;
+}
+
+.gooey-plus .gooey-plus-trigger {
+    z-index: 1;
+}
+
+.gooey-plus .gooey-plus-action {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.gooey-plus[data-open="true"] .gooey-plus-action {
+    visibility: visible;
+    opacity: 1;
+}
+
+.gooey-plus :is(.gooey-plus-trigger, .gooey-plus-action):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+}
+
+.gooey-plus-first {
+    --gooey-x: calc(-1 * var(--gooey-reach));
+    --gooey-y: -2.35rem;
+    --gooey-delay: 0ms;
+}
+
+.gooey-plus-second {
+    --gooey-x: 0px;
+    --gooey-y: -4.5rem;
+    --gooey-delay: 28ms;
+}
+
+.gooey-plus-third {
+    --gooey-x: var(--gooey-reach);
+    --gooey-y: -2.35rem;
+    --gooey-delay: 56ms;
+}
+
+.gooey-plus .gooey-plus-orbit {
+    transform: translate(0, 0) scale(.66);
+}
+
+.gooey-plus[data-open="true"] .gooey-plus-orbit {
+    transform: translate(var(--gooey-x), var(--gooey-y)) scale(1);
+}
+
+.gooey-plus-glyph {
+    position: relative;
+    display: block;
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+.gooey-plus-glyph::before,
+.gooey-plus-glyph::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1px) 0 auto;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.gooey-plus-glyph::after {
+    rotate: 90deg;
+}
+
+.gooey-plus[data-open="true"] .gooey-plus-glyph {
+    rotate: 135deg;
+}
+
+.gooey-plus-status {
+    min-height: 1.5em;
+    margin: 0;
+    color: var(--mud-palette-text-secondary);
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .gooey-plus[data-effects="true"] .gooey-plus-orbit {
+        transition: transform 280ms cubic-bezier(.36, 0, .35, 1);
+    }
+
+    .gooey-plus[data-effects="true"] .gooey-plus-action {
+        transition: transform 280ms cubic-bezier(.36, 0, .35, 1), opacity 120ms ease-in 85ms, visibility 0s 280ms;
+    }
+
+    .gooey-plus[data-effects="true"][data-open="true"] .gooey-plus-orbit {
+        transition: transform 550ms cubic-bezier(.23, .95, .27, 1.26) var(--gooey-delay);
+    }
+
+    .gooey-plus[data-effects="true"][data-open="true"] .gooey-plus-action {
+        transition: transform 550ms cubic-bezier(.23, .95, .27, 1.26) var(--gooey-delay),
+            opacity 180ms ease-out calc(var(--gooey-delay) + 35ms);
+    }
+
+    .gooey-plus[data-effects="true"] .gooey-plus-glyph {
+        transition: rotate 390ms cubic-bezier(.28, .9, .3, 1.27);
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .gooey-plus-layer {
+        display: none;
+    }
+}

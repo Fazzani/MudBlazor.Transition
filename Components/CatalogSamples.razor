@@ -1,0 +1,65 @@
+@namespace StoreLocator.MotionLab
+@using Microsoft.AspNetCore.Components
+
+<InteractionExample Title="Shimmer Text" Description="Lancez le reflet sur les lettres. Mettez-le en pause et reprenez le mouvement au même endroit."
+                    Effects="Effects" Source="@Shimmer" />
+<InteractionExample Title="Switch" Description="Basculez l’interrupteur pour voir le curseur rebondir en fin de course."
+                    Effects="Effects" Source="@Switch" />
+<InteractionExample Title="Bouton plein" Description="Chaque activation déclenche une vague lumineuse et souligne le bord du bouton."
+                    Effects="Effects" Source="@FilledButton" />
+<InteractionExample Title="Bouton contour" Description="Activez le bouton pour faire circuler la lumière sur le contour."
+                    Effects="Effects" Source="@OutlinedButton" />
+<InteractionExample Title="Bouton texte" Description="Activez le bouton pour faire passer un reflet sur le libellé."
+                    Effects="Effects" Source="@TextButton" />
+<InteractionExample Title="Saisie" Description="Saisissez un nom, choisissez une ville, puis affichez-la ou masquez-la dans l’aperçu."
+                    Effects="Effects" Source="@Fields" />
+<InteractionExample Title="Onglets" Description="Changez d’onglet pour voir la capsule glisser sous le libellé actif."
+                    Effects="Effects" Source="@Tabs" />
+<InteractionExample Title="Progression" Description="Avancez par étapes jusqu’à la confirmation, puis réinitialisez."
+                    Effects="Effects" Source="@Progress" />
+
+@code {
+    [Parameter] public bool Effects { get; set; }
+
+    private const string Shimmer = """
+        <ShimmerText DurationMs="2400" Repeat="true" AutoPlay="false"
+                     PlayLabel="Lancer le reflet" PauseLabel="Mettre en pause" Effects="@Effects">
+            Préparation de la prochaine étape
+        </ShimmerText>
+        """;
+
+    private const string Switch = """
+        <MotionSwitch Label="Notifications" Value="true" Color="Color.Primary" Effects="@Effects" />
+        """;
+
+    private const string FilledButton = """
+        <MotionButton Variant="Variant.Filled" Color="Color.Primary"
+                      Disabled="false" ShowControls="true" Effects="@Effects">Plein</MotionButton>
+        """;
+
+    private const string OutlinedButton = """
+        <MotionButton Variant="Variant.Outlined" Color="Color.Inherit"
+                      Disabled="false" ShowControls="true" Effects="@Effects">Contour</MotionButton>
+        """;
+
+    private const string TextButton = """
+        <MotionButton Variant="Variant.Text" Color="Color.Inherit"
+                      Disabled="false" ShowControls="true" Effects="@Effects">Texte</MotionButton>
+        """;
+
+    private const string Fields = """
+        <MotionFields TextLabel="Nom du point de vente" SelectLabel="Ville" Options="Lyon|Nantes|Lille"
+                      InitialSelection="Lyon" EmptyText="Point de vente" CheckLabel="Afficher la ville dans l’aperçu" Effects="@Effects" />
+        """;
+
+    private const string Tabs = """
+        <MotionTabs FirstTab="Horaires" FirstContent="Du lundi au vendredi, de 9 h à 18 h."
+                    SecondTab="Accès" SecondContent="Entrée côté place du Marché."
+                    ThirdTab="Contact" ThirdContent="Accueil au rez-de-chaussée." Effects="@Effects" />
+        """;
+
+    private const string Progress = """
+        <MotionProgress Step="25" Color="Color.Primary" ButtonLabel="Avancer de 25 %" ResetLabel="Réinitialiser"
+                        ProgressLabel="Progression de l’aperçu" SuccessMessage="Aperçu prêt" Effects="@Effects" />
+        """;
+}

@@ -1,0 +1,77 @@
+@namespace MudBlazor.Transitions
+
+<div class="matrix-dot-loader" data-effects="@(Effects ? "true" : "false")"
+     data-loading="@(IsLoading ? "true" : "false")" data-pattern="@(ActivePattern + 1)"
+     style="--matrix-cycle: @(EffectiveCycleDurationMs)ms;--matrix-color: var(--mud-palette-@(Color.ToString().ToLowerInvariant()), var(--mud-palette-primary))">
+    <div class="matrix-dot-grid" aria-hidden="true">
+        @for (var index = 0; index < 16; index++)
+        {
+            var delay = Step(index) * EffectiveCycleDurationMs * 6 / 100;
+            <span class="matrix-dot" style="--matrix-delay: @(delay)ms"></span>
+        }
+    </div>
+    <p class="matrix-status" role="status">@(IsLoading ? LoadingText : IdleText)</p>
+    <MudButton Color="Color" Variant="Variant" OnClick="ToggleLoading">@(IsLoading ? StopText : StartText)</MudButton>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string StartText { get; set; } = "Start";
+    [Parameter] public string StopText { get; set; } = "Stop";
+    [Parameter] public string IdleText { get; set; } = "Ready to load";
+    [Parameter] public string LoadingText { get; set; } = "Loading…";
+    [Parameter] public Color Color { get; set; } = Color.Primary;
+    [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
+
+    /// <summary>Sets the loading state from a parent. Omit to use the component's own toggle state.</summary>
+    [Parameter] public bool? Loading { get; set; }
+    [Parameter] public EventCallback<bool?> LoadingChanged { get; set; }
+
+    /// <summary>Pattern index from 1 to 4. Use 0 to advance to the next pattern at each start.</summary>
+    [Parameter] public int Pattern { get; set; }
+
+    /// <summary>Pulse cycle time, clamped to 500–4000 milliseconds.</summary>
+    [Parameter] public int CycleDurationMs { get; set; } = 1150;
+
+    private bool _loading;
+    private bool _wasLoading;
+    private int _pattern = 3;
+    private bool IsLoading => Loading ?? _loading;
+    private int ActivePattern => Pattern is >= 1 and <= 4 ? Pattern - 1 : _pattern;
+    private int EffectiveCycleDurationMs => Math.Clamp(CycleDurationMs, 500, 4000);
+
+    protected override void OnParametersSet() => UpdatePattern();
+
+    private async Task ToggleLoading()
+    {
+        var next = !IsLoading;
+        if (Loading is null)
+        {
+            _loading = next;
+            UpdatePattern();
+        }
+
+        await LoadingChanged.InvokeAsync(next);
+    }
+
+    private void UpdatePattern()
+    {
+        if (IsLoading && !_wasLoading)
+            _pattern = (_pattern + 1) % 4;
+
+        _wasLoading = IsLoading;
+    }
+
+    private int Step(int index)
+    {
+        var row = index / 4;
+        var column = index % 4;
+        return ActivePattern switch
+        {
+            0 => row + column,
+            1 => column * 2,
+            2 => row + 3 - column,
+            _ => row * 2
+        };
+    }
+}

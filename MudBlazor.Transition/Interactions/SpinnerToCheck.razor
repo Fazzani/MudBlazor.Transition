@@ -1,0 +1,81 @@
+@namespace MudBlazor.Transitions
+@implements IAsyncDisposable
+
+<div class="motion-spinner-check" data-effects="@(Effects ? "true" : "false")"
+     data-state="@(_activeRun is not null ? "running" : _completed ? "complete" : "idle")">
+    <div class="motion-spinner-check-status">
+        <svg class="motion-spinner-check-icon" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+            <g class="motion-spinner-check-spinner">
+                <circle class="motion-spinner-check-track" cx="18" cy="18" r="12" />
+                <circle class="motion-spinner-check-orbit" cx="18" cy="18" r="12" pathLength="1" />
+            </g>
+            <g class="motion-spinner-check-result">
+                <circle class="motion-spinner-check-disc" cx="18" cy="18" r="13.5" />
+                <path class="motion-spinner-check-stroke" pathLength="1" d="M 12 18 L 16.25 22.25 L 24 14.5" />
+            </g>
+        </svg>
+        <div class="motion-spinner-check-copy">
+            <strong>@Title</strong>
+            <span class="motion-spinner-check-caption" role="status">@(_activeRun is not null ? BusyLabel : _completed ? SuccessLabel : PendingLabel)</span>
+        </div>
+    </div>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleRun">
+        @(_activeRun is not null ? CancelLabel : RunLabel)
+    </MudButton>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string Title { get; set; } = "Vérification de l’adresse";
+    [Parameter] public string RunLabel { get; set; } = "Vérifier";
+    [Parameter] public string CancelLabel { get; set; } = "Annuler";
+    [Parameter] public string PendingLabel { get; set; } = "En attente de vérification";
+    [Parameter] public string BusyLabel { get; set; } = "Vérification en cours…";
+    [Parameter] public string SuccessLabel { get; set; } = "Vérification terminée";
+
+    /// <summary>Length of a verification run, clamped to 650–5000 milliseconds.</summary>
+    [Parameter] public int DurationMs { get; set; } = 1650;
+
+    /// <summary>Raised after a verification run reaches the success state.</summary>
+    [Parameter] public EventCallback OnCompleted { get; set; }
+
+    private CancellationTokenSource? _activeRun;
+    private bool _completed;
+
+    private async Task ToggleRun()
+    {
+        if (_activeRun is { } activeRun)
+        {
+            _activeRun = null;
+            activeRun.Cancel();
+            return;
+        }
+
+        using var run = new CancellationTokenSource();
+        _activeRun = run;
+        _completed = false;
+        try
+        {
+            await Task.Delay(Math.Clamp(DurationMs, 650, 5000), run.Token);
+            run.Token.ThrowIfCancellationRequested();
+            _completed = true;
+        }
+        catch (OperationCanceledException) when (run.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            if (_activeRun == run)
+                _activeRun = null;
+        }
+
+        if (!run.IsCancellationRequested)
+            await OnCompleted.InvokeAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _activeRun?.Cancel();
+        return ValueTask.CompletedTask;
+    }
+}

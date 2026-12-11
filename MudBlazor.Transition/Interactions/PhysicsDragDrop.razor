@@ -1,0 +1,43 @@
+@namespace MudBlazor.Transitions
+
+<div class="motion-gallery interactions" data-effects="@EffectsAttribute">
+    <p id="@_descriptionId" class="mud-sr-only">@Description</p>
+    <div class="physics-drag" data-physics-drag="" data-effects="@EffectsAttribute" data-placed="false"
+         data-physics-start-status="@StartStatus" data-physics-placed-status="@PlacedStatus">
+        <div class="physics-drag-board">
+            <div class="physics-drag-slot" aria-hidden="true"></div>
+            <div class="physics-drag-target" data-physics-target="" aria-hidden="true">@TargetText</div>
+            <MudButton Class="physics-drag-tile" Ripple="false" data-physics-tile=""
+                       aria-label="@Label" aria-describedby="@_descriptionId">
+                @if (ChildContent is not null)
+                {
+                    @ChildContent
+                }
+                else
+                {
+                    <svg viewBox="0 0 96 76" aria-hidden="true" focusable="false">
+                        <rect width="96" height="76" fill="var(--physics-sky)" />
+                        <circle cx="70" cy="21" r="9" fill="var(--physics-sun)" />
+                        <path d="M0 64 25 25 49 56 65 40 96 70V76H0Z" fill="var(--physics-ridge)" />
+                        <path d="M0 70 27 52 38 60 58 51 96 67V76H0Z" fill="var(--physics-foreground)" />
+                    </svg>
+                }
+            </MudButton>
+        </div>
+        <p class="physics-drag-status" data-physics-status="" role="status">@StartStatus</p>
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string Description { get; set; } = "Drag the image or activate it to move it to the other slot.";
+    [Parameter] public string Label { get; set; } = "Move image";
+    [Parameter] public string TargetText { get; set; } = "Drop here";
+    [Parameter] public string StartStatus { get; set; } = "Image in the starting slot";
+    [Parameter] public string PlacedStatus { get; set; } = "Image placed";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly string _descriptionId = $"physics-drag-help-{Guid.NewGuid():N}";
+    private string EffectsAttribute => Effects ? "true" : "false";
+}

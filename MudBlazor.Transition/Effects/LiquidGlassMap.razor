@@ -1,0 +1,83 @@
+@namespace MudBlazor.Transitions
+
+<div class="motion-gallery" data-effects="@(Effects ? "true" : "false")">
+    <div class="effect-stage map-stage" @onkeydown="HandleMapKey">
+        <svg class="map-grid" viewBox="0 0 640 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-linejoin="round">
+                <path stroke-width="2" opacity=".45" d="M10 60 230 180 345 345 M52 34 262 148 402 350 M112 0 304 110 552 334 M200 0 640 300 M352 0 650 214 M452 0 635 140 M-5 126 116 198 220 348 M-5 194 83 248 145 345 M-5 260 48 296 72 345 M0 110 103 0 M-5 177 169 0 M6 244 230 0 M64 266 278 38 M88 350 380 0 M165 350 450 0 M254 350 562 0 M338 350 638 2 M426 350 656 66 M505 350 655 174 M577 350 660 244" />
+                <path stroke="var(--gallery-accent)" stroke-width="42" d="M-12 295 C110 230 130 100 262 100 S380 280 485 242 528 25 660 18" />
+                <path stroke-width="5" opacity=".46" d="M-8 12 230 140 429 350 M115 350 301 126 439 76 510 -4 M-5 210 103 276 278 236 442 103 654 224 M26 0 103 276 199 350" />
+                <path stroke="var(--mud-palette-primary)" stroke-width="6" d="M-8 12 230 140 278 236 442 103 654 224" />
+            </g>
+        </svg>
+        <MudIconButton @ref="_firstPin" Class="motion-pin pin-centre" Icon="@Icons.Material.Filled.Place"
+                       aria-label="@FirstTitle" aria-pressed="@Pressed(_storeOpen && !_secondSelected)"
+                       OnClick="@(() => SelectPin(false))" />
+        <MudIconButton @ref="_secondPin" Class="motion-pin pin-nord" Icon="@Icons.Material.Filled.Place"
+                       aria-label="@SecondTitle" aria-pressed="@Pressed(_storeOpen && _secondSelected)"
+                       OnClick="@(() => SelectPin(true))" />
+        <div class="glass-card" data-glass="@(Effects && _glass ? "on" : "off")"
+             data-open="@Pressed(_storeOpen)" inert="@(!_storeOpen)">
+            @if (Effects && _glass && _storeOpen)
+            {
+                <motion-glass @key="(GlassThickness, Blur)" aria-hidden="true"
+                              data-thickness="@Math.Clamp(GlassThickness, 1, 120)" data-blur="@Math.Clamp(Blur, 0, 12)"></motion-glass>
+            }
+            <div @key="_secondSelected" class="glass-copy" role="status">
+                <strong>@(_secondSelected ? SecondTitle : FirstTitle)</strong>
+                <p>@(_secondSelected ? SecondDescription : FirstDescription)</p>
+            </div>
+            <MudIconButton Icon="@Icons.Material.Outlined.Close" aria-label="@CloseLabel" OnClick="CloseStore" />
+        </div>
+    </div>
+    <footer class="effect-controls">
+        <MotionSwitch Effects="Effects" Value="@(Effects && _glass)" ValueChanged="value => _glass = value"
+                   Disabled="@(!Effects)" Label="@EffectLabel" Color="Color.Tertiary" />
+    </footer>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter, EditorRequired] public string FirstTitle { get; set; } = string.Empty;
+    [Parameter] public string? FirstDescription { get; set; }
+    [Parameter, EditorRequired] public string SecondTitle { get; set; } = string.Empty;
+    [Parameter] public string? SecondDescription { get; set; }
+    [Parameter] public string CloseLabel { get; set; } = "Fermer la fiche";
+    [Parameter] public int GlassThickness { get; set; } = 54;
+    [Parameter] public int Blur { get; set; } = 2;
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+    [Parameter] public string EffectLabel { get; set; } = "Effet verre";
+
+    private MudIconButton? _firstPin;
+    private MudIconButton? _secondPin;
+    private bool _glass = true;
+    private bool _storeOpen = true;
+    private bool _secondSelected;
+
+    private static string Pressed(bool value) => value ? "true" : "false";
+
+    private Task SelectPin(bool secondPin)
+    {
+        _secondSelected = secondPin;
+        _storeOpen = true;
+        return OnSelect.InvokeAsync(secondPin ? SecondTitle : FirstTitle);
+    }
+
+    private async Task HandleMapKey(KeyboardEventArgs args)
+    {
+        if (_storeOpen && args.Key == "Escape")
+        {
+            await CloseStore();
+        }
+    }
+
+    private async Task CloseStore()
+    {
+        var pin = _secondSelected ? _secondPin : _firstPin;
+        _storeOpen = false;
+        if (pin is not null)
+        {
+            await pin.FocusAsync();
+        }
+    }
+}

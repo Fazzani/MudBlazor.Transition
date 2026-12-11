@@ -1,0 +1,41 @@
+@namespace MudBlazor.Transitions
+
+<div class="motion-gallery interactions" data-effects="@EffectsAttribute">
+    <p id="@_descriptionId" class="mud-sr-only">@Description</p>
+    <div class="physics-tilt" data-physics-tilt="" data-effects="@EffectsAttribute"
+         tabindex="0" role="group" aria-label="@Label" aria-describedby="@_descriptionId" data-tilt-angle="@Math.Clamp(MaxTilt, 0, 30)">
+        <MudPaper Class="physics-tilt-card" Elevation="0" data-physics-tilt-card="">
+            <svg class="physics-tilt-route" viewBox="0 0 115 102" aria-hidden="true" focusable="false">
+                <path d="M-12 94C1 70 13 61 24 61c18 0 19 13 35 13 20 0 21-43 41-43 10 0 18 5 25 14M-12 76C1 51 14 48 26 48c15 0 20 12 33 12 13 0 17-44 42-44 10 0 19 4 25 12M-12 57C0 40 13 36 25 36c13 0 22 11 33 11 9 0 12-46 43-46 11 0 22 6 27 11M-12 109C2 91 14 74 25 74c19 0 18 14 35 14 22 0 24-43 40-43 9 0 16 6 24 15" fill="none" stroke="currentColor" />
+                <path d="M29 77c-5-16 7-25 16-24s12 15 22 7 11-27 28-29" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4" />
+                <circle cx="29" cy="77" r="4" fill="currentColor" />
+                <circle cx="95" cy="31" r="4" fill="currentColor" />
+            </svg>
+            @if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else
+            {
+                <span>@Eyebrow</span>
+                <strong>@Heading</strong>
+                <span>@Caption</span>
+            }
+        </MudPaper>
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string Description { get; set; } = "Move the pointer over the card or focus it and use the arrow keys.";
+    [Parameter] public string Label { get; set; } = "Tilting card";
+    [Parameter] public string? Eyebrow { get; set; }
+    [Parameter] public string? Heading { get; set; }
+    [Parameter] public string? Caption { get; set; }
+
+    [Parameter] public int MaxTilt { get; set; } = 13;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly string _descriptionId = $"physics-tilt-help-{Guid.NewGuid():N}";
+    private string EffectsAttribute => Effects ? "true" : "false";
+}

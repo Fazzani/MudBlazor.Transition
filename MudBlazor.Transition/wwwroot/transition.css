@@ -1,0 +1,48 @@
+@import './border-beam.css';
+@import './motion-gallery.css';
+@import './interactions.css';
+@import './icon-samples.css';
+@import './physics-samples.css';
+@import './get-pro.css';
+@import './gooey-plus.css';
+@import './thinking.css';
+@import './shimmer-text.css';
+@import './celebration.css';
+
+snippet-copy {
+    display: inline-flex;
+    align-items: center;
+    font-size: .875rem;
+}
+
+snippet-copy .mud-typography {
+    display: flex;
+}
+
+snippet-copy :is(.copy-ok, .copy-error),
+snippet-copy:is([data-state="ok"], [data-state="error"]) .copy-idle {
+    display: none;
+}
+
+snippet-copy[data-state="ok"] .copy-ok {
+    display: block;
+    color: var(--mud-palette-success);
+}
+
+snippet-copy[data-state="error"] .copy-error {
+    display: block;
+    color: var(--mud-palette-error);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    snippet-copy button { transition: scale 140ms ease-out; }
+    snippet-copy button:active { scale: .8; }
+    snippet-copy[data-state] .mud-icon-root {
+        animation: copy-result 420ms cubic-bezier(.27, .7, .27, 1.4);
+    }
+}
+
+@keyframes copy-result {
+    from { opacity: 0; scale: .4; rotate: -35deg; }
+    to { opacity: 1; scale: 1; rotate: 0deg; }
+}

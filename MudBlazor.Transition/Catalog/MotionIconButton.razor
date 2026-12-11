@@ -1,0 +1,20 @@
+@namespace MudBlazor.Transitions
+
+<MudIconButton aria-label="@Label" title="@Label" Ripple="false" Disabled="Disabled" OnClick="Activate">
+    <MudIcon @key="_clicks" Class="@(Effects && _clicks > 0 ? "motion-icon-feedback" : null)" Icon="@Icon" />
+</MudIconButton>
+
+@code {
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    private int _clicks;
+    private Task Activate(MouseEventArgs args)
+    {
+        _clicks++;
+        return OnClick.InvokeAsync(args);
+    }
+}

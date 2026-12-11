@@ -1,0 +1,117 @@
+.icon-morph-button.mud-icon-button {
+    display: grid;
+    width: 3.75rem;
+    height: 3.75rem;
+    place-items: center;
+    border-radius: var(--gallery-radius);
+}
+
+.icon-morph-button.mud-icon-button[data-default-color="true"],
+.like-button.mud-button[data-default-color="true"]:not(.mud-button-filled) {
+    color: var(--gallery-text);
+}
+
+.icon-morph-button.mud-icon-button[data-default-color="true"][aria-pressed="true"],
+.like-button.mud-button[data-default-color="true"][aria-pressed="true"]:not(.mud-button-filled) {
+    color: var(--gallery-accent);
+}
+
+.icon-morph-button.mud-icon-button:hover {
+    background-color: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.icon-morph-button.mud-icon-button:focus-visible,
+.like-button.mud-button:focus-visible {
+    outline: 2px solid var(--gallery-accent);
+    outline-offset: 3px;
+}
+
+.icon-morph-symbol {
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+}
+
+.like-button.mud-button {
+    min-height: 3rem;
+    padding-inline: 1rem;
+    text-transform: none;
+}
+
+.like-button[aria-pressed="true"]:not(.mud-button-filled) {
+    background-color: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.like-symbol {
+    position: relative;
+    display: grid;
+    width: 1.625rem;
+    height: 1.625rem;
+    margin-inline-end: .5rem;
+    place-items: center;
+}
+
+.like-heart {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    fill-opacity: 0;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+}
+
+.like-button[aria-pressed="true"] .like-heart {
+    fill-opacity: 1;
+}
+
+.like-particles {
+    position: absolute;
+    width: 4.25rem;
+    height: 4.25rem;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+    opacity: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .icon-morph-path[data-motion="on"] {
+        transition: d 320ms cubic-bezier(.25, .75, .3, 1);
+    }
+
+    .like-button[data-motion="on"] .like-heart {
+        transition: fill-opacity 160ms ease-out;
+    }
+
+    .like-button[data-motion="on"][aria-pressed="true"] .like-heart {
+        animation: like-spring 420ms ease-out;
+    }
+
+    .like-button[data-motion="on"][aria-pressed="true"] .like-particles {
+        animation: like-burst 500ms ease-out;
+    }
+}
+
+@keyframes like-spring {
+    0% { transform: scale(.78); }
+    42% { transform: scale(1.34); }
+    68% { transform: scale(.94); }
+    86% { transform: scale(1.07); }
+    100% { transform: scale(1); }
+}
+
+@keyframes like-burst {
+    0% { opacity: 0; transform: scale(.32); }
+    18% { opacity: 1; }
+    52% { opacity: .8; }
+    100% { opacity: 0; transform: scale(1.15); }
+}

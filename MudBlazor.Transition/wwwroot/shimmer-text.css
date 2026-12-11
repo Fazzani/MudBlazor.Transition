@@ -1,0 +1,44 @@
+.shimmer-text-sample {
+    display: grid;
+    justify-items: center;
+    gap: .75rem;
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.shimmer-text-sample .shimmer-text-control {
+    display: none;
+}
+
+@supports (background-clip: text) and (-webkit-text-fill-color: transparent) {
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+        .shimmer-text-sample .shimmer-text-control {
+            display: inline-flex;
+        }
+
+        .text-shimmer:is([data-shimmer-state="playing"], [data-shimmer-state="paused"]) {
+            --shimmer-text-highlight: color-mix(in srgb, currentColor 50%, var(--mud-palette-primary, currentColor));
+            background-image: linear-gradient(105deg, currentColor 36%, var(--shimmer-text-highlight) 49%, currentColor 64%);
+            background-position: 0 0;
+            background-size: 290% 100%;
+            background-repeat: no-repeat;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: motion-text-shimmer var(--shimmer-text-duration, 2400ms) linear;
+        }
+
+        .text-shimmer[data-shimmer-repeat="true"] {
+            animation-iteration-count: infinite;
+        }
+
+        .text-shimmer[data-shimmer-state="paused"] {
+            animation-play-state: paused;
+        }
+    }
+}
+
+@keyframes motion-text-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: 0 0; }
+}

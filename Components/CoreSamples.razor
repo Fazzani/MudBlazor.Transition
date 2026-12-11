@@ -1,0 +1,44 @@
+@namespace StoreLocator.MotionLab
+@using Microsoft.AspNetCore.Components
+
+<InteractionExample Title="Notification badge" Description="Activez la cloche pour recevoir une notification." Effects="Effects" Source="@Notification" />
+<InteractionExample Title="Spinning counter" Description="Relancez le tirage, même pendant la rotation." Effects="Effects" Source="@Counter" />
+<InteractionExample Title="Icon morph" Description="Les deux traits du menu se transforment en croix." Effects="Effects" Source="@Morph" />
+<InteractionExample Title="Like button" Description="Le cœur se remplit et libère des particules quand vous aimez." Effects="Effects" Source="@Like" />
+<InteractionExample Title="Drag &amp; drop with physics" Description="Glissez l’image vers la zone de dépôt, ou activez-la pour la déplacer." Effects="Effects" Source="@DragDrop" />
+<InteractionExample Title="3D tilt" Description="Déplacez le pointeur sur la carte ou utilisez les flèches lorsqu’elle a le focus." Effects="Effects" Source="@Tilt" />
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private const string Notification = """
+        <NotificationBell Color="Color.Error" InitialCount="1" MaxBadgeCount="99"
+                          Label="Ajouter une notification" Effects="@Effects" />
+        """;
+
+    private const string Counter = """
+        <SpinningCounter ButtonText="Tirer un nombre" Label="Numéro tiré"
+                         InitialValue="278" Variant="Variant.Outlined" Effects="@Effects" />
+        """;
+
+    private const string Morph = """
+        <MorphIconButton Id="icon-morph-button" Label="Icône de fermeture" Effects="@Effects" />
+        """;
+
+    private const string Like = """
+        <LikeButton Id="like-button" Variant="Variant.Outlined" Effects="@Effects">J’aime</LikeButton>
+        """;
+
+    private const string DragDrop = """
+        <PhysicsDragDrop Label="Déplacer le paysage" TargetText="Déposer ici"
+                         Description="Glissez l’image vers la zone de dépôt, ou activez-la pour la déplacer."
+                         StartStatus="Image dans la zone de départ" PlacedStatus="Image déposée" Effects="@Effects" />
+        """;
+
+    private const string Tilt = """
+        <TiltCard Label="Carte de randonnée" Eyebrow="Sentier des crêtes"
+                  Heading="Belvédère" Caption="Altitude 1 540 m" MaxTilt="13"
+                  Description="Déplacez le pointeur sur la carte ou utilisez les flèches lorsqu’elle a le focus."
+                  Effects="@Effects" />
+        """;
+}

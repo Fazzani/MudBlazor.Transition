@@ -1,0 +1,201 @@
+.motion-spinner-check,
+.motion-thinking {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: .85rem;
+    inline-size: min(100%, 28rem);
+    color: var(--mud-palette-text-primary);
+}
+
+.motion-spinner-check-status,
+.motion-thinking-status {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 3.25rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.motion-spinner-check-status {
+    inline-size: min(100%, 19rem);
+    gap: .65rem;
+}
+
+.motion-spinner-check-copy {
+    display: grid;
+    min-inline-size: 0;
+    gap: .15rem;
+    line-height: 1.25;
+}
+
+.motion-spinner-check-caption {
+    color: var(--mud-palette-text-secondary);
+    font-size: .875rem;
+    font-weight: 400;
+}
+
+.motion-spinner-check-icon {
+    flex: none;
+    fill: none;
+    stroke-width: 2.45;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+}
+
+.motion-spinner-check-spinner,
+.motion-spinner-check-orbit,
+.motion-spinner-check-result {
+    transform-origin: center;
+    transform-box: view-box;
+}
+
+.motion-spinner-check-track {
+    stroke: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.motion-spinner-check-orbit {
+    stroke: color-mix(in srgb, currentColor 78%, transparent);
+    stroke-dasharray: .25 1;
+    transform: rotate(-90deg);
+}
+
+.motion-spinner-check[data-state="idle"] .motion-spinner-check-orbit,
+.motion-spinner-check-result,
+.motion-spinner-check[data-state="complete"] .motion-spinner-check-spinner {
+    opacity: 0;
+}
+
+.motion-spinner-check[data-state="complete"] .motion-spinner-check-result {
+    opacity: 1;
+}
+
+.motion-spinner-check-disc {
+    fill: color-mix(in srgb, #078643 86%, var(--mud-palette-success));
+}
+
+.motion-spinner-check-stroke {
+    stroke: #fff;
+    stroke-dasharray: 1;
+    stroke-width: 2.7;
+}
+
+.motion-thinking-status > .mud-icon-root {
+    flex: none;
+    color: var(--mud-palette-primary);
+}
+
+.motion-thinking[data-state="complete"] .motion-thinking-status > .mud-icon-root {
+    color: var(--mud-palette-success);
+}
+
+.motion-thinking-lines {
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+}
+
+.motion-thinking-lines > span {
+    grid-area: 1 / 1;
+}
+
+.motion-thinking-sizer {
+    visibility: hidden;
+}
+
+.motion-thinking-previous {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-spinner-check[data-effects="true"]:not([data-state="idle"]) .motion-spinner-check-orbit {
+        animation: motion-check-orbit .68s linear infinite;
+    }
+
+    .motion-spinner-check[data-effects="true"][data-state="complete"] {
+        --check-settle: 440ms;
+    }
+
+    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-orbit {
+        animation-play-state: paused;
+    }
+
+    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-spinner {
+        animation: motion-check-compress var(--check-settle) ease-in both;
+    }
+
+    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-result {
+        animation: motion-check-pop var(--check-settle) ease-out both;
+    }
+
+    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-stroke {
+        animation: motion-check-path var(--check-settle) ease-out both;
+    }
+
+    .motion-thinking[data-effects="true"]:not([data-state="idle"]) .motion-thinking-current {
+        position: relative;
+        animation: motion-thinking-enter .28s cubic-bezier(.2, .7, .3, 1) both;
+    }
+
+    .motion-thinking[data-effects="true"] .motion-thinking-previous {
+        display: block;
+        animation: motion-thinking-exit .22s ease-out both;
+    }
+
+    .motion-thinking[data-effects="true"][data-state="running"] .motion-thinking-current::after {
+        content: attr(data-label);
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        color: transparent;
+        --thinking-glint: color-mix(in srgb, var(--mud-palette-primary) 70%, var(--mud-palette-text-primary));
+        background: linear-gradient(105deg, transparent 33%, var(--thinking-glint) 50%, transparent 67%);
+        background-size: 230% 100%;
+        background-clip: text;
+        animation: motion-thinking-glint var(--thinking-hold, 1150ms) linear both;
+    }
+}
+
+@keyframes motion-check-orbit {
+    from { transform: rotate(-90deg); }
+    to { transform: rotate(270deg); }
+}
+
+@keyframes motion-check-compress {
+    0% { opacity: 1; transform: scale(1); }
+    17% { opacity: 1; transform: scale(.74); }
+    32%, 100% { opacity: 0; transform: scale(.45); }
+}
+
+@keyframes motion-check-pop {
+    0%, 17% { opacity: 0; transform: scale(.56); }
+    34% { opacity: 1; transform: scale(1.16); }
+    55% { opacity: 1; transform: scale(.92); }
+    76% { opacity: 1; transform: scale(1.035); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes motion-check-path {
+    0%, 27% { stroke-dashoffset: 1; opacity: 0; }
+    34% { opacity: 1; }
+    77%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes motion-thinking-enter {
+    from { opacity: 0; transform: translateY(7px); filter: blur(2px); }
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes motion-thinking-exit {
+    from { opacity: 1; }
+    to { opacity: 0; transform: translateY(-7px); filter: blur(2px); }
+}
+
+@keyframes motion-thinking-glint {
+    from { background-position: 100% 0; }
+    to { background-position: 0 0; }
+}

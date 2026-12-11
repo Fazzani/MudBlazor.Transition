@@ -1,0 +1,114 @@
+.motion-gallery.interactions {
+    display: grid;
+    place-items: center;
+}
+
+.interactions .notification-bell {
+    width: 5.5rem;
+    height: 5.5rem;
+    overflow: visible;
+    border-radius: 50%;
+    color: var(--gallery-text);
+    background: var(--gallery-surface);
+    box-shadow: 0 0 0 1px var(--gallery-line), var(--mud-elevation-3);
+}
+
+.interactions .notification-bell:focus-visible {
+    outline: 2px solid var(--gallery-accent);
+    outline-offset: 3px;
+}
+
+.notification-bell .mud-icon-root {
+    font-size: 3rem;
+    transform-origin: 50% 12%;
+}
+
+.notification-bell .notification-count {
+    min-width: 1.8rem;
+    padding-inline: .33rem;
+    height: 1.8rem;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 1rem;
+    box-shadow: 0 0 0 3px var(--gallery-surface);
+}
+
+@keyframes notification-arrive {
+    0% { opacity: 0; translate: -1.3rem 1.3rem; scale: .35; }
+    48% { opacity: 1; translate: .2rem -.2rem; scale: 1.32; }
+    72% { translate: -.06rem .06rem; scale: .9; }
+    100% { translate: none; scale: 1; }
+}
+
+@keyframes notification-ring {
+    15% { rotate: -22deg; }
+    35% { rotate: 18deg; }
+    56% { rotate: -10deg; }
+    75% { rotate: 6deg; }
+    100% { rotate: 0deg; }
+}
+
+.counter-sample {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+}
+
+.counter-sample output {
+    display: flex;
+    gap: .08em;
+    font-size: clamp(2.35rem, 9vw, 3.25rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.counter-window {
+    width: 1em;
+    height: 1.25em;
+    overflow: hidden;
+    perspective: 6em;
+    border-radius: var(--gallery-radius);
+    color: var(--gallery-text);
+    background: linear-gradient(var(--gallery-line), var(--gallery-surface) 38% 62%, var(--gallery-line));
+    mask-image: linear-gradient(transparent, black 19% 81%, transparent);
+}
+
+.counter-drum {
+    position: relative;
+    display: block;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: translateZ(-1.92em) rotateX(calc(var(--step) * -36deg));
+}
+
+.counter-drum > span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    backface-visibility: hidden;
+    transform: rotateX(calc(var(--digit) * 36deg)) translateZ(1.92em);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .interactions[data-effects="true"] .notification-count {
+        animation: notification-arrive 560ms cubic-bezier(.3, .05, .28, 1);
+    }
+
+    .interactions[data-effects="true"] .notification-bell .mud-icon-root {
+        animation: notification-ring 610ms ease-in-out;
+    }
+
+    .interactions[data-effects="true"] .counter-drum {
+        transition: transform 850ms cubic-bezier(.24, .04, .16, 1.05);
+    }
+
+    .interactions[data-effects="true"] .counter-window:nth-last-child(2) .counter-drum {
+        transition-duration: 1s;
+    }
+
+    .interactions[data-effects="true"] .counter-window:last-child .counter-drum {
+        transition-duration: 1.15s;
+    }
+}

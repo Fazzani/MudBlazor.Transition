@@ -1,0 +1,16 @@
+*
+!*.cs
+!*.csproj
+!*.razor
+!README.md
+!Components/
+!MudBlazor.Transition/
+!wwwroot/
+**/bin/
+**/obj/
+**/node_modules/
+**/*.user
+**/.env*
+**/*.key
+**/*.pfx
+**/*.pem

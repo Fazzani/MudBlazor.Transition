@@ -1,0 +1,45 @@
+@namespace StoreLocator.MotionLab
+
+<InteractionExample Title="Get Pro button" Description="Survolez le bouton ou donnez-lui le focus pour intensifier le dégradé. Cliquez pour envoyer une impulsion vers le centre." Effects="Effects" Source="@Pro" />
+<InteractionExample Title="Gooey plus menu" Description="Ouvrez le menu puis choisissez une action. Échap le referme sans sélection." Effects="Effects" Source="@Menu" />
+<InteractionExample Title="Spinner to check morph" Description="Lancez la vérification pour voir le cercle se transformer en coche." Effects="Effects" Source="@Spinner" />
+<InteractionExample Title="Thinking states" Description="Suivez les trois étapes de préparation ou interrompez le traitement." Effects="Effects" Source="@Thinking" />
+<InteractionExample Title="Confetti burst" Description="Déclenchez une pluie de confettis. Les morceaux retombent sur le bouton." Effects="Effects" Source="@Confetti" />
+<InteractionExample Title="Matrix dot loader" Description="Arrêtez puis relancez le chargement pour parcourir les quatre motifs." Effects="Effects" Source="@Matrix" />
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private const string Pro = """
+        <GetProButton Size="Size.Medium" OrbitDurationMs="4500"
+                      Disabled="false" Effects="@Effects">Get Pro</GetProButton>
+        """;
+    private const string Menu = """
+        <GooeyPlusMenu Color="Color.Primary"
+                       FirstIcon="@Icons.Material.Outlined.Star"
+                       SecondIcon="@Icons.Material.Outlined.PushPin"
+                       ThirdIcon="@Icons.Material.Outlined.Share"
+                       OpenLabel="Ouvrir les actions" CloseLabel="Fermer les actions"
+                       FirstLabel="Favori" SecondLabel="Épingler" ThirdLabel="Partager"
+                       Effects="@Effects" />
+        """;
+    private const string Spinner = """
+        <SpinnerToCheck Title="Vérification de l’adresse"
+                        DurationMs="1650" RunLabel="Vérifier" BusyLabel="Vérification en cours…"
+                        SuccessLabel="Vérification terminée" Effects="@Effects" />
+        """;
+    private const string Thinking = """
+        <ThinkingStates StateDurationMs="1150"
+                        FirstState="Préparation de l’aperçu" SecondState="Vérification des données"
+                        ThirdState="Assemblage du résultat" SuccessLabel="Aperçu prêt" Effects="@Effects" />
+        """;
+    private const string Confetti = """
+        <ConfettiBurst ParticleCount="28" BurstDurationMs="1000"
+                       ButtonText="Lancer les confettis" StatusText="Lancers" Effects="@Effects" />
+        """;
+    private const string Matrix = """
+        <MatrixDotLoader Pattern="0" CycleDurationMs="1150"
+                         StartText="Démarrer" StopText="Arrêter" IdleText="En attente"
+                         LoadingText="Chargement en cours…" Effects="@Effects" />
+        """;
+}

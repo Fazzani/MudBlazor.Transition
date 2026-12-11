@@ -1,0 +1,62 @@
+@page "/"
+@namespace StoreLocator.MotionLab
+
+<PageTitle>Installation · MudBlazor.Transition</PageTitle>
+<main class="playbook setup">
+    <h1>MudBlazor.Transition</h1>
+    <p>Ajoutez des interactions animées à votre application Blazor avec MudBlazor 9.15 et .NET 10. Les composants reprennent votre thème et respectent la préférence de mouvement réduit.</p>
+    <a class="examples-link" href="interactions">Explorer les interactions <span aria-hidden="true">→</span></a>
+
+    <h2>1. Référencer la bibliothèque</h2>
+    <p>Depuis le dossier de votre application, référencez le projet Razor local. Adaptez le chemin au dossier où vous avez cloné le dépôt. MudBlazor est inclus comme dépendance.</p>
+    @Snippet("Terminal", "dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj")
+
+    <h2>2. Configurer MudBlazor</h2>
+    <p>Dans une Blazor Web App en mode serveur interactif, vérifiez les lignes suivantes. Conservez les services déjà enregistrés.</p>
+    @Snippet("Program.cs", ProgramSetup)
+    @Snippet("_Imports.razor", "@using MudBlazor\n@using MudBlazor.Transitions\n@using static Microsoft.AspNetCore.Components.Web.RenderMode")
+    <p>Placez les fournisseurs une seule fois dans le layout interactif, avant <code>@@Body</code>.</p>
+    @Snippet("MainLayout.razor", "<MudThemeProvider />\n<MudPopoverProvider />\n<MudDialogProvider />\n<MudSnackbarProvider />")
+
+    <h2>3. Charger les styles et les scripts</h2>
+    <p>Dans <code>App.razor</code>, chargez les styles après ceux de MudBlazor. Activez le rendu interactif sur <code>Routes</code> et conservez un seul chargement de chaque script.</p>
+    @Snippet("App.razor", AssetsSetup)
+
+    <h2>4. Essayer un composant</h2>
+    <p>Copiez cet extrait dans une page Razor et cliquez sur le cœur. Passez <code>Effects</code> à <code>false</code> pour garder le changement d’état sans animation.</p>
+    @Snippet("Exemple.razor", FirstExample)
+    <div class="setup-preview">@SnippetRenderer.Parse(FirstExample)</div>
+</main>
+
+@code {
+    private RenderFragment Snippet(string file, string source) => @<div class="setup-code">
+        <header>@file</header>
+        <pre><code id="@file">@source</code><CopyCodeButton SourceId="@file" /></pre>
+    </div>;
+
+    private const string ProgramSetup = """
+        using MudBlazor.Services;
+
+        // Avant builder.Build()
+        builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+        builder.Services.AddMudServices();
+
+        // Avant app.Run()
+        app.MapStaticAssets();
+        app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+        """;
+    private const string AssetsSetup = """
+        <!-- Dans <head> -->
+        <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
+        <link rel="stylesheet" href="_content/MudBlazor.Transition/transition.css" />
+
+        <!-- Dans <body> -->
+        <Routes @rendermode="InteractiveServer" />
+        <script src="_framework/blazor.web.js"></script>
+        <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+        <script type="module" src="_content/MudBlazor.Transition/transition.js"></script>
+        """;
+    private const string FirstExample = """
+        <LikeButton Variant="Variant.Outlined" Color="Color.Primary" Effects="true">J’aime</LikeButton>
+        """;
+}

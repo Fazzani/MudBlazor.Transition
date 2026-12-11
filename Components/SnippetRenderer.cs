@@ -1,0 +1,92 @@
+using System.Xml;
+using System.Xml.Linq;
+using Microsoft.AspNetCore.Components;
+using MudBlazor.Transitions;
+
+namespace StoreLocator.MotionLab;
+
+internal static class SnippetRenderer
+{
+    private static readonly Dictionary<string, Type> Components = typeof(LikeButton).Assembly.GetExportedTypes()
+        .Where(type => type.IsSubclassOf(typeof(ComponentBase)) && type != typeof(CopyCodeButton))
+        .Concat([typeof(MudButton), typeof(MudIconButton), typeof(MudIcon), typeof(MudBadge),
+                 typeof(MudPaper), typeof(MudText), typeof(MudAlert), typeof(MudStack)])
+        .ToDictionary(type => type.Name);
+
+    public static RenderFragment Parse(string code)
+    {
+        if (code.Length > 8000) throw new FormatException("Limite de 8 000 caractères dépassée.");
+        using var reader = XmlReader.Create(new StringReader($"<root>\n{code}\n</root>"),
+            new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, IgnoreComments = true, IgnoreWhitespace = true });
+        var root = XElement.Load(reader);
+        if (!root.HasElements || root.Descendants().Take(65).Count() > 64)
+            throw new FormatException("Saisissez entre 1 et 64 éléments.");
+        return Children(root, 0);
+    }
+
+    private static RenderFragment Children(XElement parent, int depth)
+    {
+        if (depth > 8) throw new FormatException("Huit niveaux d’imbrication maximum.");
+        var fragments = new List<RenderFragment>();
+        foreach (var node in parent.Nodes())
+        {
+            if (node is XText text)
+            {
+                fragments.Add(b => b.AddContent(0, text.Value));
+                continue;
+            }
+            if (node is not XElement element || !Components.TryGetValue(element.Name.ToString(), out var type))
+                throw new FormatException("Utilisez une balise de la bibliothèque ou un composant MudBlazor pris en charge.");
+
+            var parameters = new Dictionary<string, object>();
+            foreach (var attribute in element.Attributes())
+            {
+                var name = attribute.Name.ToString();
+                var property = type.GetProperty(name);
+                if (property is null || !property.IsDefined(typeof(ParameterAttribute), true))
+                    throw new FormatException($"Paramètre {name} inconnu sur {type.Name}.");
+                // Native components can interpret strings as markup, styles or links.
+                if (property.PropertyType == typeof(string) &&
+                    (type.Assembly == typeof(MudButton).Assembly || name.EndsWith("Icon", StringComparison.Ordinal)))
+                {
+                    var icon = attribute.Value.TrimStart('@').Split('.');
+                    if (!name.EndsWith("Icon", StringComparison.Ordinal) ||
+                        icon is not ["Icons", "Material", "Outlined", var field] ||
+                        typeof(Icons.Material.Outlined).GetField(field)?.GetValue(null) is not string path)
+                        throw new FormatException($"Paramètre {name} non pris en charge.");
+                    parameters[name] = path;
+                    continue;
+                }
+                parameters[name] = Parameter(property.PropertyType, attribute.Value);
+            }
+            if (element.FirstNode is not null)
+            {
+                if (type.GetProperty("ChildContent")?.PropertyType != typeof(RenderFragment))
+                    throw new FormatException($"{type.Name} n’accepte pas de contenu enfant.");
+                parameters["ChildContent"] = Children(element, depth + 1);
+            }
+            fragments.Add(b =>
+            {
+                b.OpenComponent(0, type);
+                b.AddMultipleAttributes(1, parameters);
+                b.CloseComponent();
+            });
+        }
+        return b => { foreach (var fragment in fragments) b.AddContent(0, fragment); };
+    }
+
+    private static object Parameter(Type type, string value)
+    {
+        type = Nullable.GetUnderlyingType(type) ?? type;
+        if (type == typeof(string)) return value;
+        if (type == typeof(bool) && bool.TryParse(value, out var flag)) return flag;
+        if (type == typeof(int) && int.TryParse(value, out var number)) return number;
+        if (type.IsEnum)
+        {
+            var name = value.TrimStart('@');
+            if (name.StartsWith(type.Name + ".", StringComparison.Ordinal)) name = name[(type.Name.Length + 1)..];
+            if (Enum.IsDefined(type, name)) return Enum.Parse(type, name);
+        }
+        throw new FormatException($"Valeur incorrecte pour {type.Name}.");
+    }
+}

@@ -1,0 +1,47 @@
+# Sorties .NET et paquets
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Pp]ublish/
+*.nupkg
+*.snupkg
+*.binlog
+*.log
+
+# Paramètres locaux et secrets
+.local/
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pfx
+*.p12
+*.key
+*.pem
+*.pubxml
+*.pubxml.user
+
+# IDE et système
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+*.DotSettings.user
+.DS_Store
+Thumbs.db
+
+# Node, Playwright et couverture
+node_modules/
+.npm/
+playwright-report/
+playwright/.cache/
+blob-report/
+test-results/
+TestResults/
+coverage/
+*.coverage
+*.coveragexml

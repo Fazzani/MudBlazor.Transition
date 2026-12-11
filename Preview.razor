@@ -1,0 +1,33 @@
+@namespace StoreLocator.MotionLab
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="@PreviewTheme" IsDarkMode="_dark" ObserveSystemDarkModeChange="false" />
+<MudPopoverProvider />
+<MudDialogProvider />
+
+@if (HasBackOfficeTheme)
+{
+    <HeadContent>
+        <link rel="stylesheet" href="backoffice/app.css" />
+    </HeadContent>
+}
+
+<div class="preview-shell" data-theme="@(_dark ? "dark" : "light")">
+    <div class="motion-preview-controls">
+        <nav aria-label="Playbook MudBlazor">
+            <MotionTabs FirstTab="Accueil" SecondTab="Interactions" ActiveIndex="PageIndex" ActiveIndexChanged="Navigate" />
+        </nav>
+        <MotionSwitch @bind-Value="_dark" Label="Thème sombre" />
+    </div>
+    @Body
+</div>
+
+@code {
+    private int PageIndex => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath == "/" ? 0 : 1;
+
+    private void Navigate(int? index)
+    {
+        if (index != PageIndex) Navigation.NavigateTo(index == 0 ? "/" : "/interactions");
+    }
+}

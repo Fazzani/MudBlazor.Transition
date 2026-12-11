@@ -1,0 +1,74 @@
+@namespace MudBlazor.Transitions
+
+<div class="confetti-burst" data-effects="@(Effects ? "true" : "false")"
+     style="--confetti-accent: var(--mud-palette-@(Color.ToString().ToLowerInvariant()), var(--mud-palette-primary))">
+    <div class="confetti-trigger">
+        <MudButton Color="Color" Variant="Variant" OnClick="Celebrate">@ButtonText</MudButton>
+        @if (_showParticles)
+        {
+            <span class="confetti-spray" aria-hidden="true" @key="_count">
+                @foreach (var style in _particles)
+                {
+                    <span class="confetti-piece" style="@style"></span>
+                }
+            </span>
+        }
+    </div>
+    <p class="confetti-status" role="status">@StatusText&nbsp;: @_count</p>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string ButtonText { get; set; } = "Celebrate";
+    [Parameter] public string StatusText { get; set; } = "Bursts";
+    [Parameter] public Color Color { get; set; } = Color.Primary;
+    [Parameter] public Variant Variant { get; set; } = Variant.Filled;
+
+    /// <summary>Particles in each burst, clamped to 4–64.</summary>
+    [Parameter] public int ParticleCount { get; set; } = 28;
+
+    /// <summary>Nominal flight time, clamped to 450–2000 milliseconds.</summary>
+    [Parameter] public int BurstDurationMs { get; set; } = 1000;
+
+    /// <summary>Raised on each activation with the cumulative burst count.</summary>
+    [Parameter] public EventCallback<long> OnBurst { get; set; }
+
+    private string[] _particles = [];
+    private long _count;
+    private bool _showParticles;
+
+    protected override void OnParametersSet()
+    {
+        if (!Effects)
+        {
+            _showParticles = false;
+        }
+    }
+
+    private async Task Celebrate()
+    {
+        _count++;
+        _showParticles = Effects;
+        if (_showParticles)
+            CreateParticles();
+
+        await OnBurst.InvokeAsync(_count);
+    }
+
+    private void CreateParticles()
+    {
+        Array.Resize(ref _particles, Math.Clamp(ParticleCount, 4, 64));
+        var durationMs = Math.Clamp(BurstDurationMs, 450, 2000);
+        var random = Random.Shared;
+        for (var index = 0; index < _particles.Length; index++)
+        {
+            var direction = index % 2 == 0 ? 1 : -1;
+            var land = random.Next(8, 58) * direction;
+            var spread = random.Next(26, 132) * direction;
+            var height = random.Next(24, 81);
+            var spin = random.Next(160, 740) * direction;
+            var duration = durationMs * random.Next(75, 116) / 100;
+            _particles[index] = $"--confetti-land:{land}px;--confetti-spread:{spread}px;--confetti-height:-{height}px;--confetti-spin:{spin}deg;--confetti-duration:{duration}ms";
+        }
+    }
+}

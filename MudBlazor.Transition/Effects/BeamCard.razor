@@ -1,0 +1,93 @@
+@namespace MudBlazor.Transitions
+@implements IAsyncDisposable
+
+<div class="motion-gallery" data-effects="@(Effects ? "true" : "false")"
+     style="@($"--beam-period: {Math.Clamp(DurationMs, 400, 15000)}ms; --beam-width: {Math.Clamp(StrokeWidth, 1, 6)}px")">
+    <div class="effect-stage beam-stage">
+        <div class="beam-card">
+            <MudPaper Class="beam-paper" Elevation="0">
+                <div class="beam-icon" aria-hidden="true">
+                    @if (_verifying)
+                    {
+                        <span class="beam-spinner">
+                            <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Inherit" />
+                        </span>
+                    }
+                    else if (_verified)
+                    {
+                        <svg class="beam-check" viewBox="0 0 24 24" width="26" height="26" fill="none"
+                             stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 12.5 9.5 18 20 6" pathLength="1" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <MudIcon Icon="@Icons.Material.Outlined.Place" />
+                    }
+                </div>
+                <div role="status">
+                    <strong>@(_verifying ? BusyLabel : _verified ? SuccessLabel : PendingLabel)</strong>
+                    @if (!string.IsNullOrEmpty(Description))
+                    {
+                        <p>@Description</p>
+                    }
+                </div>
+            </MudPaper>
+            <div @key="_beamRun" class="beam-track" data-continuous="@(Continuous ? "true" : "false")" data-beam="playbook" data-active="" aria-hidden="true">
+                <span data-beam-bloom="true"></span>
+            </div>
+        </div>
+    </div>
+    <footer class="effect-controls">
+        <MudButton Variant="Variant.Outlined" Disabled="_verifying" OnClick="Verify">
+            @(_verified ? RepeatLabel : ButtonLabel)
+        </MudButton>
+    </footer>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public bool Continuous { get; set; }
+    [Parameter] public int DurationMs { get; set; } = 1800;
+    [Parameter] public int StrokeWidth { get; set; } = 3;
+    [Parameter] public EventCallback OnVerify { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string ButtonLabel { get; set; } = "Vérifier";
+    [Parameter] public string PendingLabel { get; set; } = "À vérifier";
+    [Parameter] public string BusyLabel { get; set; } = "Vérification en cours…";
+    [Parameter] public string SuccessLabel { get; set; } = "Vérifié";
+    [Parameter] public string RepeatLabel { get; set; } = "Vérifier à nouveau";
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private int _beamRun;
+    private bool _verifying;
+    private bool _verified;
+
+    private async Task Verify()
+    {
+        if (_verifying) return;
+        _verifying = true;
+        try
+        {
+            if (OnVerify.HasDelegate) await OnVerify.InvokeAsync();
+            else await Task.Delay(TimeSpan.FromMilliseconds(420), _lifetime.Token);
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            return;
+        }
+        finally
+        {
+            _verifying = false;
+        }
+        _verified = true;
+        _beamRun++;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

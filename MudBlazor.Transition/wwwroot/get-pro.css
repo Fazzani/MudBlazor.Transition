@@ -1,0 +1,63 @@
+.mud-button-root.motion-pro {
+    --pro-base: color-mix(in srgb, var(--mud-palette-dark) 30%, #101014);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 999px;
+    padding: .62em 1.38em;
+    min-height: 2.75rem;
+    background: var(--pro-base);
+    box-shadow: inset 0 0 0 1px #ffffff20;
+    color: #fff;
+    font-weight: 650;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.mud-button-root.motion-pro:enabled:is(:hover, :focus-visible) { background: var(--pro-base); }
+.motion-pro .mud-button-label { position: static; }
+.motion-pro-text { position: relative; text-shadow: 0 1px 5px #000; }
+.motion-pro .motion-pro-light, .motion-pro-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 999px;
+}
+.motion-pro-light { opacity: 0; }
+.motion-pro[data-effects=true]:enabled .motion-pro-light { opacity: .48; }
+.motion-pro-light::before, .motion-pro-light::after {
+    content: '';
+    position: absolute;
+}
+.motion-pro-light::before {
+    width: 150%;
+    aspect-ratio: 1;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    background: conic-gradient(var(--mud-palette-secondary), #ff9a45, #51e497, #32bbff, #895bff, var(--mud-palette-secondary));
+}
+.motion-pro-light::after {
+    inset: 1.5px;
+    border-radius: inherit;
+    background: var(--pro-base);
+    box-shadow: inset 0 0 14px 4px #000;
+    mask-image: radial-gradient(ellipse closest-side, #000 42%, #0009 100%);
+}
+.motion-pro[data-effects=true]:enabled:is(:hover, :focus-visible, :active) .motion-pro-light { opacity: 1; }
+.motion-pro:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 4px; }
+.motion-pro:active .motion-pro-text { opacity: .78; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-pro[data-effects=true]:enabled { transition: scale .2s ease-out; }
+    .motion-pro[data-effects=true]:enabled:active { scale: .94; }
+    .motion-pro[data-effects=true]:enabled .motion-pro-light { transition: opacity .32s ease; }
+    .motion-pro[data-effects=true]:enabled .motion-pro-light::before { animation: pro-orbit var(--pro-period) linear infinite; }
+    .motion-pro-flash { animation: pro-inset .68s ease-out both; }
+}
+@keyframes pro-orbit { to { rotate: 1turn; } }
+@keyframes pro-inset {
+    0% { box-shadow: inset 0 0 0 1px #fff9; }
+    30% { box-shadow: inset 0 0 14px 4px #ffffff70; }
+    100% { box-shadow: inset 0 0 20px 10px transparent; }
+}

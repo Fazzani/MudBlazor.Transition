@@ -1,0 +1,35 @@
+@namespace MudBlazor.Transitions
+
+<div class="motion-gallery interactions" data-effects="@(Effects ? "true" : "false")">
+    <MudIconButton id="@Id" Class="icon-morph-button" Ripple="false" Color="Color"
+                   aria-label="@Label" aria-pressed="@(IsOpen ? "true" : "false")" data-default-color="@(Color == Color.Default ? "true" : "false")" OnClick="ToggleIcon">
+        <svg class="icon-morph-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="icon-morph-path" data-motion="@(Effects ? "on" : "off")" d="@IconPath" />
+        </svg>
+    </MudIconButton>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string Label { get; set; } = "Close icon";
+    [Parameter] public Color Color { get; set; } = Color.Default;
+
+    [Parameter] public bool? Open { get; set; }
+    [Parameter] public EventCallback<bool?> OpenChanged { get; set; }
+
+    private bool _open;
+    private bool IsOpen => Open ?? _open;
+    private string IconPath => IsOpen ? "M6 6 L18 18 M6 18 L18 6" : "M4 8 L20 8 M4 16 L20 16";
+
+    private Task ToggleIcon()
+    {
+        var next = !IsOpen;
+        if (Open is null)
+        {
+            _open = next;
+        }
+
+        return OpenChanged.InvokeAsync(next);
+    }
+}

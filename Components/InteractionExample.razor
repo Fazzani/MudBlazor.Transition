@@ -1,0 +1,86 @@
+@namespace StoreLocator.MotionLab
+@using System.Xml
+
+<section class="interaction-sample" aria-labelledby="@(_id + "-title")">
+    <h2 id="@(_id + "-title")">@Title</h2>
+    <p>@Description</p>
+    <div class="interaction-stage">
+        <ErrorBoundary @key="_revision">
+            <ChildContent>@_preview</ChildContent>
+            <ErrorContent>Vérifiez les paramètres de l’exemple.</ErrorContent>
+        </ErrorBoundary>
+    </div>
+    <div class="snippet-panel">
+        <header>
+            <MotionButton Variant="Variant.Text" Color="Color.Inherit" Effects="Effects" StartIcon="@Icons.Material.Outlined.Code" OnClick="() => _open = !_open"
+                       aria-expanded="@(_open ? "true" : "false")" aria-controls="@_id">@(_open ? "Masquer" : "Code")</MotionButton>
+            @if (_open)
+            {
+                <MotionIconButton Icon="@Icons.Material.Outlined.RestartAlt" Label="Réinitialiser le code" Effects="Effects" OnClick="Reset" />
+            }
+            <CopyCodeButton SourceId="@_id" />
+        </header>
+        <div hidden="@(!_open)">
+            <textarea id="@_id" aria-label="@($"Code de {Title}")" spellcheck="false" maxlength="8000" autocapitalize="off"
+                      aria-invalid="@(_error is not null ? "true" : "false")" aria-describedby="@(_id + "-error")"
+                      @bind="_code" @bind:event="oninput" @bind:after="Edit"></textarea>
+            <p class="snippet-error" id="@(_id + "-error")" role="status">@_error</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Description { get; set; } = "";
+    [Parameter, EditorRequired] public string Source { get; set; } = "";
+    [Parameter] public bool Effects { get; set; }
+
+    private readonly string _id = $"snippet-{Guid.NewGuid():N}";
+    private bool _open;
+    private bool? _previousEffects;
+    private string _code = "";
+    private string? _error;
+    private RenderFragment? _preview;
+    private int _revision;
+    private string Flag => Effects ? "true" : "false";
+
+    protected override void OnParametersSet()
+    {
+        if (_previousEffects is null) Reset();
+        else if (_previousEffects != Effects)
+        {
+            _code = _code.Replace(Effects ? "Effects=\"false\"" : "Effects=\"true\"", $"Effects=\"{Flag}\"");
+            UpdatePreview();
+        }
+        _previousEffects = Effects;
+    }
+
+    private void Reset()
+    {
+        _code = Source.Replace("@Effects", Flag);
+        Edit();
+    }
+
+    private void Edit()
+    {
+        UpdatePreview();
+        if (_error is null) _revision++;
+    }
+
+    private void UpdatePreview()
+    {
+        try
+        {
+            _preview = SnippetRenderer.Parse(_code);
+            _error = null;
+        }
+        catch (XmlException ex)
+        {
+            _error = $"Balise incomplète ou incorrecte vers la ligne {Math.Max(1, ex.LineNumber - 1)}.";
+        }
+        catch (FormatException ex)
+        {
+            _error = ex.Message;
+        }
+    }
+}

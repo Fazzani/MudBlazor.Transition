@@ -1,0 +1,35 @@
+@page "/interactions"
+@page "/components"
+@page "/motion-gallery"
+@namespace StoreLocator.MotionLab
+
+<PageTitle>Interactions · MudBlazor.Transition</PageTitle>
+<main class="playbook interactions">
+    <header class="page-heading">
+        <h1>Interactions</h1>
+        <MotionSwitch @bind-Value="_effects" Label="Effets activés" />
+    </header>
+    <p>Ouvrez <strong>Code</strong> pour modifier une balise, un paramètre ou le texte. L’aperçu se met à jour pendant la saisie.</p>
+    <nav class="jump-links" aria-label="Groupes d’exemples">
+        <a href="interactions#actions">Actions et chargement</a>
+        <a href="interactions#gestes">Gestes et compteurs</a>
+        <a href="interactions#controles">Boutons et formulaires</a>
+        <a href="interactions#surfaces">Lumière et verre</a>
+    </nav>
+    <div id="actions" class="effect-grid action-samples">
+        <ActionSamples Effects="_effects" />
+    </div>
+    <div id="gestes" class="effect-grid core-samples">
+        <CoreSamples Effects="_effects" />
+    </div>
+    <div id="controles" class="effect-grid catalog-samples">
+        <CatalogSamples Effects="_effects" />
+    </div>
+    <div id="surfaces" class="effect-grid effect-samples">
+        <EffectSamples Effects="_effects" />
+    </div>
+</main>
+
+@code {
+    private bool _effects = true;
+}

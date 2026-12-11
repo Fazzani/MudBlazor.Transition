@@ -1,0 +1,76 @@
+@namespace MudBlazor.Transitions
+
+<div class="motion-gallery interactions" data-effects="@(Effects ? "true" : "false")">
+    <div class="counter-sample">
+        <output aria-label="@Label">
+            <span class="mud-sr-only">@string.Concat(_steps.Select(step => step % 10))</span>
+            @foreach (var step in _steps)
+            {
+                <span class="counter-window" aria-hidden="true">
+                    <span class="counter-drum" style="--step: @step">
+                        @for (var digit = 0; digit < 10; digit++)
+                        {
+                            <span style="--digit: @digit">@digit</span>
+                        }
+                    </span>
+                </span>
+            }
+        </output>
+        @if (!string.IsNullOrWhiteSpace(ButtonText))
+        {
+            <MudButton OnClick="Spin" Variant="Variant" Color="Color">@ButtonText</MudButton>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string? ButtonText { get; set; } = "Draw a number";
+    [Parameter] public string Label { get; set; } = "Number drawn";
+    [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
+    [Parameter] public Color Color { get; set; } = Color.Default;
+    [Parameter] public int InitialValue { get; set; }
+
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+
+    private readonly int[] _steps = new int[3];
+    private int _value;
+
+    protected override void OnInitialized() => SetValue(Math.Clamp(Value ?? InitialValue, 0, 999), 0);
+
+    protected override void OnParametersSet()
+    {
+        if (Value is int value)
+        {
+            value = Math.Clamp(value, 0, 999);
+            if (value != _value)
+            {
+                SetValue(value, 1);
+            }
+        }
+    }
+
+    private Task Spin()
+    {
+        var value = Random.Shared.Next(1000);
+        if (Value is null)
+        {
+            SetValue(value, 1);
+        }
+
+        return ValueChanged.InvokeAsync(value);
+    }
+
+    private void SetValue(int value, int turns)
+    {
+        _value = value;
+        for (var index = _steps.Length - 1; index >= 0; index--)
+        {
+            var digit = value % 10;
+            var distance = (digit - _steps[index] % 10 + 10) % 10;
+            _steps[index] += turns * 10 + distance;
+            value /= 10;
+        }
+    }
+}
