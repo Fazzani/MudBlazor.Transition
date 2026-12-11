@@ -1,154 +1,155 @@
 # MudBlazor.Transition
 
-[![CI et release](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml)
+**English** · [Français](https://github.com/Fazzani/MudBlazor.Transition/blob/master/README.fr.md)
+
+[![CI and releases](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/Synker.MudBlazor.Transition?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Synker.MudBlazor.Transition/)
-[![Dernière version](https://img.shields.io/github/v/release/Fazzani/MudBlazor.Transition?logo=github&color=2563eb)](https://github.com/Fazzani/MudBlazor.Transition/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Fazzani/MudBlazor.Transition?logo=github&color=2563eb)](https://github.com/Fazzani/MudBlazor.Transition/releases/latest)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![MudBlazor 9.15.0](https://img.shields.io/badge/MudBlazor-9.15.0-594AE2)](https://www.nuget.org/packages/MudBlazor/9.15.0)
-[![Démo Render](https://img.shields.io/badge/D%C3%A9mo-Render-17634b?logo=render&logoColor=white)](https://mudblazor-transition.onrender.com/interactions)
+[![Live demo on Render](https://img.shields.io/badge/Demo-Render-17634b?logo=render&logoColor=white)](https://mudblazor-transition.onrender.com/interactions)
 
-Des composants Razor animés pour MudBlazor. Une capsule suit l’onglet actif, un indicateur de chargement se transforme en coche et une carte réagit au pointeur. Chaque composant reprend les couleurs du thème et respecte la préférence de mouvement réduit.
+Animated Razor components for MudBlazor. Slide a highlight between tabs, turn a spinner into a checkmark, or tilt a card as the pointer moves. Components use your MudBlazor theme and respect reduced motion preferences.
 
-**[Essayer les 22 exemples](https://mudblazor-transition.onrender.com/interactions)** · [Guide d’intégration](https://mudblazor-transition.onrender.com/) · [Installer le paquet](#installer-le-paquet-nuget) · [Catalogue](#catalogue) · [Développement](#développement-local)
+**[Try all 22 examples](https://mudblazor-transition.onrender.com/interactions)** · [Setup guide](https://mudblazor-transition.onrender.com/) · [Install](#install-the-nuget-package) · [Component catalog](#component-catalog) · [Local development](#local-development)
 
-## Essayer un composant
+## Install the NuGet package
 
-Le site s’ouvre en anglais. Choisissez **FR** dans l’en-tête pour afficher les exemples en français. Le bouton soleil/lune change le thème. Le navigateur mémorise ces deux choix.
-
-Dans [Boutons et formulaires](https://mudblazor-transition.onrender.com/interactions#controles), ouvrez **Code** sous **Reflet sur le texte**. Remplacez `DurationMs="2400"` par `DurationMs="4000"`, puis lancez le reflet. **Copier le code** récupère votre version.
-
-```razor
-<ShimmerText DurationMs="4000" Repeat="true" AutoPlay="false"
-             PlayLabel="Lancer le reflet" PauseLabel="Pause">
-    Préparation de la prochaine étape
-</ShimmerText>
-```
-
-L’aperçu accepte les composants du catalogue, les paramètres littéraux et une sélection de balises MudBlazor. En cas d’erreur, il garde le dernier rendu valide. Les modifications restent dans la page. Pour ajouter des événements C# ou une liaison `@bind`, copiez l’extrait dans votre projet Razor.
-
-> [!NOTE]
-> La démo gratuite peut prendre environ une minute à démarrer après une période d’inactivité. Les composants de votre application fonctionnent indépendamment de ce serveur.
-
-## Installer le paquet NuGet
-
-Dans le dossier de votre projet Blazor **.NET 10**, installez [Synker.MudBlazor.Transition](https://www.nuget.org/packages/Synker.MudBlazor.Transition/) depuis NuGet.org.
+Run this command in your **.NET 10** Blazor project directory to install [Synker.MudBlazor.Transition](https://www.nuget.org/packages/Synker.MudBlazor.Transition/).
 
 ```shell
 dotnet add package Synker.MudBlazor.Transition
 ```
 
 <details>
-<summary>Utiliser directement le projet Razor depuis un clone local</summary>
+<summary>Reference a local clone of the Razor project</summary>
 
-Si vous développez la bibliothèque avec votre application, remplacez la référence au paquet par une référence au projet. Adaptez ce chemin à votre arborescence.
+If you’re working on the library alongside your app, use a project reference instead of the package. Adjust the path to your checkout.
 
-```powershell
+```shell
 dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj
 ```
 
 </details>
 
-## Configuration MudBlazor
+## Configure MudBlazor
 
-1. Dans `Program.cs`, configurez MudBlazor avec `builder.Services.AddMudServices()` et exposez les ressources avec `app.MapStaticAssets()`. Activez le rendu interactif pour les composants. Le [guide pas à pas](https://mudblazor-transition.onrender.com/) fournit un exemple complet en mode serveur.
-2. Dans le layout interactif, conservez `MudThemeProvider` et `MudPopoverProvider`. Ajoutez les imports suivants à `_Imports.razor`. Le pluriel de `Transitions` évite une collision avec le type `MudBlazor.Transition`.
+1. In `Program.cs`, register MudBlazor with `builder.Services.AddMudServices()` and map static assets with `app.MapStaticAssets()`. Enable interactive rendering for your components. The [setup guide](https://mudblazor-transition.onrender.com/) includes a complete interactive server example.
+2. Add `MudThemeProvider` and `MudPopoverProvider` once in your interactive layout. Import both namespaces in `_Imports.razor`. The plural `Transitions` avoids a name collision with the `MudBlazor.Transition` type.
 
 ```razor
 @using MudBlazor
 @using MudBlazor.Transitions
 ```
 
-3. Dans `App.razor`, chargez les ressources de la bibliothèque après celles de MudBlazor.
+3. In `App.razor`, load the stylesheet and module after their MudBlazor counterparts. The asset path uses `MudBlazor.Transition` without the NuGet package prefix.
 
 ```html
-<!-- Dans <head> -->
+<!-- In <head> -->
 <link rel="stylesheet" href="_content/MudBlazor.Transition/transition.css" />
 
-<!-- Avant </body> -->
+<!-- Before </body> -->
 <script type="module" src="_content/MudBlazor.Transition/transition.js"></script>
 ```
 
-4. Ajoutez un composant à une page interactive. Ici, la valeur de l’interrupteur active ou désactive le déplacement de la capsule.
+4. Add a component to an interactive page. In this example, the switch controls whether the highlight slides between tabs.
 
 ```razor
 <MotionSwitch @bind-Value="_effects" Label="Animations" />
 <MotionTabs Effects="_effects"
-            FirstTab="Horaires" FirstContent="Du lundi au vendredi, de 9 h à 18 h."
-            SecondTab="Accès" SecondContent="Entrée côté place du Marché."
-            ThirdTab="Contact" ThirdContent="Accueil au rez-de-chaussée." />
+            FirstTab="Hours" FirstContent="Monday to Friday, 9 am to 6 pm."
+            SecondTab="Directions" SecondContent="Use the entrance on Market Square."
+            ThirdTab="Contact" ThirdContent="Reception is on the ground floor." />
 
 @code {
     private bool _effects = true;
 }
 ```
 
-## Catalogue
+## Try a component
 
-Les noms correspondent aux balises Razor à copier. Les durées sont exprimées en millisecondes. Chaque groupe renvoie à ses exemples interactifs.
+Open [Buttons and forms](https://mudblazor-transition.onrender.com/interactions#controles), select **Code** under **Shimmer text**, and change `DurationMs="2400"` to `DurationMs="4000"`. Select **Start shimmer** to see the slower animation. **Copy code** copies your edited example.
 
-### [Actions et chargement](https://mudblazor-transition.onrender.com/interactions#actions)
+```razor
+<ShimmerText DurationMs="4000" Repeat="true" AutoPlay="false"
+             PlayLabel="Start shimmer" PauseLabel="Pause">
+    Preparing the next step
+</ShimmerText>
+```
 
-| Composant | Effet | Paramètres utiles |
+The preview accepts components from the catalog, literal parameter values, and selected MudBlazor tags. If an edit fails, the last valid preview stays visible. Edits last until you leave or reload the page. To add C# event handlers or `@bind` expressions, copy the snippet into your Razor project.
+
+The site opens in English. Choose **FR** for French or use the sun and moon button to change the theme. Your browser remembers both settings.
+
+> The free demo may take about a minute to start after a period of inactivity. Apps using the library run independently of the demo server.
+
+## Component catalog
+
+Use the names below as Razor tags. Durations are in milliseconds. Each section links to its interactive examples.
+
+### [Actions and loading](https://mudblazor-transition.onrender.com/interactions#actions)
+
+| Component | Effect | Useful parameters |
 | --- | --- | --- |
-| `GetProButton` | Halo sur la bordure et impulsion à l’appui | `Size`, `OrbitDurationMs`, `OnClick` |
-| `GooeyPlusMenu` | Trois actions se déploient en éventail | `Color`, `OnAction`, icônes et libellés |
-| `SpinnerToCheck` | L’anneau devient une pastille verte avec une coche | `Title`, `DurationMs`, `OnCompleted` |
-| `ThinkingStates` | Reflet et enchaînement de trois états | `StateDurationMs`, `OnCompleted` |
-| `ConfettiBurst` | Confettis en arc et rebond du bouton | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
-| `MatrixDotLoader` | Matrice 4 × 4 avec quatre motifs | `Pattern`, `CycleDurationMs`, `Loading` |
+| `GetProButton` | A gradient glows along the edge and pulses inward on press | `Size`, `OrbitDurationMs`, `OnClick` |
+| `GooeyPlusMenu` | Three actions fan out from the plus button | `Color`, `OnAction`, icons and labels |
+| `SpinnerToCheck` | A spinning ring turns into a green checkmark | `Title`, `DurationMs`, `OnCompleted` |
+| `ThinkingStates` | A shimmer follows three stages of progress | `StateDurationMs`, `OnCompleted` |
+| `ConfettiBurst` | Confetti arcs over the button as it bounces | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
+| `MatrixDotLoader` | A 4 × 4 dot matrix cycles through four patterns | `Pattern`, `CycleDurationMs`, `Loading` |
 
-### [Gestes et compteurs](https://mudblazor-transition.onrender.com/interactions#gestes)
+### [Gestures and counters](https://mudblazor-transition.onrender.com/interactions#gestes)
 
-| Composant | Effet | Paramètres utiles |
+| Component | Effect | Useful parameters |
 | --- | --- | --- |
-| `NotificationBell` | Rebond du badge à la réception d’une notification | `Icon`, `Count`, `MaxBadgeCount`, `Color` |
-| `SpinningCounter` | Trois rouleaux affichent une valeur tirée ou imposée | `Value`, `InitialValue`, `ButtonText` |
-| `MorphIconButton` | Les traits du menu forment une croix | `Open`, `Color`, `Label` |
-| `LikeButton` | Remplissage du cœur et particules | `Liked`, `Variant`, `Color`, `ChildContent` |
-| `PhysicsDragDrop` | Déplacement entre deux zones et retour amorti | `ChildContent`, libellés des zones |
-| `TiltCard` | Inclinaison 3D et reflet qui suit le pointeur | `MaxTilt`, `ChildContent` |
+| `NotificationBell` | The badge bounces when a notification arrives | `Icon`, `Count`, `MaxBadgeCount`, `Color` |
+| `SpinningCounter` | Three reels spin to a random or specified number | `Value`, `InitialValue`, `ButtonText` |
+| `MorphIconButton` | The menu lines rotate into a cross | `Open`, `Color`, `Label` |
+| `LikeButton` | The heart fills and releases particles | `Liked`, `Variant`, `Color`, `ChildContent` |
+| `PhysicsDragDrop` | A tile moves between two zones and springs back on release | `ChildContent`, zone labels |
+| `TiltCard` | A 3D tilt and a highlight follow the pointer | `MaxTilt`, `ChildContent` |
 
-### [Boutons et formulaires](https://mudblazor-transition.onrender.com/interactions#controles)
+### [Buttons and forms](https://mudblazor-transition.onrender.com/interactions#controles)
 
-| Composant | Effet | Paramètres utiles |
+| Component | Effect | Useful parameters |
 | --- | --- | --- |
-| `ShimmerText` | Reflet limité aux lettres, avec pause et reprise | `DurationMs`, `AutoPlay`, `Repeat`, `PlayLabel`, `PauseLabel` |
-| `MotionSwitch` | Rebond du curseur en fin de course | `@bind-Value`, `Label`, `Color`, `Disabled` |
-| `MotionButton` · `Filled` | Vague lumineuse sur le bouton | `Size`, `Color`, `OnClick`, `ShowControls` |
-| `MotionButton` · `Outlined` | Faisceau sur le contour | `Size`, `Color`, `Disabled`, `OnClick` |
-| `MotionButton` · `Text` | Reflet sur le libellé | `Size`, `Color`, `OnClick`, `ChildContent` |
-| `MotionFields` | Focus et sélection d’une option | `Options`, `InitialSelection`, libellés |
-| `MotionTabs` | Capsule qui glisse et s’adapte à la largeur du texte | `FirstTab`, `SecondTab`, `ThirdTab`, `@bind-ActiveIndex` |
-| `MotionProgress` | Progression par étapes jusqu’à la confirmation | `Step`, `Color`, `ProgressChanged` |
+| `ShimmerText` | A pausable shimmer moves across the letters | `DurationMs`, `AutoPlay`, `Repeat`, `PlayLabel`, `PauseLabel` |
+| `MotionSwitch` | The thumb bounces at the end of its travel | `@bind-Value`, `Label`, `Color`, `Disabled` |
+| `MotionButton` · `Filled` | A wave of light crosses the button | `Size`, `Color`, `OnClick`, `ShowControls` |
+| `MotionButton` · `Outlined` | A beam travels around the outline | `Size`, `Color`, `Disabled`, `OnClick` |
+| `MotionButton` · `Text` | A highlight sweeps across the label | `Size`, `Color`, `OnClick`, `ChildContent` |
+| `MotionFields` | Fields respond to focus and selection | `Options`, `InitialSelection`, labels |
+| `MotionTabs` | A sliding highlight adapts to the width of the active label | `FirstTab`, `SecondTab`, `ThirdTab`, `@bind-ActiveIndex` |
+| `MotionProgress` | Progress advances in steps to a confirmation | `Step`, `Color`, `ProgressChanged` |
 
-### [Lumière et verre](https://mudblazor-transition.onrender.com/interactions#surfaces)
+### [Light and glass](https://mudblazor-transition.onrender.com/interactions#surfaces)
 
-| Composant | Effet | Paramètres utiles |
+| Component | Effect | Useful parameters |
 | --- | --- | --- |
-| `BeamCard` | Faisceau en continu ou deux tours à chaque vérification | `DurationMs`, `StrokeWidth`, `Continuous`, `OnVerify` |
-| `LiquidGlassMap` | Réfraction au pointeur ou au changement de repère | `GlassThickness`, `Blur`, `OnSelect` |
+| `BeamCard` | A beam traces the border continuously or twice per check | `DurationMs`, `StrokeWidth`, `Continuous`, `OnVerify` |
+| `LiquidGlassMap` | The glass refracts as the pointer moves or a marker changes | `GlassThickness`, `Blur`, `OnSelect` |
 
-### Clavier et préférences système
+### Keyboard and system preferences
 
-- **Entrée** ou **Espace** déplace la tuile. Les flèches inclinent la carte 3D et **Échap** la redresse.
-- **Échap** ferme le menu ou la fiche de la carte et rend le focus au déclencheur.
-- `prefers-reduced-motion` réduit les déplacements décoratifs. La fiche de la carte utilise une surface opaque lorsque la transparence est réduite. La réfraction SVG dépend du navigateur.
-- Les libellés par défaut suivent `CultureInfo.CurrentUICulture` (français pour `fr` et ses variantes, anglais sinon). Les libellés passés en paramètres restent prioritaires.
-- Les composants utilisent le thème MudBlazor actif. Le fond ardoise et ambre reste propre au site de démonstration.
+- **Enter** or **Space** moves the tile. The arrow keys tilt the 3D card and **Escape** resets it.
+- **Escape** closes the menu or map details and returns focus to the trigger.
+- `prefers-reduced-motion` limits decorative movement. The map uses an opaque panel when the user requests reduced transparency. SVG refraction depends on browser support.
+- Default labels follow `CultureInfo.CurrentUICulture`. French cultures use French and all others use English. Explicit component labels take precedence.
+- Components use the active MudBlazor theme. The slate and amber background belongs to the demo site.
 
-## Développement local
+## Local development
 
-Depuis la racine du dépôt, lancez le [storybook local](http://127.0.0.1:5189/) avec le SDK .NET 10.
+From the repository root, use the .NET 10 SDK to start the [local storybook](http://127.0.0.1:5189/).
 
-```powershell
+```shell
 dotnet watch --project MotionLab.csproj --no-hot-reload run --urls http://127.0.0.1:5189
 ```
 
-Pour tester une release sans compiler les sources, décompressez l’archive `MotionLab-*.zip` et lancez `dotnet MotionLab.dll --urls http://127.0.0.1:5189` depuis son dossier avec le runtime ASP.NET Core 10 à jour.
+To try a release without building it, extract `MotionLab-*.zip` and run `dotnet MotionLab.dll --urls http://127.0.0.1:5189` from the extracted directory with the ASP.NET Core 10 runtime installed.
 
-### Tests navigateur
+### Browser tests
 
-Avec Chrome et Node.js 24 installés, laissez le site ouvert et exécutez ces commandes dans un second terminal PowerShell.
+Install Chrome and Node.js 24. Leave the site running and open a second PowerShell terminal.
 
 ```powershell
 npm install --prefix .local/browser --no-save --ignore-scripts playwright@1.62.1
@@ -157,18 +158,18 @@ $env:MOTION_LAB_URL = 'http://127.0.0.1:5189'
 node tests/playbook.cjs
 ```
 
-Les tests couvrent les 22 exemples, l’édition, la copie, les thèmes clair et sombre, le clavier et le mouvement réduit sur mobile.
+The tests cover all 22 examples, editing and copying code, language and theme selection, keyboard controls, and reduced motion on mobile.
 
-### Publication et hébergement
+### Releases and hosting
 
-[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) teste le viewer publié avec Playwright et vérifie le démarrage du conteneur Docker ainsi que la disponibilité du script Blazor. Un tag `vX.Y.Z` publie le paquet NuGet, l’archive du viewer et les empreintes `SHA256SUMS` sur GitHub Releases après validation.
+[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) tests the published viewer in Chrome with Playwright, starts the Docker container, and checks that the Blazor script loads. After validation, a `vX.Y.Z` tag publishes the NuGet package file, viewer archive, and `SHA256SUMS` to GitHub Releases.
 
-Le viewer utilise Blazor Server et WebSockets. Pour le déployer sur [Render](https://render.com/docs/web-services), créez un **Web Service** basé sur `master`, avec le [Dockerfile](Dockerfile) à la racine, le port `10000` et le contrôle HTTP `/`. Pour les déploiements automatiques, connectez le fournisseur Git et choisissez **After CI Checks Pass**. Les [filtres Render](https://render.com/docs/monorepo-support#build-filters) du site ciblent le code, les ressources web et les fichiers de compilation. Les changements de documentation ou de tests seuls ne déclenchent pas de déploiement.
+The viewer uses Blazor Server and WebSockets. On [Render](https://render.com/docs/web-services), create a **Web Service** from `master` with the root [Dockerfile](https://github.com/Fazzani/MudBlazor.Transition/blob/master/Dockerfile), port `10000`, and health check path `/`. For automatic deployments, connect your Git provider and select **After CI Checks Pass**. The demo’s [build filters](https://render.com/docs/monorepo-support#build-filters) watch source code, web assets, and build files. Changes limited to documentation or tests skip deployment.
 
 <details>
-<summary>Charger un thème BackOffice local</summary>
+<summary>Load a local BackOffice theme</summary>
 
-Le thème reste dans l’hôte de démonstration. Indiquez le dossier contenant le projet Blazor du BackOffice.
+The theme stays in the demo host. Set the path to the Blazor BackOffice project directory.
 
 ```powershell
 $backOffice = '../BackOffice'
@@ -178,9 +179,9 @@ dotnet run --project MotionLab.csproj -p:StoreLocatorBackOffice="$backOffice" --
 </details>
 
 <details>
-<summary>Régénérer les ressources des effets</summary>
+<summary>Regenerate effect assets</summary>
 
-Les ressources de [Border Beam](https://libraries.dev/beam) et [Liquid Glass](https://github.com/DevSam7t3/liquid-glass) sont livrées avec leurs licences MIT dans `MudBlazor.Transition/wwwroot`. React sert uniquement à extraire la feuille de style de Border Beam. Le navigateur charge les ressources localement.
+The [Border Beam](https://libraries.dev/beam) and [Liquid Glass](https://github.com/DevSam7t3/liquid-glass) assets ship with their MIT licenses in `MudBlazor.Transition/wwwroot`. React is only needed to extract the Border Beam stylesheet. Browsers load the resulting assets locally.
 
 ```powershell
 $deps = Join-Path $env:TEMP 'motion-lab-deps'
