@@ -27,7 +27,7 @@ async function checkNavigation(page) {
     assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Home', 'Interactions']);
     await page.getByRole('tab', { name: 'NuGet package', selected: true }).waitFor();
     const install = page.locator('#Terminal');
-    assert.equal((await install.textContent()).trim(), 'dotnet add package MudBlazor.Transition');
+    assert.equal((await install.textContent()).trim(), 'dotnet add package Synker.MudBlazor.Transition');
     await page.getByText(`© ${new Date().getUTCFullYear()} Synker`, { exact: true }).waitFor();
 
     const theme = page.locator('.theme-toggle');
@@ -61,7 +61,7 @@ async function checkNavigation(page) {
     assert.equal(await page.locator('.interaction-sample').count(), 0);
     const nuget = page.getByRole('tab', { name: 'Paquet NuGet' });
     await page.getByRole('tab', { name: 'Paquet NuGet', selected: true }).waitFor();
-    assert.equal((await install.textContent()).trim(), 'dotnet add package MudBlazor.Transition');
+    assert.equal((await install.textContent()).trim(), 'dotnet add package Synker.MudBlazor.Transition');
     await page.getByRole('tab', { name: 'Projet local' }).click();
     await install.waitFor({ state: 'detached' });
     await page.locator('#local-project').waitFor();

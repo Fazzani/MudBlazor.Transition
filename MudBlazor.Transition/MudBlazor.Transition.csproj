@@ -2,6 +2,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>MudBlazor.Transitions</RootNamespace>
+    <PackageId>Synker.MudBlazor.Transition</PackageId>
+    <StaticWebAssetBasePath>_content/MudBlazor.Transition</StaticWebAssetBasePath>
     <Authors>Fazzani</Authors>
     <Description>Animated Razor components for MudBlazor with English and French labels, theme support and reduced motion.</Description>
     <PackageProjectUrl>https://mudblazor-transition.onrender.com/</PackageProjectUrl>
