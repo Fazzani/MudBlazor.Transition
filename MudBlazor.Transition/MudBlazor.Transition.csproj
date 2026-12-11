@@ -11,11 +11,13 @@
     <Copyright>© $([System.DateTime]::UtcNow.Year) Synker</Copyright>
     <RepositoryUrl>https://github.com/Fazzani/MudBlazor.Transition</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="../LICENSE" Pack="true" PackagePath="/" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     <PackageReference Include="MudBlazor" Version="9.15.0" />
   </ItemGroup>

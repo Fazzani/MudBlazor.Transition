@@ -4,6 +4,7 @@
 
 [![CI and releases](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/Synker.MudBlazor.Transition?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Synker.MudBlazor.Transition/)
+[![MIT License](https://img.shields.io/badge/license-MIT-218739)](https://github.com/Fazzani/MudBlazor.Transition/blob/master/LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Fazzani/MudBlazor.Transition?logo=github&color=2563eb)](https://github.com/Fazzani/MudBlazor.Transition/releases/latest)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![MudBlazor 9.15.0](https://img.shields.io/badge/MudBlazor-9.15.0-594AE2)](https://www.nuget.org/packages/MudBlazor/9.15.0)
