@@ -14,7 +14,7 @@ gh release download "v$version" --repo Fazzani/MudBlazor.Transition --pattern $p
 $hash = (Get-FileHash (Join-Path $feed $package) -Algorithm SHA256).Hash
 if ((Get-Content (Join-Path $feed SHA256SUMS)) -notcontains "$hash  $package") { throw 'Empreinte SHA-256 incorrecte' }
 dotnet add package MudBlazor.Transition --version $version --no-restore
-dotnet restore --source $feed --source https://api.nuget.org/v3/index.json
+dotnet restore "-p:RestoreAdditionalProjectSources=$feed"
 ```
 
 La source locale ne sert qu’à cette restauration. Pour une compilation sur une autre machine, téléchargez aussi le paquet ou placez-le dans votre flux NuGet interne. Continuez avec la [configuration MudBlazor](#configuration-mudblazor).
