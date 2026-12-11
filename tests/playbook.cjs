@@ -35,7 +35,9 @@ async function checkNavigation(page) {
 
     await nav.getByRole('tab', { name: 'Interactions', exact: true }).click();
     await page.waitForURL('**/interactions');
+    await page.locator('.core-samples .interaction-sample').first().waitFor();
     await nav.getByRole('tab', { name: 'Accueil' }).click();
+    await page.waitForURL(origin + '/');
     await page.locator('.setup').waitFor();
     await page.goBack();
     await nav.getByRole('tab', { name: 'Interactions', selected: true }).waitFor();
