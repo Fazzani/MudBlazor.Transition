@@ -2,6 +2,23 @@
 
 `MudBlazor.Transition/MudBlazor.Transition.csproj` est la bibliothèque Razor pour .NET 10 et MudBlazor 9.15. `MotionLab.csproj` la référence et présente ses composants avec des données fictives. L’accueil détaille l’installation. [Interactions](http://127.0.0.1:5189/interactions) regroupe les 22 exemples. Le storybook utilise `MotionTabs` pour naviguer, `MotionSwitch` pour le thème et les effets et `CopyCodeButton` pour copier les extraits.
 
+## Installer le paquet NuGet
+
+Le paquet [MudBlazor.Transition 0.1.0](https://github.com/Fazzani/MudBlazor.Transition/releases/tag/v0.1.0) est distribué sur GitHub Releases. Il n’est pas publié sur NuGet.org. Dans le dossier de votre projet Blazor .NET 10, utilisez PowerShell et la CLI GitHub pour télécharger le paquet et vérifier son empreinte avant installation.
+
+```powershell
+$version = '0.1.0'
+$package = "MudBlazor.Transition.$version.nupkg"
+$feed = Join-Path $PWD ".local/nuget/$version"
+gh release download "v$version" --repo Fazzani/MudBlazor.Transition --pattern $package --pattern SHA256SUMS --dir $feed
+$hash = (Get-FileHash (Join-Path $feed $package) -Algorithm SHA256).Hash
+if ((Get-Content (Join-Path $feed SHA256SUMS)) -notcontains "$hash  $package") { throw 'Empreinte SHA-256 incorrecte' }
+dotnet add package MudBlazor.Transition --version $version --no-restore
+dotnet restore --source $feed --source https://api.nuget.org/v3/index.json
+```
+
+La source locale ne sert qu’à cette restauration. Pour une compilation sur une autre machine, téléchargez aussi le paquet ou placez-le dans votre flux NuGet interne. Continuez avec la [configuration MudBlazor](#configuration-mudblazor).
+
 ## Lancer le storybook
 
 ```powershell
@@ -19,19 +36,21 @@ dotnet run --project MotionLab.csproj -p:StoreLocatorBackOffice="$backOffice" --
 
 Chaque push et chaque pull request lancent [GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions). La CI publie le viewer en Release et exécute les tests Playwright sur cette version. Un tag `vX.Y.Z` déclenche ensuite une [release GitHub](https://github.com/Fazzani/MudBlazor.Transition/releases) avec le paquet NuGet, l’archive du viewer et les empreintes `SHA256SUMS`.
 
-Pour lancer le viewer publié, décompressez l’archive et exécutez `dotnet MotionLab.dll --urls http://127.0.0.1:5189` depuis son dossier avec le runtime ASP.NET Core 10. Pour utiliser la bibliothèque depuis une release, placez le `.nupkg` dans une source NuGet locale et ajoutez `MudBlazor.Transition` à votre application.
+Pour lancer le viewer publié, décompressez l’archive et exécutez `dotnet MotionLab.dll --urls http://127.0.0.1:5189` depuis son dossier avec le runtime ASP.NET Core 10.
 
 ## Héberger le viewer
 
 Le viewer utilise Blazor Server et nécessite un serveur ASP.NET Core avec WebSockets. Pour une démonstration gratuite sur [Render](https://render.com/docs/free), créez un **Web Service**, connectez le dépôt GitHub et sélectionnez `master`, **Docker** et **Free**. Choisissez **After CI Checks Pass** dans les [options de déploiement](https://render.com/docs/deploys). Le `Dockerfile` à la racine écoute sur le port 10000. Le service gratuit se met en veille après 15 minutes sans trafic entrant. Les modifications de code dans le viewer restent liées à la session.
 
-## Intégrer la bibliothèque
+## Développer avec les sources locales
 
-Depuis le projet de votre application, adaptez le chemin au dépôt local.
+Pour modifier la bibliothèque en même temps que votre application, remplacez la référence NuGet par une référence au projet local.
 
 ```powershell
 dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj
 ```
+
+## Configuration MudBlazor
 
 Dans une Blazor Web App, activez le rendu interactif, appelez `builder.Services.AddMudServices()` et `app.MapStaticAssets()`. Conservez les fournisseurs de thème et de popovers MudBlazor dans le layout interactif. Les extraits complets sont sur [Accueil](http://127.0.0.1:5189/).
 
