@@ -18,7 +18,13 @@
         <nav aria-label="Playbook MudBlazor">
             <MotionTabs FirstTab="Accueil" SecondTab="Interactions" ActiveIndex="PageIndex" ActiveIndexChanged="Navigate" />
         </nav>
-        <MotionSwitch @bind-Value="_dark" Label="Thème sombre" />
+        <div class="preview-actions">
+            <MotionSwitch @bind-Value="_dark" Label="Thème sombre" />
+            <a class="github-link" href="https://github.com/Fazzani/MudBlazor.Transition" target="_blank" rel="noopener noreferrer"
+               aria-label="Dépôt GitHub de MudBlazor.Transition (nouvel onglet)" title="Voir le dépôt GitHub">
+                <MudIcon Icon="@Icons.Custom.Brands.GitHub" />
+            </a>
+        </div>
     </div>
     @Body
 </div>

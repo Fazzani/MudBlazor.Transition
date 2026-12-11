@@ -20,6 +20,10 @@ async function checkBeam(page, selector) {
 async function checkNavigation(page) {
     await page.goto(origin);
     await page.getByRole('heading', { name: 'MudBlazor.Transition', exact: true, level: 1 }).waitFor();
+    const repository = page.getByRole('link', { name: /Dépôt GitHub/ });
+    assert.equal(await repository.getAttribute('href'), 'https://github.com/Fazzani/MudBlazor.Transition');
+    assert.equal(await repository.getAttribute('target'), '_blank');
+    await repository.locator('svg').waitFor();
     const nav = page.getByRole('navigation');
     assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Accueil', 'Interactions']);
     assert.equal(await page.locator('.interaction-sample').count(), 0);
@@ -36,6 +40,7 @@ async function checkNavigation(page) {
     await nav.getByRole('tab', { name: 'Interactions', exact: true }).click();
     await page.waitForURL('**/interactions');
     await page.locator('.core-samples .interaction-sample').first().waitFor();
+    await repository.waitFor();
     await nav.getByRole('tab', { name: 'Accueil' }).click();
     await page.waitForURL(origin + '/');
     await page.locator('.setup').waitFor();

@@ -63,6 +63,31 @@ body:has(.preview-shell)::after {
 .motion-preview-controls, .page-heading { justify-content: space-between; }
 .motion-preview-controls { padding-block: .8rem; border-bottom: 1px solid var(--mud-palette-divider); }
 .motion-preview-controls nav { min-width: 0; }
+.preview-actions { display: flex; align-items: center; gap: .75rem; margin-inline-start: auto; }
+.github-link {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--mud-palette-text-primary);
+}
+.github-link:hover { background: var(--mud-palette-action-default-hover); }
+.github-link:focus-visible { outline: 2px solid var(--mud-palette-primary); }
+@media (max-width: 30rem) {
+    .preview-actions { gap: 0; }
+    .preview-actions .mud-switch .mud-typography {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .github-link { transition: scale 160ms ease-out, background-color 160ms ease-out; }
+    .github-link:active { scale: .9; }
+}
 .jump-links { display: flex; flex-wrap: wrap; }
 .jump-links a:hover, .examples-link:hover { text-decoration: underline; }
 .playbook { padding-block: 1.75rem 4rem; color: var(--mud-palette-text-primary); }
