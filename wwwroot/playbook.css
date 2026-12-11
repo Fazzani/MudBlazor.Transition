@@ -146,6 +146,8 @@ body:has(.preview-shell)::after {
 .snippet-error:not(:empty) { border-left: 4px solid var(--mud-palette-error); padding: .5rem .85rem; overflow-wrap: anywhere; }
 .setup { max-width: 54rem; }
 .setup h2 { margin-top: 2rem; }
+.setup .motion-tabs .catalog-tabs .mud-tabs-tabbar { margin: .85rem 0 .4rem; }
+.setup .motion-tabs p:not(.mud-typography) { margin-block: .6rem; }
 .setup-code { margin-top: .8rem; }
 .setup-code header { margin-bottom: .45rem; font-size: .875rem; font-weight: 600; }
 .setup-code pre {

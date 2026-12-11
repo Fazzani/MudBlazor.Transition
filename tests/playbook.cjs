@@ -27,6 +27,15 @@ async function checkNavigation(page) {
     const nav = page.getByRole('navigation');
     assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Accueil', 'Interactions']);
     assert.equal(await page.locator('.interaction-sample').count(), 0);
+    const nuget = page.getByRole('tab', { name: 'Paquet NuGet' });
+    await page.getByRole('tab', { name: 'Paquet NuGet', selected: true }).waitFor();
+    const install = page.locator('#PowerShell');
+    assert.match(await install.textContent(), /dotnet add package MudBlazor\.Transition/);
+    assert.match(await install.textContent(), /RestoreAdditionalProjectSources/);
+    await page.getByRole('tab', { name: 'Projet local' }).click();
+    await page.locator('#Terminal').waitFor();
+    await nuget.click();
+    await install.waitFor();
     const blocks = page.locator('.setup-code pre');
     assert.equal(await blocks.count(), 6);
     assert.ok(await blocks.evaluateAll(items => items.every(block => {

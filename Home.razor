@@ -7,9 +7,18 @@
     <p>Ajoutez des interactions animées à votre application Blazor avec MudBlazor 9.15 et .NET 10. Les composants reprennent votre thème et respectent la préférence de mouvement réduit.</p>
     <a class="examples-link" href="interactions">Explorer les interactions <span aria-hidden="true">→</span></a>
 
-    <h2>1. Référencer la bibliothèque</h2>
-    <p>Depuis le dossier de votre application, référencez le projet Razor local. Adaptez le chemin au dossier où vous avez cloné le dépôt. MudBlazor est inclus comme dépendance.</p>
-    @Snippet("Terminal", "dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj")
+    <h2>1. Installer la bibliothèque</h2>
+    <MotionTabs FirstTab="Paquet NuGet" SecondTab="Projet local">
+        <FirstPanel>
+            <p>Le paquet <a class="examples-link" href="https://github.com/Fazzani/MudBlazor.Transition/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">MudBlazor.Transition 0.1.0</a> est disponible sur GitHub Releases. Il n’est pas publié sur NuGet.org.</p>
+            <p>Ouvrez PowerShell dans le dossier du projet Blazor avec la <a class="examples-link" href="https://cli.github.com/" target="_blank" rel="noopener noreferrer">CLI GitHub</a> installée. Ce script télécharge le paquet, vérifie son empreinte SHA-256 et conserve vos sources NuGet.</p>
+            @Snippet("PowerShell", NuGetSetup)
+        </FirstPanel>
+        <SecondPanel>
+            <p>Pour développer la bibliothèque avec votre application, référencez le projet Razor à la place du paquet. Adaptez le chemin au dossier où vous avez cloné le dépôt.</p>
+            @Snippet("Terminal", "dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj")
+        </SecondPanel>
+    </MotionTabs>
 
     <h2>2. Configurer MudBlazor</h2>
     <p>Dans une Blazor Web App en mode serveur interactif, vérifiez les lignes suivantes. Conservez les services déjà enregistrés.</p>
@@ -34,6 +43,20 @@
         <pre><code id="@file">@source</code><CopyCodeButton SourceId="@file" /></pre>
     </div>;
 
+    private const string NuGetSetup = """
+        $version = '0.1.0'
+        $package = "MudBlazor.Transition.$version.nupkg"
+        $feed = Join-Path $PWD ".local/nuget/$version"
+        gh release download "v$version" --repo Fazzani/MudBlazor.Transition `
+            --pattern $package --pattern SHA256SUMS --dir $feed --skip-existing
+        if ($LASTEXITCODE) { throw 'Échec du téléchargement' }
+        $hash = (Get-FileHash (Join-Path $feed $package) -Algorithm SHA256).Hash
+        if ((Get-Content (Join-Path $feed SHA256SUMS)) -notcontains "$hash  $package") {
+            throw 'Empreinte SHA-256 incorrecte'
+        }
+        dotnet add package MudBlazor.Transition --version $version --no-restore
+        dotnet restore "-p:RestoreAdditionalProjectSources=$feed"
+        """;
     private const string ProgramSetup = """
         using MudBlazor.Services;
 
@@ -52,7 +75,7 @@
 
         <!-- Dans <body> -->
         <Routes @rendermode="InteractiveServer" />
-        <script src="_framework/blazor.web.js"></script>
+        <script src="@Assets["_framework/blazor.web.js"]"></script>
         <script src="_content/MudBlazor/MudBlazor.min.js"></script>
         <script type="module" src="_content/MudBlazor.Transition/transition.js"></script>
         """;
