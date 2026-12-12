@@ -104,7 +104,7 @@ Les noms correspondent aux balises Razor à copier. Les durées sont exprimées 
 
 | Composant | Effet | Paramètres utiles |
 | --- | --- | --- |
-| `NotificationBell` | Rebond du badge à la réception d’une notification | `Icon`, `Count`, `MaxBadgeCount`, `Color` |
+| `NotificationBell` | La cloche sonne à l’arrivée, le badge change avec le compteur et disparaît à zéro | `Count`, `OnClick`, `ArrivalVersion`, `Compact`, `Label`, `MaxBadgeCount` |
 | `SpinningCounter` | Trois rouleaux affichent une valeur tirée ou imposée | `Value`, `InitialValue`, `ButtonText` |
 | `MorphIconButton` | Les traits du menu forment une croix | `Open`, `Color`, `Label` |
 | `LikeButton` | Remplissage du cœur et particules | `Liked`, `Variant`, `Color`, `ChildContent` |
@@ -120,9 +120,26 @@ Les noms correspondent aux balises Razor à copier. Les durées sont exprimées 
 | `MotionButton` · `Filled` | Vague lumineuse sur le bouton | `Size`, `Color`, `OnClick`, `ShowControls` |
 | `MotionButton` · `Outlined` | Faisceau sur le contour | `Size`, `Color`, `Disabled`, `OnClick` |
 | `MotionButton` · `Text` | Reflet sur le libellé | `Size`, `Color`, `OnClick`, `ChildContent` |
-| `MotionFields` | Focus et sélection d’une option | `Options`, `InitialSelection`, libellés |
-| `MotionTabs` | Capsule qui glisse et s’adapte à la largeur du texte | `FirstTab`, `SecondTab`, `ThirdTab`, `@bind-ActiveIndex` |
-| `MotionProgress` | Progression par étapes jusqu’à la confirmation | `Step`, `Color`, `ProgressChanged` |
+| `MotionFields` | Les champs encadrés affichent un halo au focus. Les champs soulignés dans `.catalog-inputs` conservent uniquement le trait inférieur. | `Options`, `InitialSelection`, libellés |
+| `MotionTabs` | L’indicateur suit l’onglet et le contenu apparaît dans le sens de navigation | `MudTabPanel`, `@bind-ActivePanelIndex`, `KeepPanelsAlive`, `Effects` |
+| `MotionProgress` | Progression réelle ou démonstration par étapes | `Value`, `Indeterminate`, `Step`, `ProgressChanged` |
+
+### Intégration dans une application
+
+```razor
+<NotificationBell Compact="true" Label="Notifications" Count="@unread"
+                  ArrivalVersion="@arrivals" OnClick="ToggleDrawer" />
+<MotionTabs @bind-ActivePanelIndex="activeTab" KeepPanelsAlive="true">
+    <MudTabPanel Text="Résumé">@summary</MudTabPanel>
+    <MudTabPanel Text="Historique">@history</MudTabPanel>
+</MotionTabs>
+```
+
+Avec `OnClick`, l’application garde la main sur `Count`. Incrémentez `ArrivalVersion` uniquement à chaque nouvelle notification. Sans ce paramètre, la cloche réagit aux hausses du compteur. Sans gestionnaire de clic, la démonstration incrémente le compteur. `MotionTabs` accepte autant de panneaux natifs que nécessaire. Les exemples à deux ou trois libellés conservent `FirstTab`, `SecondTab`, `ThirdTab` et `@bind-ActiveIndex`.
+
+Liez `Busy` de `MotionButton` ou `MotionIconButton` à la tâche en cours. `MotionButton.Succeeded` accepte `true`, `false` ou `null` pour indiquer le succès, l’échec ou l’absence de résultat. `Class` et `Style` permettent d’adapter les contrôles au thème.
+
+Placez `motion-surfaces` sur le conteneur des composants MudBlazor ou sur `body` pour inclure dialogues, menus, listes et snackbars. Dans un dialogue, appliquez `motion-dialog-icon` à l’icône du contenu et `motion-dismiss` aux boutons de fermeture. Les effets respectent `prefers-reduced-motion`. Le module facultatif `_content/MudBlazor.Transition/surfaces.js` chargé avec `type="module"` anime le déplacement de l’indicateur de navigation et le repositionnement des lignes et des snackbars conservées dans le DOM.
 
 ### [Lumière et verre](https://mudblazor-transition.onrender.com/interactions#surfaces)
 

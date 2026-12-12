@@ -105,10 +105,16 @@ module.exports = async function checkInteractions(page) {
     assert.equal(await core.locator('.interaction-sample h2').count(), 6);
 
     const notify = gallery.getByRole('button', { name: 'Ajouter une notification' });
+    assert.equal(await notify.locator('.notification-ring, .notification-arrive').count(), 0);
+    const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
     for (const count of [2, 3]) {
         await notify.press('Enter');
         await gallery.getByText(`${count} notifications`, { exact: true }).waitFor();
         assert.equal(await gallery.locator('.notification-count').textContent(), String(count));
+        for (const name of ['notification-ring', 'notification-arrive']) {
+            assert.equal(await notify.locator(`.${name}`).evaluate(el => getComputedStyle(el).animationName), reduced ? 'none' : name);
+        }
+        assert.ok(await notify.evaluate(el => el === document.activeElement));
     }
 
     const spin = gallery.getByRole('button', { name: 'Tirer un nombre' });

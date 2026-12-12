@@ -3,7 +3,12 @@
     place-items: center;
 }
 
-.interactions .notification-bell {
+.notification-compact.interactions {
+    display: inline-flex;
+    vertical-align: middle;
+}
+
+.motion-gallery.interactions .notification-bell {
     width: 5.5rem;
     height: 5.5rem;
     overflow: visible;
@@ -14,16 +19,19 @@
 }
 
 .interactions .notification-bell:focus-visible {
-    outline: 2px solid var(--gallery-accent);
+    outline: 2px solid var(--mud-palette-primary);
     outline-offset: 3px;
 }
 
 .notification-bell .mud-icon-root {
-    font-size: 3rem;
     transform-origin: 50% 12%;
 }
 
-.notification-bell .notification-count {
+.motion-gallery .notification-bell .mud-icon-root {
+    font-size: 3rem;
+}
+
+.motion-gallery .notification-bell .notification-count {
     min-width: 1.8rem;
     padding-inline: .33rem;
     height: 1.8rem;
@@ -38,6 +46,16 @@
     48% { opacity: 1; translate: .2rem -.2rem; scale: 1.32; }
     72% { translate: -.06rem .06rem; scale: .9; }
     100% { translate: none; scale: 1; }
+}
+
+.notification-bell .notification-leave {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@keyframes notification-leave {
+    from { visibility: visible; opacity: 1; scale: 1; }
+    to { visibility: visible; opacity: 0; scale: .5; }
 }
 
 @keyframes notification-ring {
@@ -92,11 +110,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .interactions[data-effects="true"] .notification-count {
-        animation: notification-arrive 560ms cubic-bezier(.3, .05, .28, 1);
+    .interactions[data-effects="true"] .notification-arrive {
+        animation: notification-arrive 380ms cubic-bezier(.3, .05, .28, 1);
     }
 
-    .interactions[data-effects="true"] .notification-bell .mud-icon-root {
+    .interactions[data-effects="true"] .notification-leave {
+        animation: notification-leave 160ms ease-in;
+    }
+
+    .interactions[data-effects="true"] .notification-bell .notification-ring {
         animation: notification-ring 610ms ease-in-out;
     }
 

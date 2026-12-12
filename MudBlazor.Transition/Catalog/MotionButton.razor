@@ -22,6 +22,10 @@ else
     [Parameter] public Size Size { get; set; } = Size.Medium;
     [Parameter] public ButtonType ButtonType { get; set; } = ButtonType.Button;
     [Parameter] public string? StartIcon { get; set; }
+    [Parameter] public string? EndIcon { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public bool? Succeeded { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -33,8 +37,22 @@ else
     private int _clicks;
 
     private RenderFragment Button => @<MudButton Class="@($"motion-button {(Effects ? "catalog-effects" : "")} {Class}")"
-        Color="Color" Variant="Variant" Size="Size" ButtonType="ButtonType" StartIcon="@StartIcon" Ripple="@(Variant != Variant.Text)"
-        Disabled="@(Disabled || (ShowControls && _disabled))" OnClick="RecordClick" @attributes="UserAttributes">
+        Color="Color" Variant="Variant" Size="Size" ButtonType="ButtonType" StartIcon="@(Busy || Succeeded.HasValue ? null : StartIcon)" EndIcon="@EndIcon"
+        Style="@Style" Ripple="@(Variant != Variant.Text)" Disabled="@(Disabled || Busy || (ShowControls && _disabled))"
+        aria-busy="@(Busy ? "true" : null)" OnClick="RecordClick" @attributes="UserAttributes">
+        @if (Busy)
+        {
+            <MudIcon Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" aria-hidden="true"
+                     Class="@(Effects ? "motion-control-state motion-control-spin" : "motion-control-state")" />
+        }
+        else if (Succeeded is { } succeeded)
+        {
+            <span class="motion-control-state" role="status">
+                <MudIcon Icon="@(succeeded ? Icons.Material.Rounded.CheckCircle : Icons.Material.Rounded.ErrorOutline)"
+                         Size="Size.Small" Color="@(succeeded ? Color.Success : Color.Error)" aria-hidden="true" />
+                <span class="motion-control-label">@(succeeded ? T("Success", "Succès") : T("Error", "Erreur"))</span>
+            </span>
+        }
         @if (Effects && _clicks > 0 && Variant == Variant.Text)
         {
             <ShimmerText @key="_clicks">@ChildContent</ShimmerText>

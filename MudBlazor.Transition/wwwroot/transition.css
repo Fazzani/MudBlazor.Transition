@@ -1,6 +1,8 @@
 @import './border-beam.css';
 @import './motion-gallery.css';
 @import './interactions.css';
+@import './control-states.css';
+@import './surfaces.css';
 @import './icon-samples.css';
 @import './physics-samples.css';
 @import './get-pro.css';

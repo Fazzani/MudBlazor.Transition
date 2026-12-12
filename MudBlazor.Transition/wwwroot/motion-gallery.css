@@ -1,3 +1,4 @@
+.motion-surfaces,
 .motion-gallery,
 .motion-button,
 .motion-gallery-menu {
@@ -6,6 +7,7 @@
     --motion-surface: 340ms;
 }
 
+.motion-surfaces,
 .motion-gallery {
     --gallery-surface: var(--mud-palette-surface);
     --gallery-base: var(--mud-palette-background);
@@ -14,6 +16,9 @@
     --gallery-muted: var(--mud-palette-text-secondary);
     --gallery-accent: var(--mud-palette-tertiary);
     --gallery-radius: var(--mud-default-borderradius);
+}
+
+.motion-gallery {
     width: 100%;
     min-width: 0;
     color: var(--gallery-text);
@@ -31,7 +36,7 @@
     gap: .5rem;
 }
 
-.motion-tabs .catalog-tabs .mud-tabs-tabbar {
+.motion-tabs-legacy .mud-tabs-tabbar {
     width: fit-content;
     max-width: 100%;
     margin-inline: auto;
@@ -39,7 +44,7 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--gallery-text) 7%, var(--gallery-surface));
 }
-.motion-tabs .catalog-tabs .mud-tab {
+.motion-tabs-legacy .mud-tab {
     min-height: 2.15rem;
     height: auto;
     padding: .4rem .95rem;
@@ -51,15 +56,15 @@
     letter-spacing: normal;
     white-space: nowrap;
 }
-.motion-tabs .catalog-tabs .mud-tab:focus-visible {
+.motion-tabs-legacy .mud-tab:focus-visible {
     outline: 2px solid var(--gallery-text);
     outline-offset: -2px;
 }
-.motion-tabs .catalog-tabs .mud-tab.mud-tab-active {
+.motion-tabs-legacy .mud-tab.mud-tab-active {
     background: transparent;
     color: var(--gallery-text);
 }
-.motion-tabs .motion-tab-content {
+.motion-tabs-legacy .motion-tab-content {
     margin: 1rem auto 0;
     text-align: center;
     font-size: .925rem;
@@ -70,10 +75,10 @@
     color: var(--gallery-text);
 }
 
-.motion-tabs .catalog-tabs .mud-tabs-tabbar-inner {
+.motion-tabs-legacy .mud-tabs-tabbar-inner {
     min-height: 0;
 }
-.motion-tabs .catalog-tabs .mud-tab.playbook-current-tab {
+.motion-tabs-legacy .mud-tab.playbook-current-tab {
     font-weight: 500;
     text-shadow: 0 0 .45px currentColor;
 }
@@ -123,12 +128,12 @@
     gap: 1rem;
 }
 
-.catalog-effects .catalog-inputs .mud-input {
+.catalog-effects .catalog-inputs .mud-input:not(.mud-input-underline) {
     border-radius: var(--gallery-radius);
     transition: box-shadow var(--motion-quick) var(--motion-ease-out);
 }
 
-.catalog-effects .catalog-inputs .mud-input:focus-within {
+.catalog-effects .catalog-inputs .mud-input:not(.mud-input-underline):focus-within {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--mud-palette-primary) 16%, transparent);
 }
 
@@ -137,9 +142,9 @@
     font-weight: 600;
 }
 
-.motion-tabs .mud-tabs-tabbar-wrapper { isolation: isolate; }
-.motion-tabs .catalog-tabs .mud-tab { position: relative; z-index: 1; }
-.motion-tabs .catalog-tabs .mud-tab-slider {
+.motion-tabs-legacy .mud-tabs-tabbar-wrapper { isolation: isolate; }
+.motion-tabs-legacy .mud-tab { position: relative; z-index: 1; }
+.motion-tabs-legacy .mud-tab-slider {
     inset-block: 0;
     height: auto;
     border-radius: 999px;
@@ -148,16 +153,49 @@
     pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-    .motion-tabs.catalog-effects .mud-tab-slider {
-        /* MudTabs sets a left-only transition inline. Resize with the slide. */
-        transition: left 370ms cubic-bezier(.34,.12,.17,1.08), right 370ms cubic-bezier(.34,.12,.17,1.08), width 340ms cubic-bezier(.34,.12,.17,1) !important;
+    .motion-tabs-slider > .mud-tabs-tabbar .mud-tab-slider-horizontal {
+        /* MudTabs sets only the position transition inline. Resize with the slide. */
+        transition: left 270ms cubic-bezier(.22, .61, .36, 1),
+            right 270ms cubic-bezier(.22, .61, .36, 1), width 230ms ease-out !important;
+    }
+
+    .motion-tabs-slider > .mud-tabs-tabbar .mud-tab-slider-vertical {
+        transition: top 270ms cubic-bezier(.22, .61, .36, 1), height 230ms ease-out !important;
+    }
+
+    .motion-tabs-forward { --motion-panel-offset: 6px; }
+    .motion-tabs-backward { --motion-panel-offset: -6px; }
+
+    :is(.motion-tabs-forward, .motion-tabs-backward) > .mud-tabs-panels > .mud-tab-panel-active {
+        animation: motion-panel-enter 180ms ease-out;
+        --motion-panel-x: var(--motion-panel-offset);
+        --motion-panel-y: 0px;
+    }
+
+    .motion-tabs-rtl > .mud-tabs-panels > .mud-tab-panel-active {
+        --motion-panel-x: calc(-1 * var(--motion-panel-offset));
+    }
+
+    .motion-tabs-vertical > .mud-tabs-panels > .mud-tab-panel-active {
+        --motion-panel-x: 0px;
+        --motion-panel-y: var(--motion-panel-offset);
     }
     .motion-switch .mud-switch-base {
         transition: transform 375ms linear(0, .66 18%, 1.13 38%, .96 61%, 1.02 82%, 1);
     }
     .motion-icon-feedback { animation: copy-result 260ms ease-out; }
 }
+@keyframes motion-panel-enter {
+    from { opacity: .9; translate: var(--motion-panel-x) var(--motion-panel-y); }
+    to { opacity: 1; translate: none; }
+}
+
+.motion-tabs-static > .mud-tabs-tabbar .mud-tab-slider {
+    transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .motion-tabs-slider > .mud-tabs-tabbar .mud-tab-slider { transition: none !important; }
     .motion-switch .mud-switch-base { transition: none; }
 }
 

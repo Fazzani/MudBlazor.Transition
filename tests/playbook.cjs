@@ -145,6 +145,19 @@ async function checkCatalog(page) {
     await shimmer.locator('[data-shimmer-state=paused]').waitFor();
     assert.equal(await shimmer.locator('.text-shimmer').evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
 
+    // MotionFields uses outlined controls. Hosts can also opt in with underlined inputs.
+    const underlineShadow = await catalog.locator('.catalog-inputs').evaluate(container => {
+        const field = document.createElement('input');
+        field.className = 'mud-input mud-input-text mud-input-underline';
+        field.style.transition = 'none';
+        container.append(field);
+        field.focus();
+        const shadow = getComputedStyle(field).boxShadow;
+        field.remove();
+        return shadow;
+    });
+    assert.equal(underlineShadow, 'none');
+
     await catalog.getByLabel('Nom du point de vente').fill('Boutique test');
     await catalog.getByText('Boutique test · Lyon', { exact: true }).waitFor();
     await catalog.getByLabel('Ville', { exact: true }).click();
@@ -164,11 +177,16 @@ async function checkCatalog(page) {
 
     await catalog.getByRole('tab', { name: 'Contact', exact: true }).click();
     await catalog.getByText('Accueil au rez-de-chaussée.', { exact: true }).waitFor();
+    const tabs = catalog.locator('.catalog-tabs');
+    await tabs.and(page.locator('.motion-tabs-forward')).waitFor();
+    assert.equal(await tabs.getByRole('tabpanel').evaluate(el => getComputedStyle(el).animationName),
+        'motion-panel-enter');
     await catalog.getByRole('tab', { name: 'Contact', exact: true }).press('ArrowLeft');
     const access = catalog.getByRole('tab', { name: 'Accès', exact: true });
     await page.waitForFunction(el => el === document.activeElement, await access.elementHandle());
     await access.press('Enter');
     await catalog.getByText('Entrée côté place du Marché.', { exact: true }).waitFor();
+    await tabs.and(page.locator('.motion-tabs-backward')).waitFor();
     for (let index = 0; index < 4; index++) {
         await catalog.getByRole('button', { name: 'Avancer de 25 %' }).click();
     }
@@ -198,6 +216,42 @@ async function checkCatalog(page) {
     await theme.getByRole('button', { name: 'Passer au thème sombre' }).click();
     await page.waitForFunction(oldColor => getComputedStyle(document.querySelector('main')).color === oldColor, dark);
     console.log('Composants : variantes, désactivation, saisie, sélection, onglets, progression, thème clair/sombre');
+}
+
+async function checkNativeTabs(page) {
+    const sample = page.locator('.catalog-samples .interaction-sample').filter({
+        has: page.getByRole('heading', { name: 'Onglets', exact: true })
+    });
+    const editor = sample.locator('.snippet-panel');
+    await editor.getByRole('button', { name: 'Code', exact: true }).click();
+    await editor.getByRole('textbox').fill(`
+<MotionTabs KeepPanelsAlive="true" LazyLoadPanels="true" ActivePanelIndex="1">
+    <MudTabPanel Text="Alpha">Contenu alpha</MudTabPanel>
+    <MudTabPanel Text="Bravo">Contenu bravo</MudTabPanel>
+    <MudTabPanel Text="Charlie">Contenu charlie</MudTabPanel>
+    <MudTabPanel Text="Delta">Contenu delta</MudTabPanel>
+</MotionTabs>`);
+
+    const nativeTabs = sample.locator('.motion-tabs-native');
+    const panels = nativeTabs.locator('[role=tabpanel]');
+    const bravo = nativeTabs.getByText('Contenu bravo', { exact: true });
+    await nativeTabs.getByRole('tab', { name: 'Bravo', selected: true }).waitFor();
+    await bravo.waitFor();
+    assert.equal(await nativeTabs.getByRole('tab').count(), 4);
+    assert.equal(await panels.count(), 1);
+    await nativeTabs.getByRole('tab', { name: 'Delta', exact: true }).click();
+    await nativeTabs.getByText('Contenu delta', { exact: true }).waitFor();
+    await bravo.waitFor({ state: 'hidden' });
+    assert.equal(await bravo.count(), 1);
+    assert.equal(await panels.count(), 2);
+    await nativeTabs.getByRole('tab', { name: 'Bravo', exact: true }).press('Enter');
+    await bravo.waitFor();
+    assert.equal(await panels.count(), 2);
+    assert.equal(await editor.locator('.snippet-error').textContent(), '');
+
+    await editor.getByRole('button', { name: 'Réinitialiser le code' }).click();
+    await sample.locator('.catalog-tabs').getByRole('tab', { name: 'Contact', exact: true }).waitFor();
+    await editor.getByRole('button', { name: 'Masquer', exact: true }).click();
 }
 
 async function checkEffects(page) {
@@ -272,6 +326,11 @@ async function checkReducedMotion(browser) {
     await page.locator('.glass-copy').tap();
     assert.equal(await page.locator('motion-glass').evaluate(el => getComputedStyle(el).scale), 'none');
     assert.equal(await page.locator('feDisplacementMap[data-rest]').count(), 0);
+    const tabs = page.locator('.catalog-samples .catalog-tabs');
+    await tabs.getByRole('tab', { name: 'Contact', exact: true }).tap();
+    await tabs.getByText('Accueil au rez-de-chaussée.', { exact: true }).waitFor();
+    assert.equal(await tabs.getByRole('tabpanel').evaluate(el => getComputedStyle(el).animationName), 'none');
+    assert.equal(await tabs.locator('.mud-tab-slider').evaluate(el => getComputedStyle(el).transitionProperty), 'none');
     await page.getByRole('button', { name: 'Contour', exact: true }).tap();
     assert.equal(await page.locator(catalogBeam).evaluate(el => getComputedStyle(el).animationName), 'none');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
@@ -289,6 +348,9 @@ async function checkReducedMotion(browser) {
         await checkNavigation(page);
         await require('./actions.cjs')(page);
         await checkCatalog(page);
+        await require('./control-states.cjs')(page);
+        await checkNativeTabs(page);
+        await require('./surfaces.cjs')(browser);
         await checkEffects(page);
         await require('./interactions.cjs')(page);
         await checkReducedMotion(browser);

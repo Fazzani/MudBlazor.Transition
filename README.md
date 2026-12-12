@@ -103,7 +103,7 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 
 | Component | Effect | Useful parameters |
 | --- | --- | --- |
-| `NotificationBell` | The badge bounces when a notification arrives | `Icon`, `Count`, `MaxBadgeCount`, `Color` |
+| `NotificationBell` | The bell rings on arrival and the badge updates or fades out at zero | `Count`, `OnClick`, `ArrivalVersion`, `Compact`, `Label`, `MaxBadgeCount` |
 | `SpinningCounter` | Three reels spin to a random or specified number | `Value`, `InitialValue`, `ButtonText` |
 | `MorphIconButton` | The menu lines rotate into a cross | `Open`, `Color`, `Label` |
 | `LikeButton` | The heart fills and releases particles | `Liked`, `Variant`, `Color`, `ChildContent` |
@@ -119,9 +119,26 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 | `MotionButton` · `Filled` | A wave of light crosses the button | `Size`, `Color`, `OnClick`, `ShowControls` |
 | `MotionButton` · `Outlined` | A beam travels around the outline | `Size`, `Color`, `Disabled`, `OnClick` |
 | `MotionButton` · `Text` | A highlight sweeps across the label | `Size`, `Color`, `OnClick`, `ChildContent` |
-| `MotionFields` | Fields respond to focus and selection | `Options`, `InitialSelection`, labels |
-| `MotionTabs` | A sliding highlight adapts to the width of the active label | `FirstTab`, `SecondTab`, `ThirdTab`, `@bind-ActiveIndex` |
-| `MotionProgress` | Progress advances in steps to a confirmation | `Step`, `Color`, `ProgressChanged` |
+| `MotionFields` | Outlined fields gain a focus ring. Underlined inputs in `.catalog-inputs` keep their native bottom line. | `Options`, `InitialSelection`, labels |
+| `MotionTabs` | The slider follows the active tab and the panel enters in the direction of navigation | `MudTabPanel`, `@bind-ActivePanelIndex`, `KeepPanelsAlive`, `Effects` |
+| `MotionProgress` | Display live progress or advance the demo in steps | `Value`, `Indeterminate`, `Step`, `ProgressChanged` |
+
+### Application integration
+
+```razor
+<NotificationBell Compact="true" Label="Notifications" Count="@unread"
+                  ArrivalVersion="@arrivals" OnClick="ToggleDrawer" />
+<MotionTabs @bind-ActivePanelIndex="activeTab" KeepPanelsAlive="true">
+    <MudTabPanel Text="Summary">@summary</MudTabPanel>
+    <MudTabPanel Text="History">@history</MudTabPanel>
+</MotionTabs>
+```
+
+With `OnClick`, your application controls `Count`. Increment `ArrivalVersion` only for incoming notifications. Omit it to ring on count increases. Without a click handler, the demo increments the count. `MotionTabs` supports any number of native panels. Two- and three-label examples still support `FirstTab`, `SecondTab`, `ThirdTab` and `@bind-ActiveIndex`.
+
+Bind `Busy` on `MotionButton` or `MotionIconButton` to pending work. Set `MotionButton.Succeeded` to `true`, `false` or `null` for success, failure or no result. Use `Class` and `Style` to customize the controls.
+
+Apply `motion-surfaces` to a MudBlazor container or to `body` to include dialogs, menus, lists and snackbars. Use `motion-dialog-icon` on the dialog body icon and `motion-dismiss` on dismissal buttons. Effects respect `prefers-reduced-motion`. Load the optional `_content/MudBlazor.Transition/surfaces.js` script with `type="module"` to move the active navigation indicator and reposition table rows and snackbars that remain in the DOM.
 
 ### [Light and glass](https://mudblazor-transition.onrender.com/interactions#surfaces)
 

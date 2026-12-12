@@ -1,11 +1,13 @@
 @namespace MudBlazor.Transitions
 
-<div class="motion-gallery interactions" data-effects="@(Effects ? "true" : "false")">
-    <MudButton Class="notification-bell" Ripple="false" aria-label="@Label" OnClick="Notify">
-        <MudBadge @key="CurrentCount" Content="@BadgeText" Color="Color" BadgeClass="notification-count" Visible="@(CurrentCount > 0)">
-            <MudIcon Icon="@Icon" />
+<div class="@(Compact ? "notification-compact" : "motion-gallery") interactions" data-effects="@(Effects ? "true" : "false")">
+    <MudIconButton Class="@($"notification-bell {Class}")" Style="@Style" Color="Color.Inherit" Ripple="false"
+                   aria-label="@Label" OnClick="Activate" @attributes="UserAttributes">
+        <MudBadge @key="CurrentCount" Content="@BadgeText" Color="Color" BadgeClass="@_badgeClass" aria-hidden="true"
+                  Overlap="Compact" Bordered="Compact" Visible="@(_displayCount > 0)">
+            <MudIcon @key="ArrivalVersion" Icon="@Icon" Class="@(_ring ? "notification-ring" : null)" />
         </MudBadge>
-    </MudButton>
+    </MudIconButton>
     <span class="mud-sr-only" role="status">@CurrentCount @(CurrentCount == 1 ? Singular : Plural)</span>
 </div>
 
@@ -22,15 +24,50 @@
     [Parameter] public int? Count { get; set; }
     [Parameter] public EventCallback<int?> CountChanged { get; set; }
 
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    [Parameter] public long? ArrivalVersion { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? UserAttributes { get; set; }
+
     private int _count;
+    private int _previousCount;
+    private int _displayCount;
+    private long? _previousArrival;
+    private bool _ring;
+    private string _badgeClass = "notification-count";
     private int CurrentCount => Math.Max(0, Count ?? _count);
     private int BadgeLimit => Math.Max(1, MaxBadgeCount);
-    private string BadgeText => CurrentCount > BadgeLimit ? $"{BadgeLimit}+" : CurrentCount.ToString();
+    private string BadgeText => _displayCount > BadgeLimit ? $"{BadgeLimit}+" : _displayCount.ToString();
 
-    protected override void OnInitialized() => _count = Math.Max(0, InitialCount);
-
-    private Task Notify()
+    protected override void OnInitialized()
     {
+        _count = Math.Max(0, InitialCount);
+        _displayCount = _previousCount = CurrentCount;
+        _previousArrival = ArrivalVersion;
+    }
+
+    protected override void OnParametersSet() => UpdateBadge();
+
+    private void UpdateBadge()
+    {
+        if (CurrentCount == _previousCount && ArrivalVersion == _previousArrival) return;
+
+        _ring = ArrivalVersion.HasValue ? ArrivalVersion != _previousArrival : CurrentCount > _previousCount;
+        _previousArrival = ArrivalVersion;
+        if (CurrentCount == _previousCount) return;
+
+        // Keep the last positive number during the exit. The live region reports zero immediately.
+        _displayCount = CurrentCount == 0 ? _previousCount : CurrentCount;
+        _badgeClass = CurrentCount == 0 ? "notification-count notification-leave" : "notification-count notification-arrive";
+        _previousCount = CurrentCount;
+    }
+
+    private Task Activate(MouseEventArgs args)
+    {
+        if (OnClick.HasDelegate) return OnClick.InvokeAsync(args);
+
         if (CurrentCount == int.MaxValue)
         {
             return Task.CompletedTask;
@@ -40,6 +77,7 @@
         if (Count is null)
         {
             _count = next;
+            UpdateBadge();
         }
 
         return CountChanged.InvokeAsync(next);

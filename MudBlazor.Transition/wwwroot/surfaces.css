@@ -1,0 +1,203 @@
+.motion-surfaces {
+    --motion-control-duration: 150ms;
+    --motion-enter-duration: 200ms;
+    --motion-surface-ease: cubic-bezier(.2, .75, .25, 1);
+}
+
+.motion-surfaces .mud-dialog {
+    animation: motion-surface-fade 90ms ease-out;
+}
+
+.motion-surfaces .mud-input.mud-input-underline::after {
+    transition-timing-function: var(--motion-surface-ease);
+}
+
+.motion-surfaces .mud-table-root > .mud-table-body > .mud-table-row {
+    transition: background-color var(--motion-control-duration) ease-out;
+}
+
+.motion-surfaces .mud-alert {
+    transition: background-color var(--motion-control-duration) ease-out,
+        border-color var(--motion-control-duration) ease-out,
+        color var(--motion-control-duration) ease-out,
+        box-shadow 300ms cubic-bezier(.4, 0, .2, 1);
+}
+
+.motion-surfaces .mud-alert-icon {
+    transition: color var(--motion-control-duration) ease-out;
+}
+
+.motion-surfaces .mud-nav-link:not(.mud-nav-link-disabled) {
+    transition: background-color var(--motion-control-duration) ease-out,
+        border-color var(--motion-control-duration) ease-out,
+        color var(--motion-control-duration) ease-out,
+        box-shadow var(--motion-control-duration) ease-out;
+}
+
+.motion-surfaces nav.mud-navmenu a.mud-nav-link.active:not(.mud-nav-link-disabled) {
+    position: relative;
+}
+
+.motion-surfaces nav.mud-navmenu a.mud-nav-link.active:not(.mud-nav-link-disabled)::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: .25rem;
+    inset-block: 25%;
+    width: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    pointer-events: none;
+}
+
+.motion-surfaces .mud-input-helper-text.mud-input-error {
+    animation: motion-surface-fade 140ms ease-out;
+}
+
+.motion-surfaces .mud-chip[hidden] {
+    display: none;
+}
+
+/* Match the native variant selectors and retain their position/width transitions. */
+.motion-surfaces .mud-drawer:is(.mud-drawer-temporary, .mud-drawer-responsive, .mud-drawer-persistent, .mud-drawer-mini):not(.mud-drawer--initial),
+.motion-surfaces .mud-main-content {
+    transition-timing-function: var(--motion-surface-ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-surfaces .mud-dialog {
+        animation: motion-dialog-enter 220ms var(--motion-surface-ease);
+    }
+
+    .motion-surfaces .mud-dialog .motion-dialog-icon,
+    .motion-surfaces .mud-chip.mud-chip-selected:not(.mud-disabled) .mud-chip-icon {
+        animation: motion-icon-confirm var(--motion-enter-duration) var(--motion-surface-ease);
+    }
+
+    .motion-surfaces .mud-alert:not(.catalog-alert) {
+        animation: motion-alert-enter var(--motion-enter-duration) var(--motion-surface-ease);
+    }
+
+    .motion-surfaces .mud-chip:not(.mud-disabled) {
+        transition: scale var(--motion-control-duration) var(--motion-surface-ease),
+            opacity var(--motion-control-duration) ease-out,
+            background-color var(--motion-control-duration) ease-out,
+            box-shadow var(--motion-control-duration) ease-out;
+    }
+
+    .motion-surfaces .mud-chip[hidden] {
+        opacity: 0;
+        transition: opacity var(--motion-control-duration) ease-out,
+            display var(--motion-control-duration) allow-discrete;
+    }
+
+    .motion-surfaces .mud-chip.mud-clickable:not(.mud-disabled):active:not(:has(.mud-chip-close-button:active)) {
+        scale: .97;
+    }
+
+    .motion-surfaces .mud-dialog .motion-dismiss:active:not(:disabled, .mud-disabled, [aria-disabled="true"]),
+    .motion-surfaces .mud-alert-close button:active:not(:disabled),
+    .motion-surfaces .mud-chip:not(.mud-disabled) .mud-chip-close-button:active:not(.mud-disabled),
+    .motion-surfaces .mud-menu-item:active:not(:disabled, .mud-disabled, [aria-disabled="true"]),
+    .motion-surfaces .mud-input-clear-button:active:not(:disabled) {
+        scale: .96;
+    }
+
+    .motion-surfaces .mud-input-clear-button {
+        transition: scale var(--motion-control-duration) var(--motion-surface-ease);
+    }
+
+    /* Only recently rendered rows transition, even when Blazor reorders existing rows. */
+    .motion-surfaces .mud-table-root > .mud-table-body:not(.mud-table-body-virtualized) > .mud-table-row:nth-child(-n + 5) {
+        transition: opacity var(--motion-enter-duration) ease-out,
+            background-color var(--motion-control-duration) ease-out;
+    }
+
+    @starting-style {
+        .motion-surfaces .mud-chip:not(.mud-disabled, [hidden]),
+        .motion-surfaces .mud-table-root > .mud-table-body:not(.mud-table-body-virtualized) > .mud-table-row:nth-child(-n + 5) {
+            opacity: .7;
+        }
+    }
+
+    .motion-surfaces .mud-expand-panel .mud-collapse-container,
+    .motion-surfaces .mud-expand-panel .mud-expand-panel-header .mud-expand-panel-icon,
+    .motion-surfaces .mud-table-sort-label .mud-table-sort-label-icon {
+        transition-timing-function: var(--motion-surface-ease);
+    }
+
+    .motion-surfaces .mud-popover-open:not(.motion-gallery-menu):has(> .mud-menu-list-wrapper, > .mud-list) {
+        animation: motion-menu-enter var(--motion-control-duration) var(--motion-surface-ease);
+    }
+
+    .motion-surfaces .mud-snackbar {
+        /* MudSnackbar supplies its own timing and keyframes inline for both lifecycle phases. */
+        animation-timing-function: var(--motion-surface-ease) !important;
+    }
+
+    .motion-surfaces .mud-select:has([role="combobox"][aria-expanded="true"]) .mud-input-adornment-end .mud-icon-root {
+        animation: motion-select-indicator var(--motion-control-duration) var(--motion-surface-ease);
+    }
+
+    .motion-surfaces .mud-progress-linear:not(.mud-progress-indeterminate) .mud-progress-linear-bar,
+    .motion-surfaces .mud-progress-circular-circle.mud-progress-static {
+        transition-timing-function: var(--motion-surface-ease);
+    }
+
+    .motion-surfaces .mud-nav-link:not(.mud-nav-link-disabled) .mud-nav-link-icon {
+        transition: color var(--motion-control-duration) ease-out,
+            scale var(--motion-control-duration) var(--motion-surface-ease);
+    }
+
+    .motion-surfaces .mud-nav-link:not(.mud-nav-link-disabled):active .mud-nav-link-icon {
+        scale: .9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-surfaces .mud-alert:not(.catalog-alert) {
+        animation: motion-surface-fade 90ms ease-out;
+    }
+
+    .motion-surfaces .mud-drawer:is(.mud-drawer-temporary, .mud-drawer-responsive, .mud-drawer-persistent, .mud-drawer-mini):not(.mud-drawer--initial),
+    .motion-surfaces .mud-main-content,
+    .motion-surfaces .mud-expand-panel .mud-collapse-container,
+    .motion-surfaces .mud-expand-panel .mud-expand-panel-header .mud-expand-panel-icon,
+    .motion-surfaces .mud-nav-link .mud-nav-link-expand-icon,
+    .motion-surfaces .mud-table-sort-label .mud-table-sort-label-icon,
+    .motion-surfaces .mud-progress-linear:not(.mud-progress-indeterminate) .mud-progress-linear-bar,
+    .motion-surfaces .mud-progress-circular-circle.mud-progress-static,
+    .motion-surfaces .mud-input.mud-input-underline::after {
+        transition-duration: 0.01ms;
+    }
+}
+
+@keyframes motion-surface-fade {
+    from { opacity: .7; }
+    to { opacity: 1; }
+}
+
+@keyframes motion-dialog-enter {
+    from { opacity: .7; translate: 0 6px; scale: .985; }
+    to { opacity: 1; translate: none; scale: 1; }
+}
+
+@keyframes motion-icon-confirm {
+    from { scale: .85; }
+    55% { scale: 1.08; }
+    to { scale: 1; }
+}
+
+@keyframes motion-alert-enter {
+    from { opacity: .7; translate: 0 -3px; }
+    to { opacity: 1; translate: none; }
+}
+
+@keyframes motion-menu-enter {
+    from { scale: .985; }
+    to { scale: 1; }
+}
+
+@keyframes motion-select-indicator {
+    from { scale: 1 .75; }
+    to { scale: 1; }
+}

@@ -1,0 +1,49 @@
+.motion-control-state {
+    display: inline-flex;
+    margin-inline-end: 0.4em;
+}
+
+.motion-control-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.motion-control-spin {
+    animation: motion-control-spin 0.85s linear infinite;
+}
+
+.motion-progress:not(.mud-progress-indeterminate) .mud-progress-linear-bar {
+    transition: transform 250ms ease-out;
+}
+
+@keyframes motion-control-spin {
+    to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-control-spin {
+        animation: none;
+    }
+
+    .motion-progress:not(.mud-progress-indeterminate) .mud-progress-linear-bar {
+        transition: none;
+    }
+
+    .motion-progress.mud-progress-indeterminate .mud-progress-linear-bar {
+        animation: none;
+    }
+
+    .motion-progress.mud-progress-indeterminate .mud-progress-linear-bar:first-child {
+        inset: 0;
+        transform: none;
+        opacity: 0.55;
+    }
+
+    .motion-progress.mud-progress-indeterminate .mud-progress-linear-bar + .mud-progress-linear-bar {
+        display: none;
+    }
+}

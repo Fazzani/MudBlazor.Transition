@@ -11,7 +11,7 @@ internal static class SnippetRenderer
     private static readonly Dictionary<string, Type> Components = typeof(LikeButton).Assembly.GetExportedTypes()
         .Where(type => type.IsSubclassOf(typeof(ComponentBase)) && type != typeof(CopyCodeButton))
         .Concat([typeof(MudButton), typeof(MudIconButton), typeof(MudIcon), typeof(MudBadge),
-                 typeof(MudPaper), typeof(MudText), typeof(MudAlert), typeof(MudStack)])
+                 typeof(MudPaper), typeof(MudText), typeof(MudAlert), typeof(MudStack), typeof(MudTabPanel)])
         .ToDictionary(type => type.Name);
 
     public static RenderFragment Parse(string code)
@@ -49,7 +49,8 @@ internal static class SnippetRenderer
                     throw new FormatException(T($"Unknown parameter {name} on {type.Name}.", $"Paramètre {name} inconnu sur {type.Name}."));
                 // Native components can interpret strings as markup, styles or links.
                 if (property.PropertyType == typeof(string) &&
-                    (type.Assembly == typeof(MudButton).Assembly || name.EndsWith("Icon", StringComparison.Ordinal)))
+                    (property.DeclaringType?.Assembly == typeof(MudButton).Assembly || name == "Style" || name.EndsWith("Icon", StringComparison.Ordinal)) &&
+                    !(type == typeof(MudTabPanel) && name == nameof(MudTabPanel.Text)))
                 {
                     var icon = attribute.Value.TrimStart('@').Split('.');
                     if (!name.EndsWith("Icon", StringComparison.Ordinal) ||
@@ -83,6 +84,8 @@ internal static class SnippetRenderer
         if (type == typeof(string)) return value;
         if (type == typeof(bool) && bool.TryParse(value, out var flag)) return flag;
         if (type == typeof(int) && int.TryParse(value, out var number)) return number;
+        if (type == typeof(double) && double.TryParse(value, System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var numberValue) && double.IsFinite(numberValue)) return numberValue;
         if (type.IsEnum)
         {
             var name = value.TrimStart('@');
