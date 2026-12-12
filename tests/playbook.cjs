@@ -20,6 +20,8 @@ async function checkBeam(page, selector) {
 async function checkNavigation(page) {
     await page.goto(origin);
     await page.getByRole('heading', { name: 'MudBlazor.Transition', exact: true, level: 1 }).waitFor();
+    const focusedTitle = page.locator('h1:focus');
+    assert.equal(await focusedTitle.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     const nav = page.getByRole('navigation');
     const language = page.locator('.language-picker');
     await page.locator('html[lang=en]').waitFor();
@@ -42,6 +44,7 @@ async function checkNavigation(page) {
     await interactions.click();
     await page.waitForURL('**/interactions');
     await page.getByRole('heading', { name: 'Get Pro button', exact: true }).waitFor();
+    assert.equal(await focusedTitle.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     await language.getByRole('tab', { name: 'FR' }).click();
     await page.locator('html[lang=fr]').waitFor();
     assert.equal(new URL(page.url()).pathname, '/interactions');
