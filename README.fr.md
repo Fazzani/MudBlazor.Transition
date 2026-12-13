@@ -245,7 +245,7 @@ Les tests couvrent les 24 exemples, l’édition, la copie, les thèmes clair et
 
 ### Publication et hébergement
 
-[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) teste le viewer publié avec Playwright et vérifie le démarrage du conteneur Docker ainsi que la disponibilité du script Blazor. Un tag `vX.Y.Z` publie le paquet NuGet, l’archive du viewer et les empreintes `SHA256SUMS` sur GitHub Releases après validation.
+[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) teste le viewer publié avec Playwright et vérifie le démarrage du conteneur Docker ainsi que la disponibilité du script Blazor. Un tag `vX.Y.Z` publie le paquet NuGet, l’archive du viewer et les empreintes `SHA256SUMS` sur GitHub Releases après validation. Le job `nuget` vérifie ensuite les empreintes et publie le même paquet sur NuGet.org. La politique Trusted Publishing exige le workflow `ci.yml` et l’environnement GitHub `nuget`, réservé aux tags `v*`.
 
 Le viewer utilise Blazor Server et WebSockets. Pour le déployer sur [Render](https://render.com/docs/web-services), créez un **Web Service** basé sur `master`, avec le [Dockerfile](Dockerfile) à la racine, le port `10000` et le contrôle HTTP `/`. Pour les déploiements automatiques, connectez le fournisseur Git et choisissez **After CI Checks Pass**. Les [filtres Render](https://render.com/docs/monorepo-support#build-filters) du site ciblent le code, les ressources web et les fichiers de compilation. Les changements de documentation ou de tests seuls ne déclenchent pas de déploiement.
 

@@ -244,7 +244,7 @@ The tests cover all 24 examples, editing and copying code, language and theme se
 
 ### Releases and hosting
 
-[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) tests the published viewer in Chrome with Playwright, starts the Docker container, and checks that the Blazor script loads. After validation, a `vX.Y.Z` tag publishes the NuGet package file, viewer archive, and `SHA256SUMS` to GitHub Releases.
+[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) tests the published viewer in Chrome with Playwright, starts the Docker container, and checks that the Blazor script loads. After validation, a `vX.Y.Z` tag publishes the NuGet package file, viewer archive, and `SHA256SUMS` to GitHub Releases. The `nuget` job then verifies the checksums and pushes the same package to NuGet.org. Trusted Publishing requires `ci.yml` and the `nuget` GitHub environment, restricted to `v*` tags.
 
 The viewer uses Blazor Server and WebSockets. On [Render](https://render.com/docs/web-services), create a **Web Service** from `master` with the root [Dockerfile](https://github.com/Fazzani/MudBlazor.Transition/blob/master/Dockerfile), port `10000`, and health check path `/`. For automatic deployments, connect your Git provider and select **After CI Checks Pass**. The demo’s [build filters](https://render.com/docs/monorepo-support#build-filters) watch source code, web assets, and build files. Changes limited to documentation or tests skip deployment.
 
