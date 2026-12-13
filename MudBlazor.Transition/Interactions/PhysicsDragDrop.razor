@@ -1,4 +1,5 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
 <div class="motion-gallery interactions" data-effects="@EffectsAttribute">
     <p id="@_descriptionId" class="mud-sr-only">@Description</p>
@@ -29,7 +30,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public string Description { get; set; } = T("Drag the image or activate it to move it to the other slot.", "Glissez l’image vers l’autre zone ou activez-la pour la déplacer.");
     [Parameter] public string Label { get; set; } = T("Move image", "Déplacer l’image");
     [Parameter] public string TargetText { get; set; } = T("Drop here", "Déposer ici");
@@ -39,5 +39,5 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly string _descriptionId = $"physics-drag-help-{Guid.NewGuid():N}";
-    private string EffectsAttribute => Effects ? "true" : "false";
+    private string EffectsAttribute => EffectsEnabled ? "true" : "false";
 }

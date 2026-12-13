@@ -1,14 +1,15 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
 @if (Value.HasValue || Indeterminate)
 {
     <MudProgressLinear Value="@(Value ?? 0)" Indeterminate="Indeterminate" Color="Color" Size="Size"
-                       Class="@($"{(Effects ? "motion-progress" : null)} {Class}")" Style="@Style"
+                       Class="@($"{(EffectsEnabled ? "motion-progress" : null)} {Class}")" Style="@Style"
                        aria-label="@ProgressLabel" @attributes="UserAttributes" />
 }
 else
 {
-    <div class="motion-gallery component-catalog @(Effects ? "catalog-effects" : null)">
+    <div class="motion-gallery component-catalog @(EffectsEnabled ? "catalog-effects" : null)">
         <div class="catalog-story">
             <div class="catalog-controls">
                 <MudButton Color="Color.Inherit" Variant="Variant.Outlined" OnClick="Advance">@ButtonLabel</MudButton>
@@ -24,7 +25,6 @@ else
 }
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public int Step { get; set; } = 25;
     [Parameter] public Color Color { get; set; } = Color.Primary;
     [Parameter] public double? Value { get; set; }

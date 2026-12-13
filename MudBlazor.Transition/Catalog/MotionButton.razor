@@ -1,11 +1,12 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
 @if (ShowControls)
 {
-    <div class="motion-gallery component-catalog @(Effects ? "catalog-effects" : null)">
+    <div class="motion-gallery component-catalog @(EffectsEnabled ? "catalog-effects" : null)">
         <div class="catalog-story">
             <div class="catalog-controls button-samples">@Button</div>
-            <MotionSwitch Effects="Effects" Label="@T("Disable button", "Désactiver le bouton")" @bind-Value="_disabled" Disabled="Disabled" />
+            <MotionSwitch Effects="EffectsEnabled" Label="@T("Disable button", "Désactiver le bouton")" @bind-Value="_disabled" Disabled="Disabled" />
             <p role="status">@(_clicks == 0 ? T("No activations", "Aucune activation") : T($"Activations: {_clicks}", $"Activations : {_clicks}"))</p>
         </div>
     </div>
@@ -16,7 +17,6 @@ else
 }
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public Color Color { get; set; } = Color.Primary;
     [Parameter] public Variant Variant { get; set; } = Variant.Filled;
     [Parameter] public Size Size { get; set; } = Size.Medium;
@@ -36,14 +36,14 @@ else
     private bool _disabled;
     private int _clicks;
 
-    private RenderFragment Button => @<MudButton Class="@($"motion-button {(Effects ? "catalog-effects" : "")} {Class}")"
+    private RenderFragment Button => @<MudButton Class="@($"motion-button {(EffectsEnabled ? "catalog-effects" : "")} {Class}")"
         Color="Color" Variant="Variant" Size="Size" ButtonType="ButtonType" StartIcon="@(Busy || Succeeded.HasValue ? null : StartIcon)" EndIcon="@EndIcon"
         Style="@Style" Ripple="@(Variant != Variant.Text)" Disabled="@(Disabled || Busy || (ShowControls && _disabled))"
         aria-busy="@(Busy ? "true" : null)" OnClick="RecordClick" @attributes="UserAttributes">
         @if (Busy)
         {
             <MudIcon Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" aria-hidden="true"
-                     Class="@(Effects ? "motion-control-state motion-control-spin" : "motion-control-state")" />
+                     Class="@(EffectsEnabled ? "motion-control-state motion-control-spin" : "motion-control-state")" />
         }
         else if (Succeeded is { } succeeded)
         {
@@ -53,14 +53,14 @@ else
                 <span class="motion-control-label">@(succeeded ? T("Success", "Succès") : T("Error", "Erreur"))</span>
             </span>
         }
-        @if (Effects && _clicks > 0 && Variant == Variant.Text)
+        @if (EffectsEnabled && _clicks > 0 && Variant == Variant.Text)
         {
             <ShimmerText @key="_clicks">@ChildContent</ShimmerText>
         }
         else
         {
             @ChildContent
-            @if (Effects && _clicks > 0)
+            @if (EffectsEnabled && _clicks > 0)
             {
                 @if (Variant == Variant.Outlined)
                 {

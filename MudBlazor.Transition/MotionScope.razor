@@ -1,0 +1,20 @@
+@namespace MudBlazor.Transitions
+
+<div class="@($"motion-scope {Class}".TrimEnd())" style="@Style" data-motion-effects="@(Enabled ? "on" : "off")">
+    <CascadingValue Value="this">@ChildContent</CascadingValue>
+</div>
+
+@code {
+    /// <summary>Turns motion on or off for every component and native surface inside the scope.</summary>
+    [Parameter] public bool Effects { get; set; } = true;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [CascadingParameter] private MotionScope? Parent { get; set; }
+
+    /// <summary>Whether this scope and all enclosing scopes allow motion.</summary>
+    public bool Enabled => Effects && Allows(Parent);
+
+    internal static bool Allows(MotionScope? scope) => scope is null || scope.Enabled;
+}

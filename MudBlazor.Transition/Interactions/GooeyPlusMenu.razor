@@ -1,9 +1,10 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
 <div class="gooey-plus" style="@($"--gooey-ink: var(--mud-palette-{Color.ToString().ToLowerInvariant()}, var(--mud-palette-surface))")"
-     data-open="@State(_open)" data-effects="@State(Effects)" @onkeydown="HandleKey">
+     data-open="@State(_open)" data-effects="@State(EffectsEnabled)" @onkeydown="HandleKey">
     <div class="gooey-plus-stage">
-        @if (Effects)
+        @if (EffectsEnabled)
         {
             <svg class="gooey-plus-layer" aria-hidden="true" focusable="false">
                 <defs>
@@ -41,7 +42,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public Color Color { get; set; } = Color.Primary;
     [Parameter] public string OpenLabel { get; set; } = T("Open actions", "Ouvrir les actions");
     [Parameter] public string CloseLabel { get; set; } = T("Close actions", "Fermer les actions");

@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
-<div class="motion-gallery component-catalog @(Effects ? "catalog-effects" : null)">
+<div class="motion-gallery component-catalog @(EffectsEnabled ? "catalog-effects" : null)">
     <div class="catalog-story">
         <div class="catalog-inputs">
             <MudTextField T="string" Label="@TextLabel" Variant="Variant.Outlined"
@@ -8,7 +9,7 @@
             <MudSelect T="string" Label="@SelectLabel" Variant="Variant.Outlined" @bind-Value="_selection"
                        Disabled="@(_options.Length == 0)"
                        AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
-                       PopoverClass="@(Effects ? "motion-gallery-menu" : null)">
+                       PopoverClass="@(EffectsEnabled ? "motion-gallery-menu" : null)">
                 @foreach (var option in _options)
                 {
                     <MudSelectItem Value="@option">@option</MudSelectItem>
@@ -21,7 +22,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public string TextLabel { get; set; } = T("Name", "Nom");
     [Parameter] public string SelectLabel { get; set; } = T("Choice", "Choix");
     [Parameter] public string Options { get; set; } = "";

@@ -11,8 +11,17 @@ internal static class SnippetRenderer
     private static readonly Dictionary<string, Type> Components = typeof(LikeButton).Assembly.GetExportedTypes()
         .Where(type => type.IsSubclassOf(typeof(ComponentBase)) && type != typeof(CopyCodeButton))
         .Concat([typeof(MudButton), typeof(MudIconButton), typeof(MudIcon), typeof(MudBadge),
-                 typeof(MudPaper), typeof(MudText), typeof(MudAlert), typeof(MudStack), typeof(MudTabPanel)])
-        .ToDictionary(type => type.Name);
+                 typeof(MudPaper), typeof(MudText), typeof(MudAlert), typeof(MudStack), typeof(MudTabPanel),
+                 typeof(MudRating), typeof(MudForm), typeof(MudSkeleton)])
+        .Select(type => (type.Name, type))
+        // Generic native controls use the value type of the examples.
+        .Concat([("MudCheckBox", typeof(MudCheckBox<bool>)), ("MudRadioGroup", typeof(MudRadioGroup<string>)),
+                 ("MudRadio", typeof(MudRadio<string>)), ("MudSlider", typeof(MudSlider<int>)),
+                 ("MudTextField", typeof(MudTextField<string>))])
+        .ToDictionary(entry => entry.Item1, entry => entry.Item2);
+
+    // Plain text that native components render as text, never as markup, styles or links.
+    private static readonly HashSet<string> TextParameters = ["Label", "HelperText", "Placeholder", "RequiredError", "Value", "Title"];
 
     public static RenderFragment Parse(string code)
     {
@@ -48,9 +57,15 @@ internal static class SnippetRenderer
                 if (property is null || !property.IsDefined(typeof(ParameterAttribute), true))
                     throw new FormatException(T($"Unknown parameter {name} on {type.Name}.", $"Paramètre {name} inconnu sur {type.Name}."));
                 // Native components can interpret strings as markup, styles or links.
+                if (property.PropertyType == typeof(string) && property.DeclaringType?.Assembly == typeof(MudButton).Assembly &&
+                    name == "Class" && System.Text.RegularExpressions.Regex.IsMatch(attribute.Value, "^[A-Za-z0-9 _-]{0,120}$"))
+                {
+                    parameters[name] = attribute.Value;
+                    continue;
+                }
                 if (property.PropertyType == typeof(string) &&
                     (property.DeclaringType?.Assembly == typeof(MudButton).Assembly || name == "Style" || name.EndsWith("Icon", StringComparison.Ordinal)) &&
-                    !(type == typeof(MudTabPanel) && name == nameof(MudTabPanel.Text)))
+                    !(type == typeof(MudTabPanel) && name == nameof(MudTabPanel.Text)) && !TextParameters.Contains(name))
                 {
                     var icon = attribute.Value.TrimStart('@').Split('.');
                     if (!name.EndsWith("Icon", StringComparison.Ordinal) ||

@@ -1,31 +1,31 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 @implements IAsyncDisposable
 
-<div class="motion-thinking" data-effects="@(Effects ? "true" : "false")"
-     style="--thinking-hold: @(_runStateDurationMs)ms" data-state="@(_activeRun is not null ? "running" : _step < 0 ? "idle" : "complete")">
+<div class="motion-thinking" data-effects="@(EffectsEnabled ? "true" : "false")"
+     style="--thinking-hold: @(_runStateDurationMs)ms" data-state="@State">
     <div class="motion-thinking-status">
-        <MudIcon Icon="@(_step == States.Length ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.Pending)"
+        <MudIcon Icon="@(State switch { "complete" => Icons.Material.Outlined.CheckCircle, "error" => Icons.Material.Outlined.ErrorOutline, _ => Icons.Material.Outlined.Pending })"
                  Size="Size.Small" aria-hidden="true" />
         <div class="motion-thinking-lines" aria-hidden="true">
-            @foreach (var label in States.Prepend(PendingLabel).Append(SuccessLabel))
+            @foreach (var label in States.Prepend(PendingLabel).Append(SuccessLabel).Append(ErrorLabel))
             {
                 <span class="motion-thinking-sizer">@label</span>
             }
-            @if (_step >= 1)
+            @if (CurrentStep >= 1)
             {
-                <span @key="(_step, false)" class="motion-thinking-previous">@States[_step - 1]</span>
+                <span @key="(CurrentStep, false)" class="motion-thinking-previous">@States[CurrentStep - 1]</span>
             }
-            <span @key="(_step, true)" class="motion-thinking-current" data-label="@CurrentLabel">@CurrentLabel</span>
+            <span @key="(CurrentStep, true)" class="motion-thinking-current" data-label="@CurrentLabel">@CurrentLabel</span>
         </div>
         <span class="mud-sr-only" role="status">@CurrentLabel</span>
     </div>
-    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleRun">
-        @(_activeRun is not null ? StopLabel : RunLabel)
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleRun" Disabled="ButtonDisabled">
+        @(State == "running" ? StopLabel : RunLabel)
     </MudButton>
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public string RunLabel { get; set; } = T("Start preparation", "Lancer la préparation");
     [Parameter] public string StopLabel { get; set; } = T("Stop", "Arrêter");
     [Parameter] public string PendingLabel { get; set; } = T("Waiting", "En attente");
@@ -33,21 +33,63 @@
     [Parameter] public string SecondState { get; set; } = T("Verifying", "Vérification");
     [Parameter] public string ThirdState { get; set; } = T("Putting it together", "Assemblage");
     [Parameter] public string SuccessLabel { get; set; } = T("Complete", "Terminé");
+    [Parameter] public string ErrorLabel { get; set; } = T("Preparation failed", "Échec de la préparation");
 
-    /// <summary>Time each thinking message stays visible, clamped to 450–5000 milliseconds.</summary>
+    /// <summary>Shows the current stage while your operation runs. Setting it, <see cref="Step"/>, <see cref="Succeeded"/> or <see cref="OnRun"/> lets your application drive the states.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Index of the stage your operation has reached, from 0 to 2. 3 or more shows the success state.</summary>
+    [Parameter] public int? Step { get; set; }
+
+    /// <summary>Result of your operation: <c>true</c> shows the success label, <c>false</c> the error label.</summary>
+    [Parameter] public bool? Succeeded { get; set; }
+
+    /// <summary>Raised when the button starts a run in application-driven mode. Update <see cref="Busy"/>, <see cref="Step"/> and <see cref="Succeeded"/> from the real operation.</summary>
+    [Parameter] public EventCallback OnRun { get; set; }
+
+    /// <summary>Raised when the button stops a busy run in application-driven mode. Without it, the button stays disabled while busy.</summary>
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    /// <summary>Time each demonstration stage stays visible and length of the glint, clamped to 450–5000 milliseconds.</summary>
     [Parameter] public int StateDurationMs { get; set; } = 1150;
 
-    /// <summary>Raised after the final thinking state.</summary>
+    /// <summary>Raised after the final stage of a demonstration run.</summary>
     [Parameter] public EventCallback OnCompleted { get; set; }
 
     private CancellationTokenSource? _activeRun;
     private int _runStateDurationMs = 1150;
     private int _step = -1;
     private string[] States => [FirstState, SecondState, ThirdState];
-    private string CurrentLabel => _step < 0 ? PendingLabel : _step == States.Length ? SuccessLabel : States[_step];
+    private bool Controlled => Busy || Step.HasValue || Succeeded.HasValue || OnRun.HasDelegate;
+    private string State => Controlled
+        ? Succeeded == false ? "error"
+            : Succeeded == true || Step >= States.Length ? "complete"
+            : Busy || Step >= 0 ? "running" : "idle"
+        : _activeRun is not null ? "running" : _step < 0 ? "idle" : "complete";
+    private int CurrentStep => !Controlled ? _step : State switch
+    {
+        "complete" => States.Length,
+        "running" => Math.Clamp(Step ?? 0, 0, States.Length - 1),
+        "error" => Math.Clamp(Step ?? -1, -1, States.Length - 1),
+        _ => -1
+    };
+    private string CurrentLabel => State == "error" ? ErrorLabel
+        : CurrentStep < 0 ? PendingLabel : CurrentStep == States.Length ? SuccessLabel : States[CurrentStep];
+    private bool ButtonDisabled => Controlled && (State == "running" ? !OnCancel.HasDelegate : !OnRun.HasDelegate);
+
+    protected override void OnParametersSet()
+    {
+        if (Controlled) _runStateDurationMs = Math.Clamp(StateDurationMs, 450, 5000);
+    }
 
     private async Task ToggleRun()
     {
+        if (Controlled)
+        {
+            await (State == "running" ? OnCancel : OnRun).InvokeAsync();
+            return;
+        }
+
         if (_activeRun is { } activeRun)
         {
             _activeRun = null;

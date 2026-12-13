@@ -1,7 +1,7 @@
 .motion-surfaces {
-    --motion-control-duration: 150ms;
-    --motion-enter-duration: 200ms;
-    --motion-surface-ease: cubic-bezier(.2, .75, .25, 1);
+    --motion-control-duration: var(--mt-duration-hover, 150ms);
+    --motion-enter-duration: var(--mt-duration-enter, 200ms);
+    --motion-surface-ease: var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
 }
 
 .motion-surfaces .mud-dialog {
@@ -20,7 +20,7 @@
     transition: background-color var(--motion-control-duration) ease-out,
         border-color var(--motion-control-duration) ease-out,
         color var(--motion-control-duration) ease-out,
-        box-shadow 300ms cubic-bezier(.4, 0, .2, 1);
+        box-shadow 300ms var(--mt-ease-in-out, cubic-bezier(.4, 0, .2, 1));
 }
 
 .motion-surfaces .mud-alert-icon {

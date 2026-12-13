@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
-<div class="confetti-burst" data-effects="@(Effects ? "true" : "false")"
+<div class="confetti-burst" data-effects="@(EffectsEnabled ? "true" : "false")"
      style="--confetti-accent: var(--mud-palette-@(Color.ToString().ToLowerInvariant()), var(--mud-palette-primary))">
     <div class="confetti-trigger">
         <MudButton Color="Color" Variant="Variant" OnClick="Celebrate">@ButtonText</MudButton>
@@ -18,7 +19,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public string ButtonText { get; set; } = T("Celebrate", "Célébrer");
     [Parameter] public string StatusText { get; set; } = T("Bursts", "Lancers");
     [Parameter] public Color Color { get; set; } = Color.Primary;
@@ -39,7 +39,7 @@
 
     protected override void OnParametersSet()
     {
-        if (!Effects)
+        if (!EffectsEnabled)
         {
             _showParticles = false;
         }
@@ -48,7 +48,7 @@
     private async Task Celebrate()
     {
         _count++;
-        _showParticles = Effects;
+        _showParticles = EffectsEnabled;
         if (_showParticles)
             CreateParticles();
 

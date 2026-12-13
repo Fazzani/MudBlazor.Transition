@@ -12,7 +12,7 @@
 
 Animated Razor components for MudBlazor. Slide a highlight between tabs, turn a spinner into a checkmark, or tilt a card as the pointer moves. Components use your MudBlazor theme and respect reduced motion preferences.
 
-**[Try all 22 examples](https://mudblazor-transition.onrender.com/interactions)** · [Setup guide](https://mudblazor-transition.onrender.com/) · [Install](#install-the-nuget-package) · [Component catalog](#component-catalog) · [Local development](#local-development)
+**[Try all 24 examples](https://mudblazor-transition.onrender.com/interactions)** · [Setup guide](https://mudblazor-transition.onrender.com/) · [Install](#install-the-nuget-package) · [Component catalog](#component-catalog) · [Local development](#local-development)
 
 ## Install the NuGet package
 
@@ -94,8 +94,8 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 | --- | --- | --- |
 | `GetProButton` | A gradient glows along the edge and pulses inward on press | `Size`, `OrbitDurationMs`, `OnClick` |
 | `GooeyPlusMenu` | Three actions fan out from the plus button | `Color`, `OnAction`, icons and labels |
-| `SpinnerToCheck` | A spinning ring turns into a green checkmark | `Title`, `DurationMs`, `OnCompleted` |
-| `ThinkingStates` | A shimmer follows three stages of progress | `StateDurationMs`, `OnCompleted` |
+| `SpinnerToCheck` | A spinning ring turns into a green checkmark, or a red cross on failure | `Busy`, `Succeeded`, `OnRun`, `OnCancel`, `ErrorLabel`, `DurationMs` |
+| `ThinkingStates` | A shimmer follows three stages of progress | `Busy`, `Step`, `Succeeded`, `OnRun`, `OnCancel`, `StateDurationMs` |
 | `ConfettiBurst` | Confetti arcs over the button as it bounces | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
 | `MatrixDotLoader` | A 4 × 4 dot matrix cycles through four patterns | `Pattern`, `CycleDurationMs`, `Loading` |
 
@@ -122,6 +122,8 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 | `MotionFields` | Outlined fields gain a focus ring. Underlined inputs in `.catalog-inputs` keep their native bottom line. | `Options`, `InitialSelection`, labels |
 | `MotionTabs` | The slider follows the active tab and the panel enters in the direction of navigation | `MudTabPanel`, `@bind-ActivePanelIndex`, `KeepPanelsAlive`, `Effects` |
 | `MotionProgress` | Display live progress or advance the demo in steps | `Value`, `Indeterminate`, `Step`, `ProgressChanged` |
+| Native controls in `motion-surfaces` | Checkbox and radio icons pop when their value changes, the slider thumb grows while pressed, and a field shakes once when validation fails | `MudCheckBox`, `MudRadio`, `MudRating`, `MudSlider`, `MudTextField` |
+| `MotionPresence` | Content plays its exit before Blazor removes it, and reverses if it is shown again mid-exit | `@bind-Visible`, `Transition`, `EnterDurationMs`, `ExitDurationMs`, `OnExited` |
 
 ### Application integration
 
@@ -137,6 +139,58 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 With `OnClick`, your application controls `Count`. Increment `ArrivalVersion` only for incoming notifications. Omit it to ring on count increases. Without a click handler, the demo increments the count. `MotionTabs` supports any number of native panels. Two- and three-label examples still support `FirstTab`, `SecondTab`, `ThirdTab` and `@bind-ActiveIndex`.
 
 Bind `Busy` on `MotionButton` or `MotionIconButton` to pending work. Set `MotionButton.Succeeded` to `true`, `false` or `null` for success, failure or no result. Use `Class` and `Style` to customize the controls.
+
+`SpinnerToCheck` and `ThinkingStates` follow the same contract. Once you set `Busy`, `Succeeded` or `OnRun` (and `Step` for `ThinkingStates`), the component shows your operation's state instead of running its timed demo. `Succeeded="false"` shows `ErrorLabel`. Without `OnCancel`, the button stays disabled while busy.
+
+```razor
+<SpinnerToCheck Busy="@checking" Succeeded="@found" OnRun="CheckAddress" OnCancel="() => cts?.Cancel()" />
+
+@code {
+    private bool checking;
+    private bool? found;
+    private CancellationTokenSource? cts;
+
+    private async Task CheckAddress()
+    {
+        cts = new CancellationTokenSource();
+        (checking, found) = (true, null);
+        try { found = await addresses.ExistsAsync(address, cts.Token); }
+        catch (OperationCanceledException) { }
+        finally { checking = false; }
+    }
+}
+```
+
+Blazor removes content as soon as a condition becomes false. Wrap it in `MotionPresence` to keep it in the DOM for `ExitDurationMs` while it leaves. During the exit the content is `inert`, so it can't receive focus. Content present on the first render appears without motion unless you set `AnimateOnFirstRender`. For content that replaces a `MudSkeleton`, add the `motion-enter` class: it fades in when Blazor inserts it.
+
+```razor
+<MotionPresence @bind-Visible="showNotice" Transition="MotionPresenceTransition.Collapse">
+    <MudAlert Severity="Severity.Info" ShowCloseIcon="true" CloseIconClicked="() => showNotice = false">Delivery is paused.</MudAlert>
+</MotionPresence>
+```
+
+### Motion tokens and scopes
+
+Every component reads the same CSS custom properties. Override them on `:root` or on a container to change the pace of the whole library.
+
+| Token | Default | Used for |
+| --- | --- | --- |
+| `--mt-duration-press` | `100ms` | Press feedback, slider thumb |
+| `--mt-duration-hover` | `150ms` | Hover and color changes on native surfaces |
+| `--mt-duration-enter` | `200ms` | Entrances, check pops, field rejection |
+| `--mt-duration-exit` | `160ms` | Exits |
+| `--mt-duration-layout` | `250ms` | Progress and size changes |
+| `--mt-ease-out`, `--mt-ease-in`, `--mt-ease-in-out`, `--mt-ease-spring` | | Entrances, exits, state changes, settling |
+| `--mt-shift` | `6px`, `0px` with reduced motion | Distance of entrance and exit movements |
+
+`MotionScope Effects="false"` turns off the motion of every library component inside it and sets the tokens to `0s` for native surfaces. Scopes nest: an inner scope can't turn motion back on. Dialogs, menus and snackbars render outside your markup, in MudBlazor's providers, so place those providers inside the scope or use the `Effects` parameter.
+
+```razor
+<MotionScope Effects="@userWantsMotion">
+    <MotionTabs>...</MotionTabs>
+    <MudStack Class="motion-surfaces">...</MudStack>
+</MotionScope>
+```
 
 Apply `motion-surfaces` to a MudBlazor container or to `body` to include dialogs, menus, lists and snackbars. Use `motion-dialog-icon` on the dialog body icon and `motion-dismiss` on dismissal buttons. Effects respect `prefers-reduced-motion`. Load the optional `_content/MudBlazor.Transition/surfaces.js` script with `type="module"` to move the active navigation indicator and reposition table rows and snackbars that remain in the DOM.
 
@@ -176,7 +230,7 @@ $env:MOTION_LAB_URL = 'http://127.0.0.1:5189'
 node tests/playbook.cjs
 ```
 
-The tests cover all 22 examples, editing and copying code, language and theme selection, keyboard controls, and reduced motion on mobile.
+The tests cover all 24 examples, editing and copying code, language and theme selection, keyboard controls, and reduced motion on mobile.
 
 ### Releases and hosting
 

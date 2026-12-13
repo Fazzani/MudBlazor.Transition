@@ -5,7 +5,10 @@
 @((RenderFragment)RenderTabs)
 
 @code {
+    /// <summary>Plays the slider and panel motion. An enclosing <see cref="MotionScope"/> with effects off overrides <c>true</c>.</summary>
     [Parameter] public bool Effects { get; set; } = true;
+    [CascadingParameter] private MotionScope? Scope { get; set; }
+    private bool EffectsEnabled => Effects && MotionScope.Allows(Scope);
     [Parameter] public string FirstTab { get; set; } = T("First", "Premier");
     [Parameter] public string SecondTab { get; set; } = "Second";
     [Parameter] public string? ThirdTab { get; set; }
@@ -62,9 +65,9 @@
         while (index < Panels.Count && !ReferenceEquals(Panels[index], panel))
             index++;
 
-        if (!Effects || !ReferenceEquals(panel, _previousPanel))
+        if (!EffectsEnabled || !ReferenceEquals(panel, _previousPanel))
         {
-            _panelDirection = Effects && panel is not null && _previousPanel is not null && index != _previousIndex
+            _panelDirection = EffectsEnabled && panel is not null && _previousPanel is not null && index != _previousIndex
                 ? index > _previousIndex ? "motion-tabs-forward" : "motion-tabs-backward"
                 : null;
         }
@@ -73,7 +76,7 @@
 
         var originalClass = Class;
         var style = _legacy ? "motion-gallery component-catalog catalog-tabs motion-tabs-legacy" : "motion-tabs-native";
-        var effect = Effects && SliderAnimation ? "motion-tabs-slider" : "motion-tabs-static";
+        var effect = EffectsEnabled && SliderAnimation ? "motion-tabs-slider" : "motion-tabs-static";
         var axis = Position is Position.Top or Position.Bottom
             ? RightToLeft ? "motion-tabs-rtl" : null
             : "motion-tabs-vertical";

@@ -1,4 +1,5 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 @using System.Diagnostics
 @implements IDisposable
 
@@ -7,7 +8,7 @@
     <div class="shimmer-text-sample">
         @Text
         <MudButton Class="shimmer-text-control" Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small"
-                   OnClick="Toggle" Disabled="@(!Effects)">@(_playing ? PauseLabel : PlayLabel)</MudButton>
+                   OnClick="Toggle" Disabled="@(!EffectsEnabled)">@(_playing ? PauseLabel : PlayLabel)</MudButton>
     </div>
 }
 else
@@ -17,7 +18,6 @@ else
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public int DurationMs { get; set; } = 2400;
     [Parameter] public bool AutoPlay { get; set; } = true;
     [Parameter] public bool Repeat { get; set; }
@@ -31,15 +31,15 @@ else
     private TimeSpan _remaining;
     private bool _playing;
     private bool _paused;
-    private (bool Effects, bool AutoPlay, bool Repeat, bool HasControls, int Duration)? _settings;
+    private (bool EffectsEnabled, bool AutoPlay, bool Repeat, bool HasControls, int Duration)? _settings;
 
     private RenderFragment Text => @<span @key="_settings" class="text-shimmer" style="--shimmer-text-duration: @(Duration)ms"
-        data-shimmer-state="@(Effects && _playing ? "playing" : Effects && _paused ? "paused" : "idle")"
+        data-shimmer-state="@(EffectsEnabled && _playing ? "playing" : EffectsEnabled && _paused ? "paused" : "idle")"
         data-shimmer-repeat="@(Repeat ? "true" : "false")">@ChildContent</span>;
 
     protected override void OnParametersSet()
     {
-        var settings = (Effects, AutoPlay, Repeat, HasControls, Duration);
+        var settings = (EffectsEnabled, AutoPlay, Repeat, HasControls, Duration);
         if (_settings == settings)
         {
             return;
@@ -48,7 +48,7 @@ else
         _settings = settings;
         CancelCompletion();
         _remaining = TimeSpan.FromMilliseconds(Duration);
-        _playing = Effects && AutoPlay;
+        _playing = EffectsEnabled && AutoPlay;
         _paused = false;
     }
 

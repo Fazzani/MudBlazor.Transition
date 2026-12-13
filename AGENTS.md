@@ -12,6 +12,13 @@
 - À chaque nouveau composant, mettre à jour ce fichier `AGENTS.md` dans le même changement. Ajouter le nom public du composant, le geste ou l’état qui déclenche son effet et le contrôle à effectuer pour le valider.
 - Ajouter l’exemple éditable dans Interactions, documenter ses paramètres dans `README.md` et couvrir son comportement dans les tests Playwright. Vérifier la copie, les deux thèmes et le mouvement réduit.
 
+## Composants suivis
+
+- `MotionScope` : la valeur `Effects="false"` coupe le mouvement des composants descendants et ramène les variables `--mt-*` à `0s`. Contrôle : basculer « Effets activés » sur « Contrôles natifs » et vérifier `data-motion-effects="off"` et l’absence de rebond de la case.
+- Contrôles natifs dans `motion-surfaces` : changement de valeur de `MudCheckBox` et `MudRadio` (souris, toucher, clavier), sélection d’une note `MudRating` au pointeur, appui sur le curseur `MudSlider`, échec de validation de `MudTextField`. Contrôle : cocher au clavier avec Espace, puis vider le champ requis et le quitter.
+- `MotionPresence` : passage de `Visible` à `false` puis `true`, y compris pendant la sortie. Contrôle : le contenu reste `inert` pendant `ExitDurationMs`, quitte le DOM ensuite et revient sans saut si on le réaffiche pendant la sortie.
+- `SpinnerToCheck` et `ThinkingStates` pilotés : changement de `Busy`, `Step` et `Succeeded` selon l’opération réelle. Contrôle : `Succeeded="false"` affiche la croix et `ErrorLabel`, `Busy="true"` sans `OnCancel` désactive le bouton.
+
 ## Composants et événements
 
 - Conserver les API, le DOM accessible et les comportements natifs de MudBlazor. Appliquer les effets via les classes et paramètres publics, comme `Class` et `PopoverClass`.

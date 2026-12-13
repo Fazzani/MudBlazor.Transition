@@ -17,6 +17,10 @@
                     Description="@T("Switch tabs to see the highlight slide under the active label.", "Changez d’onglet pour voir la capsule glisser sous le libellé actif.")" />
 <InteractionExample Title="@T("Progress", "Progression")" Effects="Effects" Source="@Progress"
                     Description="@T("Advance one step at a time until the confirmation appears, then reset.", "Avancez par étapes jusqu’à la confirmation, puis réinitialisez.")" />
+<InteractionExample Title="@T("Native controls", "Contrôles natifs")" Effects="Effects" Source="@Native"
+                    Description="@T("Tick the box, pick a city or a rating, and drag the slider. Type a name, erase it, then leave the field to see the rejection.", "Cochez la case, choisissez une ville ou une note, puis faites glisser le curseur. Saisissez un nom, effacez-le et quittez le champ pour voir le refus.")" />
+<InteractionExample Title="@T("Enter and exit", "Entrée et sortie")" Effects="Effects" Source="@Presence"
+                    Description="@T("Hide the message: it closes before leaving the page and the text below follows it. Show it again during the exit to reverse it.", "Masquez le message : il se referme avant de quitter la page et le texte suivant le suit. Réaffichez-le pendant la sortie pour l’inverser.")" />
 
 @code {
     [Parameter] public bool Effects { get; set; }
@@ -56,6 +60,29 @@
         <MotionTabs FirstTab="{T("Opening hours", "Horaires")}" FirstContent="{T("Monday to Friday, 9 am to 6 pm.", "Du lundi au vendredi, de 9 h à 18 h.")}"
                     SecondTab="{T("Access", "Accès")}" SecondContent="{T("Entrance on Place du Marché.", "Entrée côté place du Marché.")}"
                     ThirdTab="Contact" ThirdContent="{T("Reception on the ground floor.", "Accueil au rez-de-chaussée.")}" Effects="@Effects" />
+        """;
+
+    private static string Native => $"""
+        <MotionScope Effects="@Effects">
+            <MudStack Class="motion-surfaces" Spacing="1">
+                <MudCheckBox Value="true" Label="{T("Open on Sundays", "Ouvert le dimanche")}" />
+                <MudRadioGroup Value="Lyon">
+                    <MudRadio Value="Lyon">Lyon</MudRadio>
+                    <MudRadio Value="Lille">Lille</MudRadio>
+                </MudRadioGroup>
+                <MudRating SelectedValue="3" />
+                <MudSlider Value="40" Min="0" Max="100">{T("Delivery radius", "Rayon de livraison")}</MudSlider>
+                <MudTextField Label="{T("Manager name", "Nom du responsable")}" Required="true" RequiredError="{T("Enter a name.", "Saisissez un nom.")}" />
+            </MudStack>
+        </MotionScope>
+        """;
+
+    private static string Presence => $"""
+        <MotionPresence ShowControls="true" Transition="MotionPresenceTransition.Collapse" EnterDurationMs="220" ExitDurationMs="200"
+                        ShowLabel="{T("Show message", "Afficher le message")}" HideLabel="{T("Hide message", "Masquer le message")}" Effects="@Effects">
+            <MudAlert Severity="Severity.Info">{T("Delivery is paused on public holidays.", "Les livraisons sont suspendues les jours fériés.")}</MudAlert>
+        </MotionPresence>
+        <MudText>{T("Opening hours are updated every Monday.", "Les horaires sont mis à jour chaque lundi.")}</MudText>
         """;
 
     private static string Progress => $"""

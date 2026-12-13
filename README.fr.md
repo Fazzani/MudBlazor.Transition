@@ -12,7 +12,7 @@
 
 Des composants Razor animés pour MudBlazor. Une capsule suit l’onglet actif, un indicateur de chargement se transforme en coche et une carte réagit au pointeur. Chaque composant reprend les couleurs du thème et respecte la préférence de mouvement réduit.
 
-**[Essayer les 22 exemples](https://mudblazor-transition.onrender.com/interactions)** · [Guide d’intégration](https://mudblazor-transition.onrender.com/) · [Installer le paquet](#installer-le-paquet-nuget) · [Catalogue](#catalogue) · [Développement](#développement-local)
+**[Essayer les 24 exemples](https://mudblazor-transition.onrender.com/interactions)** · [Guide d’intégration](https://mudblazor-transition.onrender.com/) · [Installer le paquet](#installer-le-paquet-nuget) · [Catalogue](#catalogue) · [Développement](#développement-local)
 
 ## Essayer un composant
 
@@ -95,8 +95,8 @@ Les noms correspondent aux balises Razor à copier. Les durées sont exprimées 
 | --- | --- | --- |
 | `GetProButton` | Halo sur la bordure et impulsion à l’appui | `Size`, `OrbitDurationMs`, `OnClick` |
 | `GooeyPlusMenu` | Trois actions se déploient en éventail | `Color`, `OnAction`, icônes et libellés |
-| `SpinnerToCheck` | L’anneau devient une pastille verte avec une coche | `Title`, `DurationMs`, `OnCompleted` |
-| `ThinkingStates` | Reflet et enchaînement de trois états | `StateDurationMs`, `OnCompleted` |
+| `SpinnerToCheck` | L’anneau devient une pastille verte avec une coche, ou rouge avec une croix en cas d’échec | `Busy`, `Succeeded`, `OnRun`, `OnCancel`, `ErrorLabel`, `DurationMs` |
+| `ThinkingStates` | Reflet et enchaînement de trois états | `Busy`, `Step`, `Succeeded`, `OnRun`, `OnCancel`, `StateDurationMs` |
 | `ConfettiBurst` | Confettis en arc et rebond du bouton | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
 | `MatrixDotLoader` | Matrice 4 × 4 avec quatre motifs | `Pattern`, `CycleDurationMs`, `Loading` |
 
@@ -123,6 +123,8 @@ Les noms correspondent aux balises Razor à copier. Les durées sont exprimées 
 | `MotionFields` | Les champs encadrés affichent un halo au focus. Les champs soulignés dans `.catalog-inputs` conservent uniquement le trait inférieur. | `Options`, `InitialSelection`, libellés |
 | `MotionTabs` | L’indicateur suit l’onglet et le contenu apparaît dans le sens de navigation | `MudTabPanel`, `@bind-ActivePanelIndex`, `KeepPanelsAlive`, `Effects` |
 | `MotionProgress` | Progression réelle ou démonstration par étapes | `Value`, `Indeterminate`, `Step`, `ProgressChanged` |
+| Contrôles natifs dans `motion-surfaces` | L’icône de la case ou du bouton radio rebondit au changement de valeur, le curseur grossit pendant l’appui et le champ tremble une fois quand la validation échoue | `MudCheckBox`, `MudRadio`, `MudRating`, `MudSlider`, `MudTextField` |
+| `MotionPresence` | Le contenu joue sa sortie avant que Blazor le retire, et revient s’il est réaffiché pendant la sortie | `@bind-Visible`, `Transition`, `EnterDurationMs`, `ExitDurationMs`, `OnExited` |
 
 ### Intégration dans une application
 
@@ -138,6 +140,58 @@ Les noms correspondent aux balises Razor à copier. Les durées sont exprimées 
 Avec `OnClick`, l’application garde la main sur `Count`. Incrémentez `ArrivalVersion` uniquement à chaque nouvelle notification. Sans ce paramètre, la cloche réagit aux hausses du compteur. Sans gestionnaire de clic, la démonstration incrémente le compteur. `MotionTabs` accepte autant de panneaux natifs que nécessaire. Les exemples à deux ou trois libellés conservent `FirstTab`, `SecondTab`, `ThirdTab` et `@bind-ActiveIndex`.
 
 Liez `Busy` de `MotionButton` ou `MotionIconButton` à la tâche en cours. `MotionButton.Succeeded` accepte `true`, `false` ou `null` pour indiquer le succès, l’échec ou l’absence de résultat. `Class` et `Style` permettent d’adapter les contrôles au thème.
+
+`SpinnerToCheck` et `ThinkingStates` suivent le même contrat. Dès que vous renseignez `Busy`, `Succeeded` ou `OnRun` (et `Step` pour `ThinkingStates`), le composant affiche l’état de votre opération au lieu de sa démonstration minutée. `Succeeded="false"` affiche `ErrorLabel`. Sans `OnCancel`, le bouton reste désactivé pendant le traitement.
+
+```razor
+<SpinnerToCheck Busy="@checking" Succeeded="@found" OnRun="CheckAddress" OnCancel="() => cts?.Cancel()" />
+
+@code {
+    private bool checking;
+    private bool? found;
+    private CancellationTokenSource? cts;
+
+    private async Task CheckAddress()
+    {
+        cts = new CancellationTokenSource();
+        (checking, found) = (true, null);
+        try { found = await addresses.ExistsAsync(address, cts.Token); }
+        catch (OperationCanceledException) { }
+        finally { checking = false; }
+    }
+}
+```
+
+Blazor retire un contenu dès que sa condition devient fausse. Placez-le dans `MotionPresence` pour le garder dans le DOM pendant `ExitDurationMs`, le temps de sa sortie. Pendant la sortie, le contenu est `inert` et ne peut plus recevoir le focus. Le contenu présent au premier rendu apparaît sans mouvement, sauf avec `AnimateOnFirstRender`. Pour un contenu qui remplace un `MudSkeleton`, ajoutez la classe `motion-enter` : il apparaît en fondu à son insertion.
+
+```razor
+<MotionPresence @bind-Visible="showNotice" Transition="MotionPresenceTransition.Collapse">
+    <MudAlert Severity="Severity.Info" ShowCloseIcon="true" CloseIconClicked="() => showNotice = false">Livraisons suspendues.</MudAlert>
+</MotionPresence>
+```
+
+### Variables de mouvement et portées
+
+Tous les composants lisent les mêmes propriétés CSS. Redéfinissez-les sur `:root` ou sur un conteneur pour changer le rythme de toute la bibliothèque.
+
+| Variable | Valeur par défaut | Usage |
+| --- | --- | --- |
+| `--mt-duration-press` | `100ms` | Retour d’appui, curseur du slider |
+| `--mt-duration-hover` | `150ms` | Survol et couleurs des surfaces natives |
+| `--mt-duration-enter` | `200ms` | Entrées, rebond des cases, refus d’un champ |
+| `--mt-duration-exit` | `160ms` | Sorties |
+| `--mt-duration-layout` | `250ms` | Progression et changements de taille |
+| `--mt-ease-out`, `--mt-ease-in`, `--mt-ease-in-out`, `--mt-ease-spring` | | Entrées, sorties, changements d’état, stabilisation |
+| `--mt-shift` | `6px`, `0px` en mouvement réduit | Amplitude des déplacements d’entrée et de sortie |
+
+`MotionScope Effects="false"` coupe le mouvement de tous les composants de la bibliothèque qu’il contient et ramène les variables à `0s` pour les surfaces natives. Les portées s’imbriquent : une portée intérieure ne peut pas réactiver le mouvement. Les dialogues, menus et snackbars sont rendus hors de votre balisage, dans les fournisseurs MudBlazor : placez ces fournisseurs dans la portée ou utilisez le paramètre `Effects`.
+
+```razor
+<MotionScope Effects="@userWantsMotion">
+    <MotionTabs>...</MotionTabs>
+    <MudStack Class="motion-surfaces">...</MudStack>
+</MotionScope>
+```
 
 Placez `motion-surfaces` sur le conteneur des composants MudBlazor ou sur `body` pour inclure dialogues, menus, listes et snackbars. Dans un dialogue, appliquez `motion-dialog-icon` à l’icône du contenu et `motion-dismiss` aux boutons de fermeture. Les effets respectent `prefers-reduced-motion`. Le module facultatif `_content/MudBlazor.Transition/surfaces.js` chargé avec `type="module"` anime le déplacement de l’indicateur de navigation et le repositionnement des lignes et des snackbars conservées dans le DOM.
 
@@ -177,7 +231,7 @@ $env:MOTION_LAB_URL = 'http://127.0.0.1:5189'
 node tests/playbook.cjs
 ```
 
-Les tests couvrent les 22 exemples, l’édition, la copie, les thèmes clair et sombre, le clavier et le mouvement réduit sur mobile.
+Les tests couvrent les 24 exemples, l’édition, la copie, les thèmes clair et sombre, le clavier et le mouvement réduit sur mobile.
 
 ### Publication et hébergement
 

@@ -1,7 +1,8 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 @implements IAsyncDisposable
 
-<div class="motion-gallery" data-effects="@(Effects ? "true" : "false")"
+<div class="motion-gallery" data-effects="@(EffectsEnabled ? "true" : "false")"
      style="@($"--beam-period: {Math.Clamp(DurationMs, 400, 15000)}ms; --beam-width: {Math.Clamp(StrokeWidth, 1, 6)}px")">
     <div class="effect-stage beam-stage">
         <div class="beam-card">
@@ -46,7 +47,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public bool Continuous { get; set; }
     [Parameter] public int DurationMs { get; set; } = 1800;
     [Parameter] public int StrokeWidth { get; set; } = 3;

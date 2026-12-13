@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
-<div class="@(Compact ? "notification-compact" : "motion-gallery") interactions" data-effects="@(Effects ? "true" : "false")">
+<div class="@(Compact ? "notification-compact" : "motion-gallery") interactions" data-effects="@(EffectsEnabled ? "true" : "false")">
     <MudIconButton Class="@($"notification-bell {Class}")" Style="@Style" Color="Color.Inherit" Ripple="false"
                    aria-label="@Label" OnClick="Activate" @attributes="UserAttributes">
         <MudBadge @key="CurrentCount" Content="@BadgeText" Color="Color" BadgeClass="@_badgeClass" aria-hidden="true"
@@ -12,7 +13,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public Color Color { get; set; } = Color.Error;
     [Parameter] public int InitialCount { get; set; } = 1;
     [Parameter] public string Label { get; set; } = T("Add a notification", "Ajouter une notification");

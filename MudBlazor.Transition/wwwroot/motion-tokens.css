@@ -1,0 +1,36 @@
+/* Shared motion tokens. Override them on :root, a container or a MotionScope. */
+:root {
+    --mt-duration-press: 100ms;
+    --mt-duration-hover: 150ms;
+    --mt-duration-enter: 200ms;
+    --mt-duration-exit: 160ms;
+    --mt-duration-layout: 250ms;
+    --mt-ease-out: cubic-bezier(.2, .75, .25, 1);
+    --mt-ease-in: cubic-bezier(.55, 0, .85, .55);
+    --mt-ease-in-out: cubic-bezier(.4, 0, .2, 1);
+    --mt-ease-spring: cubic-bezier(.3, .04, .18, 1.2);
+    /* Distance of decorative entrance and exit movements. */
+    --mt-shift: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --mt-shift: 0px;
+    }
+}
+
+.motion-scope {
+    display: contents;
+}
+
+/* MotionScope Effects="false": native surfaces settle at once and decorative shifts stop. */
+.motion-scope[data-motion-effects="off"] {
+    --mt-duration-press: 0s;
+    --mt-duration-hover: 0s;
+    --mt-duration-enter: 0s;
+    --mt-duration-exit: 0s;
+    --mt-duration-layout: 0s;
+    --mt-shift: 0px;
+    --motion-control-duration: 0s;
+    --motion-enter-duration: 0s;
+}

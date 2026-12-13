@@ -1,0 +1,32 @@
+/* Native MudBlazor controls inside .motion-surfaces. native-controls.js adds the check pop on value changes. */
+@media (prefers-reduced-motion: no-preference) {
+    /* MudBlazor adds mud-input-error when validation fails, which starts the animation once per failure. */
+    .motion-surfaces .mud-input.mud-input-error {
+        animation: motion-field-reject calc(var(--mt-duration-enter, 200ms) * 1.6) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
+    }
+
+    .motion-surfaces .mud-slider .mud-slider-input::-webkit-slider-thumb {
+        transition: box-shadow 150ms cubic-bezier(.4, 0, .2, 1),
+            scale var(--mt-duration-press, 100ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
+    }
+
+    .motion-surfaces .mud-slider .mud-slider-input::-moz-range-thumb {
+        transition: box-shadow 150ms cubic-bezier(.4, 0, .2, 1),
+            scale var(--mt-duration-press, 100ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
+    }
+
+    .motion-surfaces .mud-slider .mud-slider-input:not(:disabled):active::-webkit-slider-thumb {
+        scale: 1.2;
+    }
+
+    .motion-surfaces .mud-slider .mud-slider-input:not(:disabled):active::-moz-range-thumb {
+        scale: 1.2;
+    }
+}
+
+@keyframes motion-field-reject {
+    0%, 100% { translate: none; }
+    20% { translate: -4px 0; }
+    45% { translate: 3px 0; }
+    70% { translate: -2px 0; }
+}

@@ -1,8 +1,9 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
-<div class="motion-gallery interactions" data-effects="@(Effects ? "true" : "false")">
+<div class="motion-gallery interactions" data-effects="@(EffectsEnabled ? "true" : "false")">
     <MudButton id="@Id" Class="like-button" Variant="Variant" Color="Color" Ripple="false"
-               aria-pressed="@(IsLiked ? "true" : "false")" data-default-color="@(Color == Color.Default ? "true" : "false")" data-motion="@(Effects ? "on" : "off")" OnClick="ToggleLike">
+               aria-pressed="@(IsLiked ? "true" : "false")" data-default-color="@(Color == Color.Default ? "true" : "false")" data-motion="@(EffectsEnabled ? "on" : "off")" OnClick="ToggleLike">
         <span class="like-symbol" aria-hidden="true">
             <svg class="like-heart" viewBox="0 0 24 24" focusable="false">
                 <path d="M12 20 4.9 13A4.9 4.9 0 0 1 12 6.3a4.9 4.9 0 0 1 7.1 6.7Z" />
@@ -23,7 +24,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public string? Id { get; set; }
     [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
     [Parameter] public Color Color { get; set; } = Color.Default;

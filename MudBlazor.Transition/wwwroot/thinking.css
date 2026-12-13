@@ -66,19 +66,26 @@
 
 .motion-spinner-check[data-state="idle"] .motion-spinner-check-orbit,
 .motion-spinner-check-result,
-.motion-spinner-check[data-state="complete"] .motion-spinner-check-spinner {
+.motion-spinner-check:is([data-state="complete"], [data-state="error"]) .motion-spinner-check-spinner,
+.motion-spinner-check:not([data-state="error"]) .motion-spinner-check-cross,
+.motion-spinner-check[data-state="error"] .motion-spinner-check-stroke {
     opacity: 0;
 }
 
-.motion-spinner-check[data-state="complete"] .motion-spinner-check-result {
+.motion-spinner-check:is([data-state="complete"], [data-state="error"]) .motion-spinner-check-result {
     opacity: 1;
+}
+
+.motion-spinner-check[data-state="error"] .motion-spinner-check-disc {
+    fill: color-mix(in srgb, #b3261e 86%, var(--mud-palette-error));
 }
 
 .motion-spinner-check-disc {
     fill: color-mix(in srgb, #078643 86%, var(--mud-palette-success));
 }
 
-.motion-spinner-check-stroke {
+.motion-spinner-check-stroke,
+.motion-spinner-check-cross {
     stroke: #fff;
     stroke-dasharray: 1;
     stroke-width: 2.7;
@@ -91,6 +98,10 @@
 
 .motion-thinking[data-state="complete"] .motion-thinking-status > .mud-icon-root {
     color: var(--mud-palette-success);
+}
+
+.motion-thinking[data-state="error"] .motion-thinking-status > .mud-icon-root {
+    color: var(--mud-palette-error);
 }
 
 .motion-thinking-lines {
@@ -116,23 +127,24 @@
         animation: motion-check-orbit .68s linear infinite;
     }
 
-    .motion-spinner-check[data-effects="true"][data-state="complete"] {
+    .motion-spinner-check[data-effects="true"]:is([data-state="complete"], [data-state="error"]) {
         --check-settle: 440ms;
     }
 
-    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-orbit {
+    .motion-spinner-check[data-effects="true"]:is([data-state="complete"], [data-state="error"]) .motion-spinner-check-orbit {
         animation-play-state: paused;
     }
 
-    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-spinner {
+    .motion-spinner-check[data-effects="true"]:is([data-state="complete"], [data-state="error"]) .motion-spinner-check-spinner {
         animation: motion-check-compress var(--check-settle) ease-in both;
     }
 
-    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-result {
+    .motion-spinner-check[data-effects="true"]:is([data-state="complete"], [data-state="error"]) .motion-spinner-check-result {
         animation: motion-check-pop var(--check-settle) ease-out both;
     }
 
-    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-stroke {
+    .motion-spinner-check[data-effects="true"][data-state="complete"] .motion-spinner-check-stroke,
+    .motion-spinner-check[data-effects="true"][data-state="error"] .motion-spinner-check-cross {
         animation: motion-check-path var(--check-settle) ease-out both;
     }
 

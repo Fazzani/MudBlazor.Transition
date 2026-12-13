@@ -208,7 +208,7 @@
 .catalog-effects .catalog-alert,
 .catalog-effects .catalog-preview,
 .motion-gallery[data-effects="true"] .glass-copy {
-    animation: motion-content-enter 360ms cubic-bezier(.2, .75, .25, 1) both;
+    animation: motion-content-enter 360ms var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1)) both;
 }
 
 @keyframes motion-content-enter {
@@ -280,7 +280,7 @@
 
 .motion-gallery[data-effects="true"] .beam-icon .beam-check {
     stroke-dasharray: 1;
-    animation: motion-check-enter 520ms cubic-bezier(.4, 0, .2, 1) both;
+    animation: motion-check-enter 520ms var(--mt-ease-in-out, cubic-bezier(.4, 0, .2, 1)) both;
 }
 
 .motion-gallery .beam-spinner {
@@ -545,7 +545,7 @@
     scale: .9 .68;
     transform-origin: left top;
     transition: opacity var(--motion-quick) var(--motion-ease-out),
-        scale var(--motion-surface) cubic-bezier(.3, .04, .18, 1.2),
+        scale var(--motion-surface) var(--mt-ease-spring, cubic-bezier(.3, .04, .18, 1.2)),
         visibility var(--motion-quick);
 }
 

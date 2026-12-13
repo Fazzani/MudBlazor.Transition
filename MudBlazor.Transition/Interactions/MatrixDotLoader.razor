@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
-<div class="matrix-dot-loader" data-effects="@(Effects ? "true" : "false")"
+<div class="matrix-dot-loader" data-effects="@(EffectsEnabled ? "true" : "false")"
      data-loading="@(IsLoading ? "true" : "false")" data-pattern="@(ActivePattern + 1)"
      style="--matrix-cycle: @(EffectiveCycleDurationMs)ms;--matrix-color: var(--mud-palette-@(Color.ToString().ToLowerInvariant()), var(--mud-palette-primary))">
     <div class="matrix-dot-grid" aria-hidden="true">
@@ -15,7 +16,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public string StartText { get; set; } = T("Start", "Démarrer");
     [Parameter] public string StopText { get; set; } = T("Stop", "Arrêter");
     [Parameter] public string IdleText { get; set; } = T("Ready to load", "Prêt à charger");

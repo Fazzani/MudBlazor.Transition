@@ -60,7 +60,7 @@
     38% {
         opacity: 1;
         transform: translate(var(--confetti-spread), var(--confetti-height)) rotate(calc(var(--confetti-spin) * .46));
-        animation-timing-function: cubic-bezier(.55, 0, .85, .55);
+        animation-timing-function: var(--mt-ease-in, cubic-bezier(.55, 0, .85, .55));
     }
     77% {
         opacity: 1;

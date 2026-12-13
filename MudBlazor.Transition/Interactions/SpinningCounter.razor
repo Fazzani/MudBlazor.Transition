@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
-<div class="motion-gallery interactions" data-effects="@(Effects ? "true" : "false")">
+<div class="motion-gallery interactions" data-effects="@(EffectsEnabled ? "true" : "false")">
     <div class="counter-sample">
         <output aria-label="@Label">
             <span class="mud-sr-only">@string.Concat(_steps.Select(step => step % 10))</span>
@@ -24,7 +25,6 @@
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public string? ButtonText { get; set; } = T("Draw a number", "Tirer un nombre");
     [Parameter] public string Label { get; set; } = T("Number drawn", "Numéro tiré");
     [Parameter] public Variant Variant { get; set; } = Variant.Outlined;

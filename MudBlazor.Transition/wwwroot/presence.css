@@ -1,0 +1,53 @@
+/* MotionPresence keeps leaving content in the DOM for --presence-exit, then Blazor removes it. */
+.motion-presence {
+    transition-property: opacity, translate, scale, grid-template-rows;
+    transition-duration: var(--presence-enter, var(--mt-duration-enter, 200ms));
+    transition-timing-function: var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
+}
+
+.motion-presence[data-transition="collapse"] {
+    display: grid;
+    grid-template-rows: 1fr;
+}
+
+.motion-presence[data-transition="collapse"] > .motion-presence-content {
+    min-block-size: 0;
+    overflow: hidden;
+}
+
+.motion-presence[data-state="exiting"] {
+    transition-duration: var(--presence-exit, var(--mt-duration-exit, 160ms));
+    transition-timing-function: var(--mt-ease-in, cubic-bezier(.55, 0, .85, .55));
+    opacity: 0;
+    pointer-events: none;
+}
+
+.motion-presence[data-state="exiting"][data-transition="slide"] { translate: 0 var(--mt-shift, 6px); }
+.motion-presence[data-state="exiting"][data-transition="scale"] { scale: .96; }
+.motion-presence[data-state="exiting"][data-transition="collapse"] { grid-template-rows: 0fr; }
+
+@starting-style {
+    .motion-presence[data-enter] { opacity: 0; }
+    .motion-presence[data-enter][data-transition="slide"] { translate: 0 var(--mt-shift, 6px); }
+    .motion-presence[data-enter][data-transition="scale"] { scale: .96; }
+    .motion-presence[data-enter][data-transition="collapse"] { grid-template-rows: 0fr; }
+}
+
+/* Content rendered after loading, such as the result that replaces a MudSkeleton, fades in on insertion. */
+.motion-enter {
+    transition: opacity var(--mt-duration-enter, 200ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1)),
+        translate var(--mt-duration-enter, 200ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
+}
+
+@starting-style {
+    .motion-enter { opacity: 0; translate: 0 var(--mt-shift, 6px); }
+}
+
+/* Reduced motion keeps the fade and the height change but drops decorative scaling. */
+@media (prefers-reduced-motion: reduce) {
+    .motion-presence[data-state][data-transition="scale"] { scale: none; }
+
+    @starting-style {
+        .motion-presence[data-enter][data-transition="scale"] { scale: none; }
+    }
+}

@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
-<div class="motion-gallery" data-effects="@(Effects ? "true" : "false")">
+<div class="motion-gallery" data-effects="@(EffectsEnabled ? "true" : "false")">
     <div class="effect-stage map-stage" @onkeydown="HandleMapKey">
         <svg class="map-grid" viewBox="0 0 640 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g fill="none" stroke="currentColor" stroke-linejoin="round">
@@ -16,9 +17,9 @@
         <MudIconButton @ref="_secondPin" Class="motion-pin pin-nord" Icon="@Icons.Material.Filled.Place"
                        aria-label="@SecondTitle" aria-pressed="@Pressed(_storeOpen && _secondSelected)"
                        OnClick="@(() => SelectPin(true))" />
-        <div class="glass-card" data-glass="@(Effects && _glass ? "on" : "off")"
+        <div class="glass-card" data-glass="@(EffectsEnabled && _glass ? "on" : "off")"
              data-open="@Pressed(_storeOpen)" inert="@(!_storeOpen)">
-            @if (Effects && _glass && _storeOpen)
+            @if (EffectsEnabled && _glass && _storeOpen)
             {
                 <motion-glass @key="(GlassThickness, Blur)" aria-hidden="true"
                               data-thickness="@Math.Clamp(GlassThickness, 1, 120)" data-blur="@Math.Clamp(Blur, 0, 12)"></motion-glass>
@@ -31,13 +32,12 @@
         </div>
     </div>
     <footer class="effect-controls">
-        <MotionSwitch Effects="Effects" Value="@(Effects && _glass)" ValueChanged="value => _glass = value"
-                   Disabled="@(!Effects)" Label="@EffectLabel" Color="Color.Tertiary" />
+        <MotionSwitch Effects="EffectsEnabled" Value="@(EffectsEnabled && _glass)" ValueChanged="value => _glass = value"
+                   Disabled="@(!EffectsEnabled)" Label="@EffectLabel" Color="Color.Tertiary" />
     </footer>
 </div>
 
 @code {
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter, EditorRequired] public string FirstTitle { get; set; } = string.Empty;
     [Parameter] public string? FirstDescription { get; set; }
     [Parameter, EditorRequired] public string SecondTitle { get; set; } = string.Empty;

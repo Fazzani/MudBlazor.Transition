@@ -1,4 +1,5 @@
 @namespace MudBlazor.Transitions
+@inherits MotionComponentBase
 
 <MudIconButton aria-label="@Label" title="@Label" aria-busy="@(Busy ? "true" : null)" Ripple="false"
                Class="@Class" Style="@Style" Color="Color" Size="Size" Edge="Edge"
@@ -16,12 +17,11 @@
     [Parameter] public Edge Edge { get; set; }
     [Parameter] public bool Busy { get; set; }
     [Parameter] public bool Disabled { get; set; }
-    [Parameter] public bool Effects { get; set; } = true;
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? UserAttributes { get; set; }
 
-    private string? IconClass => (Effects, Busy, _clicks) switch
+    private string? IconClass => (EffectsEnabled, Busy, _clicks) switch
     {
         (true, true, _) => "motion-control-spin",
         (true, false, > 0) => "motion-icon-feedback",

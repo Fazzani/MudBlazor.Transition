@@ -17,7 +17,7 @@
 }
 
 .motion-progress:not(.mud-progress-indeterminate) .mud-progress-linear-bar {
-    transition: transform 250ms ease-out;
+    transition: transform var(--mt-duration-layout, 250ms) var(--mt-ease-out, cubic-bezier(.2, .75, .25, 1));
 }
 
 @keyframes motion-control-spin {
