@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Let users like or favorite an item.", "Liked changes", Section = "gestures")]
 
 <div class="motion-gallery interactions" data-effects="@(EffectsEnabled ? "true" : "false")">
     <MudButton id="@Id" Class="like-button" Variant="Variant" Color="Color" Ripple="false"
@@ -24,12 +25,18 @@
 </div>
 
 @code {
+    /// <summary>HTML id of the button.</summary>
     [Parameter] public string? Id { get; set; }
+    /// <summary>MudBlazor variant of the button.</summary>
     [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
+    /// <summary>MudBlazor theme color of the button.</summary>
     [Parameter] public Color Color { get; set; } = Color.Default;
+    /// <summary>Optional label next to the heart.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Whether the item is liked. <c>null</c> lets the button keep its own state. Use <c>@bind-Liked</c>.</summary>
     [Parameter] public bool? Liked { get; set; }
+    /// <summary>Raised when the user likes or unlikes the item.</summary>
     [Parameter] public EventCallback<bool?> LikedChanged { get; set; }
 
     private bool _liked;

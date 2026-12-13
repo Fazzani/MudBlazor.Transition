@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Reveal a number with reels that spin to it.", "Value changes", Section = "gestures")]
 
 <div class="motion-gallery interactions" data-effects="@(EffectsEnabled ? "true" : "false")">
     <div class="counter-sample">
@@ -25,13 +26,20 @@
 </div>
 
 @code {
+    /// <summary>Label of the button that draws a random number. Without it, no button is shown.</summary>
     [Parameter] public string? ButtonText { get; set; } = T("Draw a number", "Tirer un nombre");
+    /// <summary>Accessible name of the counter.</summary>
     [Parameter] public string Label { get; set; } = T("Number drawn", "Numéro tiré");
+    /// <summary>MudBlazor variant of the button.</summary>
     [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
+    /// <summary>MudBlazor theme color of the button.</summary>
     [Parameter] public Color Color { get; set; } = Color.Default;
+    /// <summary>Value shown on the first render when <see cref="Value"/> is not set, from 0 to 999.</summary>
     [Parameter] public int InitialValue { get; set; }
 
+    /// <summary>Displayed value from 0 to 999. Changing it spins the reels to the new number. Use <c>@bind-Value</c>.</summary>
     [Parameter] public int? Value { get; set; }
+    /// <summary>Raised with the number drawn by the button.</summary>
     [Parameter] public EventCallback<int?> ValueChanged { get; set; }
 
     private readonly int[] _steps = new int[3];

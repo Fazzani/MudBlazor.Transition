@@ -1,0 +1,1583 @@
+{
+  "package": "Synker.MudBlazor.Transition",
+  "namespace": "MudBlazor.Transitions",
+  "setup": {
+    "install": "dotnet add package Synker.MudBlazor.Transition",
+    "imports": "@using MudBlazor.Transitions",
+    "stylesheet": "_content/MudBlazor.Transition/transition.css",
+    "script": "_content/MudBlazor.Transition/transition.js (type=\"module\")"
+  },
+  "demo": "https://mudblazor-transition.onrender.com/interactions",
+  "components": [
+    {
+      "name": "BeamCard",
+      "section": "surfaces",
+      "need": "Highlight a card while a check runs or to mark it as live.",
+      "trigger": "Verification start, or continuously",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#surfaces",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Continuous",
+          "type": "bool",
+          "description": "Keeps the beam moving. Otherwise it runs twice for each verification.",
+          "default": "false"
+        },
+        {
+          "name": "DurationMs",
+          "type": "int",
+          "description": "Length of one beam lap in milliseconds.",
+          "default": "1800"
+        },
+        {
+          "name": "StrokeWidth",
+          "type": "int",
+          "description": "Width of the beam in pixels.",
+          "default": "3"
+        },
+        {
+          "name": "OnVerify",
+          "type": "EventCallback",
+          "description": "Raised when the user starts a verification. The card shows its busy state until the callback completes."
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "description": "Secondary text under the status, for example the store name."
+        },
+        {
+          "name": "ButtonLabel",
+          "type": "string",
+          "description": "Label of the verification button.",
+          "default": "Verify"
+        },
+        {
+          "name": "PendingLabel",
+          "type": "string",
+          "description": "Status before the first verification.",
+          "default": "Awaiting verification"
+        },
+        {
+          "name": "BusyLabel",
+          "type": "string",
+          "description": "Status while the verification runs.",
+          "default": "Verifying…"
+        },
+        {
+          "name": "SuccessLabel",
+          "type": "string",
+          "description": "Status after a verification.",
+          "default": "Verified"
+        },
+        {
+          "name": "RepeatLabel",
+          "type": "string",
+          "description": "Label of the button after a verification.",
+          "default": "Verify again"
+        }
+      ]
+    },
+    {
+      "name": "ConfettiBurst",
+      "section": "actions",
+      "need": "Celebrate a completed milestone.",
+      "trigger": "Press",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#actions",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "ButtonText",
+          "type": "string",
+          "description": "Label of the button that launches the confetti.",
+          "default": "Celebrate"
+        },
+        {
+          "name": "StatusText",
+          "type": "string",
+          "description": "Prefix of the status message that counts the bursts.",
+          "default": "Bursts"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the button.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Variant",
+          "type": "Variant",
+          "description": "MudBlazor variant of the button.",
+          "default": "Variant.Filled"
+        },
+        {
+          "name": "ParticleCount",
+          "type": "int",
+          "description": "Particles in each burst, clamped to 4–64.",
+          "default": "28"
+        },
+        {
+          "name": "BurstDurationMs",
+          "type": "int",
+          "description": "Nominal flight time, clamped to 450–2000 milliseconds.",
+          "default": "1000"
+        },
+        {
+          "name": "OnBurst",
+          "type": "EventCallback<long>",
+          "description": "Raised on each activation with the cumulative burst count."
+        }
+      ]
+    },
+    {
+      "name": "CopyCodeButton",
+      "section": "foundation",
+      "need": "Copy the text of a code block to the clipboard and confirm it.",
+      "trigger": "Press",
+      "parameters": [
+        {
+          "name": "SourceId",
+          "type": "string",
+          "description": "Id of the element whose text or value is copied.",
+          "required": true
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name and tooltip of the button.",
+          "default": "Copy code"
+        }
+      ]
+    },
+    {
+      "name": "GetProButton",
+      "section": "actions",
+      "need": "Make a premium or upgrade call to action stand out.",
+      "trigger": "Hover, focus and press",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#actions",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Size",
+          "type": "Size",
+          "description": "MudBlazor size of the button.",
+          "default": "Size.Medium"
+        },
+        {
+          "name": "OrbitDurationMs",
+          "type": "int",
+          "description": "Length of one turn of the gradient around the edge, in milliseconds.",
+          "default": "4500"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "description": "Disables the control.",
+          "default": "false"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Button label.",
+          "required": true
+        },
+        {
+          "name": "OnClick",
+          "type": "EventCallback<MouseEventArgs>",
+          "description": "Raised when the control is activated by pointer, touch or keyboard."
+        }
+      ]
+    },
+    {
+      "name": "GooeyPlusMenu",
+      "section": "actions",
+      "need": "Offer up to three quick actions from a single plus button.",
+      "trigger": "Open, close and action selection",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#actions",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the plus button.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "OpenLabel",
+          "type": "string",
+          "description": "Accessible name of the plus button while the menu is closed.",
+          "default": "Open actions"
+        },
+        {
+          "name": "CloseLabel",
+          "type": "string",
+          "description": "Accessible name of the plus button while the menu is open.",
+          "default": "Close actions"
+        },
+        {
+          "name": "FirstLabel",
+          "type": "string",
+          "description": "Accessible name of the first action.",
+          "default": "Add to favorites"
+        },
+        {
+          "name": "SecondLabel",
+          "type": "string",
+          "description": "Accessible name of the second action.",
+          "default": "Pin"
+        },
+        {
+          "name": "ThirdLabel",
+          "type": "string",
+          "description": "Accessible name of the third action.",
+          "default": "Share"
+        },
+        {
+          "name": "FirstIcon",
+          "type": "string",
+          "description": "Material icon of the first action."
+        },
+        {
+          "name": "SecondIcon",
+          "type": "string",
+          "description": "Material icon of the second action."
+        },
+        {
+          "name": "ThirdIcon",
+          "type": "string",
+          "description": "Material icon of the third action."
+        },
+        {
+          "name": "OnAction",
+          "type": "EventCallback<string>",
+          "description": "Raised with the action label when the user chooses an action."
+        }
+      ]
+    },
+    {
+      "name": "LikeButton",
+      "section": "gestures",
+      "need": "Let users like or favorite an item.",
+      "trigger": "Liked changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "description": "HTML id of the button."
+        },
+        {
+          "name": "Variant",
+          "type": "Variant",
+          "description": "MudBlazor variant of the button.",
+          "default": "Variant.Outlined"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the button.",
+          "default": "Color.Default"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Optional label next to the heart."
+        },
+        {
+          "name": "Liked",
+          "type": "bool?",
+          "description": "Whether the item is liked. `null` lets the button keep its own state. Use `@bind-Liked`."
+        },
+        {
+          "name": "LikedChanged",
+          "type": "EventCallback<bool?>",
+          "description": "Raised when the user likes or unlikes the item."
+        }
+      ]
+    },
+    {
+      "name": "LiquidGlassMap",
+      "section": "surfaces",
+      "need": "Show location details on a map in a glass panel that refracts the map behind it.",
+      "trigger": "Pointer movement and marker selection",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#surfaces",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "FirstTitle",
+          "type": "string",
+          "description": "Title of the first map marker.",
+          "required": true
+        },
+        {
+          "name": "FirstDescription",
+          "type": "string",
+          "description": "Details shown for the first marker."
+        },
+        {
+          "name": "SecondTitle",
+          "type": "string",
+          "description": "Title of the second map marker.",
+          "required": true
+        },
+        {
+          "name": "SecondDescription",
+          "type": "string",
+          "description": "Details shown for the second marker."
+        },
+        {
+          "name": "CloseLabel",
+          "type": "string",
+          "description": "Accessible name of the button that closes the details.",
+          "default": "Close details"
+        },
+        {
+          "name": "GlassThickness",
+          "type": "int",
+          "description": "Strength of the refraction at the edge of the glass, in pixels.",
+          "default": "54"
+        },
+        {
+          "name": "Blur",
+          "type": "int",
+          "description": "Background blur behind the glass, in pixels.",
+          "default": "2"
+        },
+        {
+          "name": "OnSelect",
+          "type": "EventCallback<string>",
+          "description": "Raised with the marker title when the user selects a marker."
+        },
+        {
+          "name": "EffectLabel",
+          "type": "string",
+          "description": "Label of the switch that turns the glass effect on or off.",
+          "default": "Glass effect"
+        }
+      ]
+    },
+    {
+      "name": "MatrixDotLoader",
+      "section": "actions",
+      "need": "Show a compact loading indicator.",
+      "trigger": "Loading changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#actions",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "StartText",
+          "type": "string",
+          "description": "Label of the start button.",
+          "default": "Start"
+        },
+        {
+          "name": "StopText",
+          "type": "string",
+          "description": "Label of the stop button.",
+          "default": "Stop"
+        },
+        {
+          "name": "IdleText",
+          "type": "string",
+          "description": "Status while nothing loads.",
+          "default": "Ready to load"
+        },
+        {
+          "name": "LoadingText",
+          "type": "string",
+          "description": "Status while loading.",
+          "default": "Loading…"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the button.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Variant",
+          "type": "Variant",
+          "description": "MudBlazor variant of the button.",
+          "default": "Variant.Outlined"
+        },
+        {
+          "name": "Loading",
+          "type": "bool?",
+          "description": "Sets the loading state from a parent. Omit to use the component's own toggle state."
+        },
+        {
+          "name": "LoadingChanged",
+          "type": "EventCallback<bool?>",
+          "description": "Raised when the user starts or stops loading."
+        },
+        {
+          "name": "Pattern",
+          "type": "int",
+          "description": "Pattern index from 1 to 4. Use 0 to advance to the next pattern at each start.",
+          "default": "0"
+        },
+        {
+          "name": "CycleDurationMs",
+          "type": "int",
+          "description": "Pulse cycle time, clamped to 500–4000 milliseconds.",
+          "default": "1150"
+        }
+      ]
+    },
+    {
+      "name": "MorphIconButton",
+      "section": "gestures",
+      "need": "Toggle a menu or drawer with an icon that turns from lines into a cross.",
+      "trigger": "Open changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "description": "HTML id of the button."
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the button.",
+          "default": "Close icon"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the button.",
+          "default": "Color.Default"
+        },
+        {
+          "name": "Open",
+          "type": "bool?",
+          "description": "Whether the icon shows the cross. `null` lets the button keep its own state. Use `@bind-Open`."
+        },
+        {
+          "name": "OpenChanged",
+          "type": "EventCallback<bool?>",
+          "description": "Raised when the user toggles the icon."
+        }
+      ]
+    },
+    {
+      "name": "MotionButton",
+      "section": "controls",
+      "need": "Show press feedback and the pending, success or failure state of an action on a standard MudBlazor button.",
+      "trigger": "Press, Busy and Succeeded changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the button.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Variant",
+          "type": "Variant",
+          "description": "MudBlazor variant, which also selects the effect: light wave (Filled), outline beam (Outlined) or label highlight (Text).",
+          "default": "Variant.Filled"
+        },
+        {
+          "name": "Size",
+          "type": "Size",
+          "description": "MudBlazor size of the control.",
+          "default": "Size.Medium"
+        },
+        {
+          "name": "ButtonType",
+          "type": "ButtonType",
+          "description": "HTML button type, for example `Submit` inside a form.",
+          "default": "ButtonType.Button"
+        },
+        {
+          "name": "StartIcon",
+          "type": "string",
+          "description": "Material icon shown before the label. Replaced by a spinner while `Busy` is true."
+        },
+        {
+          "name": "EndIcon",
+          "type": "string",
+          "description": "Material icon shown after the label."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the root element."
+        },
+        {
+          "name": "Busy",
+          "type": "bool",
+          "description": "Shows a spinner, disables the button and sets `aria-busy` while your operation runs.",
+          "default": "false"
+        },
+        {
+          "name": "Succeeded",
+          "type": "bool?",
+          "description": "Result of the last operation: `true` for success, `false` for failure, `null` for none. Announced in a status message."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the root element."
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "description": "Disables the control.",
+          "default": "false"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Button label."
+        },
+        {
+          "name": "ShowControls",
+          "type": "bool",
+          "description": "Adds a switch that disables the button and a counter of activations, for demonstrations.",
+          "default": "false"
+        },
+        {
+          "name": "OnClick",
+          "type": "EventCallback<MouseEventArgs>",
+          "description": "Raised when the control is activated by pointer, touch or keyboard."
+        },
+        {
+          "name": "UserAttributes",
+          "type": "Dictionary<string, object>",
+          "description": "Additional HTML attributes passed to the underlying MudBlazor element."
+        }
+      ]
+    },
+    {
+      "name": "MotionFields",
+      "section": "controls",
+      "need": "Demonstrate focus feedback on outlined and underlined MudBlazor fields.",
+      "trigger": "Focus and value changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "TextLabel",
+          "type": "string",
+          "description": "Label of the text field.",
+          "default": "Name"
+        },
+        {
+          "name": "SelectLabel",
+          "type": "string",
+          "description": "Label of the select field.",
+          "default": "Choice"
+        },
+        {
+          "name": "Options",
+          "type": "string",
+          "description": "Select options separated by `|`, for example `Lyon|Nantes|Lille`."
+        },
+        {
+          "name": "InitialSelection",
+          "type": "string",
+          "description": "Option selected on the first render."
+        },
+        {
+          "name": "EmptyText",
+          "type": "string",
+          "description": "Text shown in the preview while the text field is empty.",
+          "default": "Preview"
+        },
+        {
+          "name": "CheckLabel",
+          "type": "string",
+          "description": "Label of the checkbox that shows the selection in the preview.",
+          "default": "Show the choice in the preview"
+        }
+      ]
+    },
+    {
+      "name": "MotionIconButton",
+      "section": "controls",
+      "need": "Give an icon-only button press feedback and a busy spinner.",
+      "trigger": "Press and Busy changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "description": "Material icon path, for example `Icons.Material.Outlined.Refresh`.",
+          "required": true
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the button. Required when the icon is the only content."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the root element."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the root element."
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the button.",
+          "default": "Color.Default"
+        },
+        {
+          "name": "Size",
+          "type": "Size",
+          "description": "MudBlazor size of the control.",
+          "default": "Size.Medium"
+        },
+        {
+          "name": "Edge",
+          "type": "Edge",
+          "description": "Pulls the button to the start or end edge, like `MudIconButton.Edge`.",
+          "default": "Edge.False"
+        },
+        {
+          "name": "Busy",
+          "type": "bool",
+          "description": "Spins the icon, disables the button and sets `aria-busy` while your operation runs.",
+          "default": "false"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "description": "Disables the control.",
+          "default": "false"
+        },
+        {
+          "name": "OnClick",
+          "type": "EventCallback<MouseEventArgs>",
+          "description": "Raised when the control is activated by pointer, touch or keyboard."
+        },
+        {
+          "name": "UserAttributes",
+          "type": "Dictionary<string, object>",
+          "description": "Additional HTML attributes passed to the underlying MudBlazor element."
+        }
+      ]
+    },
+    {
+      "name": "MotionPresence",
+      "section": "foundation",
+      "need": "Animate content out before Blazor removes it, for example a dismissed alert or a conditional panel.",
+      "trigger": "Visible changes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Visible",
+          "type": "bool",
+          "description": "Shows the content. Setting it to `false` plays the exit before Blazor removes the content.",
+          "default": "true"
+        },
+        {
+          "name": "VisibleChanged",
+          "type": "EventCallback<bool>",
+          "description": "Raised when the built-in button shows or hides the content."
+        },
+        {
+          "name": "Transition",
+          "type": "MotionPresenceTransition",
+          "description": "How the content enters and leaves.",
+          "default": "MotionPresenceTransition.Fade"
+        },
+        {
+          "name": "EnterDurationMs",
+          "type": "int",
+          "description": "Entrance length, clamped to 0–1000 milliseconds.",
+          "default": "200"
+        },
+        {
+          "name": "ExitDurationMs",
+          "type": "int",
+          "description": "Time the content stays in the DOM while it leaves, clamped to 0–1000 milliseconds.",
+          "default": "160"
+        },
+        {
+          "name": "AnimateOnFirstRender",
+          "type": "bool",
+          "description": "Plays the entrance on the first render too. By default, content present on load appears without motion.",
+          "default": "false"
+        },
+        {
+          "name": "OnExited",
+          "type": "EventCallback",
+          "description": "Raised after the exit, once the content has left the DOM."
+        },
+        {
+          "name": "ShowControls",
+          "type": "bool",
+          "description": "Adds a button that shows and hides the content.",
+          "default": "false"
+        },
+        {
+          "name": "ShowLabel",
+          "type": "string",
+          "description": "Label of the built-in button while the content is hidden.",
+          "default": "Show"
+        },
+        {
+          "name": "HideLabel",
+          "type": "string",
+          "description": "Label of the built-in button while the content is visible.",
+          "default": "Hide"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the presence wrapper."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the presence wrapper."
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Content that enters and leaves."
+        }
+      ]
+    },
+    {
+      "name": "MotionProgress",
+      "section": "controls",
+      "need": "Show live or stepped progress that eases between values.",
+      "trigger": "Value changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Step",
+          "type": "int",
+          "description": "Percentage added by the demonstration button. Ignored when `Value` is set.",
+          "default": "25"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the bar.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Value",
+          "type": "double?",
+          "description": "Live progress from 0 to 100. When set, the component displays it and hides the demonstration buttons."
+        },
+        {
+          "name": "Indeterminate",
+          "type": "bool",
+          "description": "Shows an indeterminate bar for work of unknown length.",
+          "default": "false"
+        },
+        {
+          "name": "Size",
+          "type": "Size",
+          "description": "MudBlazor size of the bar.",
+          "default": "Size.Medium"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the root element."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the root element."
+        },
+        {
+          "name": "ButtonLabel",
+          "type": "string",
+          "description": "Label of the demonstration button that advances by `Step`.",
+          "default": "Advance"
+        },
+        {
+          "name": "ResetLabel",
+          "type": "string",
+          "description": "Label of the demonstration reset button.",
+          "default": "Reset"
+        },
+        {
+          "name": "SuccessMessage",
+          "type": "string",
+          "description": "Message announced when progress reaches 100.",
+          "default": "Complete"
+        },
+        {
+          "name": "ProgressLabel",
+          "type": "string",
+          "description": "Accessible name of the progress bar.",
+          "default": "Progress"
+        },
+        {
+          "name": "ProgressChanged",
+          "type": "EventCallback<int>",
+          "description": "Raised with the new percentage when the demonstration advances or resets."
+        },
+        {
+          "name": "UserAttributes",
+          "type": "Dictionary<string, object>",
+          "description": "Additional HTML attributes passed to the underlying MudBlazor element."
+        }
+      ]
+    },
+    {
+      "name": "MotionScope",
+      "section": "foundation",
+      "need": "Turn motion off for a page or a section, for example from a user preference.",
+      "trigger": "Effects changes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Turns motion on or off for every component and native surface inside the scope.",
+          "default": "true"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the scope element, which uses `display: contents`."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the scope element."
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Content governed by the scope."
+        }
+      ]
+    },
+    {
+      "name": "MotionSwitch",
+      "section": "controls",
+      "need": "Toggle a setting with a switch whose thumb settles with a small bounce.",
+      "trigger": "Value changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "description": "Disables the control.",
+          "default": "false"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the switch.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Size",
+          "type": "Size",
+          "description": "MudBlazor size of the switch.",
+          "default": "Size.Medium"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the root element."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the root element."
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Visible label and accessible name of the switch."
+        },
+        {
+          "name": "Value",
+          "type": "bool",
+          "description": "Whether the switch is on. Use `@bind-Value`.",
+          "default": "false"
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<bool>",
+          "description": "Raised when the user toggles the switch."
+        },
+        {
+          "name": "UserAttributes",
+          "type": "Dictionary<string, object>",
+          "description": "Additional HTML attributes passed to the underlying MudBlazor element."
+        }
+      ]
+    },
+    {
+      "name": "MotionTabs",
+      "section": "controls",
+      "need": "Switch between panels while the indicator slides and the panel enters from the direction of navigation.",
+      "trigger": "Active tab changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the slider and panel motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "FirstTab",
+          "type": "string",
+          "description": "Label of the first tab when you don't pass `MudTabPanel` children.",
+          "default": "First"
+        },
+        {
+          "name": "SecondTab",
+          "type": "string",
+          "description": "Label of the second tab when you don't pass `MudTabPanel` children.",
+          "default": "Second"
+        },
+        {
+          "name": "ThirdTab",
+          "type": "string",
+          "description": "Label of an optional third tab when you don't pass `MudTabPanel` children."
+        },
+        {
+          "name": "FirstContent",
+          "type": "string",
+          "description": "Text of the first panel. `FirstPanel` takes precedence."
+        },
+        {
+          "name": "SecondContent",
+          "type": "string",
+          "description": "Text of the second panel. `SecondPanel` takes precedence."
+        },
+        {
+          "name": "ThirdContent",
+          "type": "string",
+          "description": "Text of the third panel. `ThirdPanel` takes precedence."
+        },
+        {
+          "name": "FirstPanel",
+          "type": "RenderFragment",
+          "description": "Markup of the first panel."
+        },
+        {
+          "name": "SecondPanel",
+          "type": "RenderFragment",
+          "description": "Markup of the second panel."
+        },
+        {
+          "name": "ThirdPanel",
+          "type": "RenderFragment",
+          "description": "Markup of the third panel."
+        },
+        {
+          "name": "ActiveIndex",
+          "type": "int?",
+          "description": "Index of the active tab in the label-based mode. Use `@bind-ActiveIndex`; with `MudTabPanel` children use `@bind-ActivePanelIndex`."
+        },
+        {
+          "name": "ActiveIndexChanged",
+          "type": "EventCallback<int?>",
+          "description": "Raised with the new index when the user selects a tab in the label-based mode."
+        }
+      ]
+    },
+    {
+      "name": "NotificationBell",
+      "section": "gestures",
+      "need": "Show an unread count in an app bar and signal new notifications.",
+      "trigger": "Count increases or ArrivalVersion changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the badge.",
+          "default": "Color.Error"
+        },
+        {
+          "name": "InitialCount",
+          "type": "int",
+          "description": "Count shown on the first render when `Count` is not set.",
+          "default": "1"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the bell button.",
+          "default": "Add a notification"
+        },
+        {
+          "name": "Singular",
+          "type": "string",
+          "description": "Noun announced after a count of one.",
+          "default": "notification"
+        },
+        {
+          "name": "Plural",
+          "type": "string",
+          "description": "Noun announced after other counts.",
+          "default": "notifications"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "description": "Material icon of the bell."
+        },
+        {
+          "name": "MaxBadgeCount",
+          "type": "int",
+          "description": "Highest count displayed in the badge. Higher counts show as this value followed by +.",
+          "default": "99"
+        },
+        {
+          "name": "Count",
+          "type": "int?",
+          "description": "Number of unread notifications. Your application controls it when `OnClick` is set."
+        },
+        {
+          "name": "CountChanged",
+          "type": "EventCallback<int?>",
+          "description": "Raised when the demonstration changes the count."
+        },
+        {
+          "name": "OnClick",
+          "type": "EventCallback<MouseEventArgs>",
+          "description": "Raised when the user activates the bell. Without it, each click adds a demonstration notification."
+        },
+        {
+          "name": "ArrivalVersion",
+          "type": "long?",
+          "description": "Increment it for each incoming notification to ring the bell. Without it, the bell rings when the count increases."
+        },
+        {
+          "name": "Compact",
+          "type": "bool",
+          "description": "Renders only the bell, for an app bar.",
+          "default": "false"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the root element."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the root element."
+        },
+        {
+          "name": "UserAttributes",
+          "type": "Dictionary<string, object>",
+          "description": "Additional HTML attributes passed to the underlying MudBlazor element."
+        }
+      ]
+    },
+    {
+      "name": "PhysicsDragDrop",
+      "section": "gestures",
+      "need": "Move an item between two zones by drag, touch or keyboard.",
+      "trigger": "Drag, release, Enter or Space",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "description": "Instructions read by screen readers.",
+          "default": "Drag the image or activate it to move it to the other slot."
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the movable tile.",
+          "default": "Move image"
+        },
+        {
+          "name": "TargetText",
+          "type": "string",
+          "description": "Text shown in the empty drop zone.",
+          "default": "Drop here"
+        },
+        {
+          "name": "StartStatus",
+          "type": "string",
+          "description": "Status while the tile is in its starting zone.",
+          "default": "Image in the starting slot"
+        },
+        {
+          "name": "PlacedStatus",
+          "type": "string",
+          "description": "Status after the tile moves to the other zone.",
+          "default": "Image placed"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Content of the movable tile, for example an image."
+        }
+      ]
+    },
+    {
+      "name": "ShimmerText",
+      "section": "controls",
+      "need": "Draw attention to a line of text while something is being prepared.",
+      "trigger": "Play, pause, or AutoPlay on first render",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Text that receives the shimmer."
+        },
+        {
+          "name": "DurationMs",
+          "type": "int",
+          "description": "Length of one shimmer pass in milliseconds.",
+          "default": "2400"
+        },
+        {
+          "name": "AutoPlay",
+          "type": "bool",
+          "description": "Starts the shimmer on the first render.",
+          "default": "true"
+        },
+        {
+          "name": "Repeat",
+          "type": "bool",
+          "description": "Repeats the shimmer until it is paused.",
+          "default": "false"
+        },
+        {
+          "name": "PlayLabel",
+          "type": "string",
+          "description": "Label of the play button. Without it, no play or pause button is shown."
+        },
+        {
+          "name": "PauseLabel",
+          "type": "string",
+          "description": "Label of the pause button.",
+          "default": "Pause"
+        }
+      ]
+    },
+    {
+      "name": "SpinnerToCheck",
+      "section": "actions",
+      "need": "Confirm the success or failure of an asynchronous operation in place.",
+      "trigger": "Busy and Succeeded changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#actions",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "description": "Title shown next to the icon.",
+          "default": "Address verification"
+        },
+        {
+          "name": "RunLabel",
+          "type": "string",
+          "description": "Label of the button that starts a run.",
+          "default": "Verify"
+        },
+        {
+          "name": "CancelLabel",
+          "type": "string",
+          "description": "Label of the button while a run is busy.",
+          "default": "Cancel"
+        },
+        {
+          "name": "PendingLabel",
+          "type": "string",
+          "description": "Status before the first run.",
+          "default": "Awaiting verification"
+        },
+        {
+          "name": "BusyLabel",
+          "type": "string",
+          "description": "Status while the operation runs.",
+          "default": "Verifying…"
+        },
+        {
+          "name": "SuccessLabel",
+          "type": "string",
+          "description": "Status after a successful run.",
+          "default": "Verification complete"
+        },
+        {
+          "name": "ErrorLabel",
+          "type": "string",
+          "description": "Status after a failed run.",
+          "default": "Verification failed"
+        },
+        {
+          "name": "Busy",
+          "type": "bool",
+          "description": "Shows the spinner while your operation runs. Setting it, `Succeeded` or `OnRun` lets your application drive the states.",
+          "default": "false"
+        },
+        {
+          "name": "Succeeded",
+          "type": "bool?",
+          "description": "Result of your operation: `true` draws the checkmark, `false` the cross, `null` shows no result."
+        },
+        {
+          "name": "OnRun",
+          "type": "EventCallback",
+          "description": "Raised when the button starts a run in application-driven mode. Set `Busy`, then `Succeeded`, from the real operation."
+        },
+        {
+          "name": "OnCancel",
+          "type": "EventCallback",
+          "description": "Raised when the button cancels a busy run in application-driven mode. Without it, the button stays disabled while busy."
+        },
+        {
+          "name": "DurationMs",
+          "type": "int",
+          "description": "Length of a demonstration run, clamped to 650–5000 milliseconds. Ignored in application-driven mode.",
+          "default": "1650"
+        },
+        {
+          "name": "OnCompleted",
+          "type": "EventCallback",
+          "description": "Raised after a demonstration run reaches the success state."
+        }
+      ]
+    },
+    {
+      "name": "SpinningCounter",
+      "section": "gestures",
+      "need": "Reveal a number with reels that spin to it.",
+      "trigger": "Value changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "ButtonText",
+          "type": "string",
+          "description": "Label of the button that draws a random number. Without it, no button is shown.",
+          "default": "Draw a number"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the counter.",
+          "default": "Number drawn"
+        },
+        {
+          "name": "Variant",
+          "type": "Variant",
+          "description": "MudBlazor variant of the button.",
+          "default": "Variant.Outlined"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the button.",
+          "default": "Color.Default"
+        },
+        {
+          "name": "InitialValue",
+          "type": "int",
+          "description": "Value shown on the first render when `Value` is not set, from 0 to 999.",
+          "default": "0"
+        },
+        {
+          "name": "Value",
+          "type": "int?",
+          "description": "Displayed value from 0 to 999. Changing it spins the reels to the new number. Use `@bind-Value`."
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<int?>",
+          "description": "Raised with the number drawn by the button."
+        }
+      ]
+    },
+    {
+      "name": "ThinkingStates",
+      "section": "actions",
+      "need": "Show the stages of a longer operation as it progresses.",
+      "trigger": "Busy, Step and Succeeded changes",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#actions",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "RunLabel",
+          "type": "string",
+          "description": "Label of the button that starts a run.",
+          "default": "Start preparation"
+        },
+        {
+          "name": "StopLabel",
+          "type": "string",
+          "description": "Label of the button while a run is busy.",
+          "default": "Stop"
+        },
+        {
+          "name": "PendingLabel",
+          "type": "string",
+          "description": "Status before the first run.",
+          "default": "Waiting"
+        },
+        {
+          "name": "FirstState",
+          "type": "string",
+          "description": "Label of the first stage.",
+          "default": "Preparing"
+        },
+        {
+          "name": "SecondState",
+          "type": "string",
+          "description": "Label of the second stage.",
+          "default": "Verifying"
+        },
+        {
+          "name": "ThirdState",
+          "type": "string",
+          "description": "Label of the third stage.",
+          "default": "Putting it together"
+        },
+        {
+          "name": "SuccessLabel",
+          "type": "string",
+          "description": "Status after the last stage.",
+          "default": "Complete"
+        },
+        {
+          "name": "ErrorLabel",
+          "type": "string",
+          "description": "Status after a failed run.",
+          "default": "Preparation failed"
+        },
+        {
+          "name": "Busy",
+          "type": "bool",
+          "description": "Shows the current stage while your operation runs. Setting it, `Step`, `Succeeded` or `OnRun` lets your application drive the states.",
+          "default": "false"
+        },
+        {
+          "name": "Step",
+          "type": "int?",
+          "description": "Index of the stage your operation has reached, from 0 to 2. 3 or more shows the success state."
+        },
+        {
+          "name": "Succeeded",
+          "type": "bool?",
+          "description": "Result of your operation: `true` shows the success label, `false` the error label."
+        },
+        {
+          "name": "OnRun",
+          "type": "EventCallback",
+          "description": "Raised when the button starts a run in application-driven mode. Update `Busy`, `Step` and `Succeeded` from the real operation."
+        },
+        {
+          "name": "OnCancel",
+          "type": "EventCallback",
+          "description": "Raised when the button stops a busy run in application-driven mode. Without it, the button stays disabled while busy."
+        },
+        {
+          "name": "StateDurationMs",
+          "type": "int",
+          "description": "Time each demonstration stage stays visible and length of the glint, clamped to 450–5000 milliseconds.",
+          "default": "1150"
+        },
+        {
+          "name": "OnCompleted",
+          "type": "EventCallback",
+          "description": "Raised after the final stage of a demonstration run."
+        }
+      ]
+    },
+    {
+      "name": "TiltCard",
+      "section": "gestures",
+      "need": "Add depth to a featured card that follows the pointer.",
+      "trigger": "Pointer movement and arrow keys",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#gestes",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "description": "Instructions read by screen readers.",
+          "default": "Move the pointer over the card or focus it and use the arrow keys."
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the card.",
+          "default": "Tilting card"
+        },
+        {
+          "name": "Eyebrow",
+          "type": "string",
+          "description": "Small text above the heading of the default content."
+        },
+        {
+          "name": "Heading",
+          "type": "string",
+          "description": "Heading of the default content."
+        },
+        {
+          "name": "Caption",
+          "type": "string",
+          "description": "Text under the heading of the default content."
+        },
+        {
+          "name": "MaxTilt",
+          "type": "int",
+          "description": "Largest tilt angle in degrees, from 0 to 30.",
+          "default": "13"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Card content. Replaces the default eyebrow, heading and caption."
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "name": "motion-surfaces",
+      "kind": "css-class",
+      "need": "Animate native MudBlazor dialogs, menus, alerts, chips, tables, navigation, snackbars and form controls without changing their markup.",
+      "trigger": "Opening, closing, selection, value changes and validation failures of the native components",
+      "usage": "Add class=\"motion-surfaces\" to a container or to body. Optional: load _content/MudBlazor.Transition/surfaces.js as a module to move the navigation indicator and reorder rows."
+    },
+    {
+      "name": "motion-enter",
+      "kind": "css-class",
+      "need": "Fade in content that Blazor inserts after loading, such as the result that replaces a MudSkeleton.",
+      "trigger": "Insertion into the DOM",
+      "usage": "Add class=\"motion-enter\" to the element that appears."
+    },
+    {
+      "name": "--mt-* tokens",
+      "kind": "css-custom-properties",
+      "need": "Change the pace of every effect in one place.",
+      "trigger": "Not applicable",
+      "usage": "Override --mt-duration-press, --mt-duration-hover, --mt-duration-enter, --mt-duration-exit, --mt-duration-layout, --mt-ease-out, --mt-ease-in, --mt-ease-in-out, --mt-ease-spring or --mt-shift on :root or a container."
+    }
+  ]
+}

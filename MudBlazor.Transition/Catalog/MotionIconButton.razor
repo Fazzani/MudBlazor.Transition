@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Give an icon-only button press feedback and a busy spinner.", "Press and Busy changes", Section = "controls")]
 
 <MudIconButton aria-label="@Label" title="@Label" aria-busy="@(Busy ? "true" : null)" Ripple="false"
                Class="@Class" Style="@Style" Color="Color" Size="Size" Edge="Edge"
@@ -8,17 +9,28 @@
 </MudIconButton>
 
 @code {
+    /// <summary>Material icon path, for example <c>Icons.Material.Outlined.Refresh</c>.</summary>
     [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    /// <summary>Accessible name of the button. Required when the icon is the only content.</summary>
     [Parameter] public string? Label { get; set; }
+    /// <summary>CSS classes added to the root element.</summary>
     [Parameter] public string? Class { get; set; }
+    /// <summary>Inline styles added to the root element.</summary>
     [Parameter] public string? Style { get; set; }
+    /// <summary>MudBlazor theme color of the button.</summary>
     [Parameter] public Color Color { get; set; } = Color.Default;
+    /// <summary>MudBlazor size of the control.</summary>
     [Parameter] public Size Size { get; set; } = Size.Medium;
+    /// <summary>Pulls the button to the start or end edge, like <c>MudIconButton.Edge</c>.</summary>
     [Parameter] public Edge Edge { get; set; }
+    /// <summary>Spins the icon, disables the button and sets <c>aria-busy</c> while your operation runs.</summary>
     [Parameter] public bool Busy { get; set; }
+    /// <summary>Disables the control.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Raised when the control is activated by pointer, touch or keyboard.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
 
+    /// <summary>Additional HTML attributes passed to the underlying MudBlazor element.</summary>
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? UserAttributes { get; set; }
 
     private string? IconClass => (EffectsEnabled, Busy, _clicks) switch

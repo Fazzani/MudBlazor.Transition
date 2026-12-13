@@ -1,0 +1,40 @@
+// Checks the machine-readable catalog served for AI agents.
+// The server answers 500 when a public component lacks [MotionCatalog] or a parameter lacks an XML summary.
+// Run with CATALOG_WRITE=1 to refresh MudBlazor.Transition/components.json, which ships in the NuGet package.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const committedPath = path.join(__dirname, '../MudBlazor.Transition/components.json');
+
+async function fetchText(origin, route) {
+    const response = await fetch(origin + route);
+    const body = await response.text();
+    assert.equal(response.status, 200, `${route} answered ${response.status}:\n${body}`);
+    return body;
+}
+
+module.exports = async function checkCatalog(origin) {
+    const json = await fetchText(origin, '/components.json');
+    const catalog = JSON.parse(json);
+    assert.ok(catalog.components.length >= 24);
+    for (const component of catalog.components) {
+        assert.ok(component.need && component.trigger, `${component.name} needs a need and a trigger`);
+        assert.ok(component.parameters.some(p => p.name === 'Effects') || component.name === 'MotionScope' || component.name === 'CopyCodeButton',
+            `${component.name} should expose Effects`);
+        for (const parameter of component.parameters) assert.ok(parameter.description, `${component.name}.${parameter.name}`);
+    }
+
+    if (process.env.CATALOG_WRITE === '1') {
+        fs.writeFileSync(committedPath, json);
+        console.log(`components.json rewritten with ${catalog.components.length} components.`);
+    } else {
+        const committed = fs.readFileSync(committedPath, 'utf8').replaceAll('\r\n', '\n');
+        assert.equal(committed, json, 'MudBlazor.Transition/components.json is stale: run the tests with CATALOG_WRITE=1 and commit the file.');
+    }
+
+    const llms = await fetchText(origin, '/llms.txt');
+    assert.match(llms, /^# MudBlazor\.Transition\n\n> /);
+    for (const component of catalog.components) assert.ok(llms.includes(component.name), `llms.txt misses ${component.name}`);
+    console.log(`Catalogue : ${catalog.components.length} composants documentés dans components.json et llms.txt.`);
+};

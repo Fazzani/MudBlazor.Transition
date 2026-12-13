@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
 @inherits MudTabs
 @using Microsoft.AspNetCore.Components.Rendering
+@attribute [MotionCatalog("Switch between panels while the indicator slides and the panel enters from the direction of navigation.", "Active tab changes", Section = "controls")]
 
 @((RenderFragment)RenderTabs)
 
@@ -9,16 +10,27 @@
     [Parameter] public bool Effects { get; set; } = true;
     [CascadingParameter] private MotionScope? Scope { get; set; }
     private bool EffectsEnabled => Effects && MotionScope.Allows(Scope);
+    /// <summary>Label of the first tab when you don't pass <c>MudTabPanel</c> children.</summary>
     [Parameter] public string FirstTab { get; set; } = T("First", "Premier");
+    /// <summary>Label of the second tab when you don't pass <c>MudTabPanel</c> children.</summary>
     [Parameter] public string SecondTab { get; set; } = "Second";
+    /// <summary>Label of an optional third tab when you don't pass <c>MudTabPanel</c> children.</summary>
     [Parameter] public string? ThirdTab { get; set; }
+    /// <summary>Text of the first panel. <see cref="FirstPanel"/> takes precedence.</summary>
     [Parameter] public string? FirstContent { get; set; }
+    /// <summary>Text of the second panel. <see cref="SecondPanel"/> takes precedence.</summary>
     [Parameter] public string? SecondContent { get; set; }
+    /// <summary>Text of the third panel. <see cref="ThirdPanel"/> takes precedence.</summary>
     [Parameter] public string? ThirdContent { get; set; }
+    /// <summary>Markup of the first panel.</summary>
     [Parameter] public RenderFragment? FirstPanel { get; set; }
+    /// <summary>Markup of the second panel.</summary>
     [Parameter] public RenderFragment? SecondPanel { get; set; }
+    /// <summary>Markup of the third panel.</summary>
     [Parameter] public RenderFragment? ThirdPanel { get; set; }
+    /// <summary>Index of the active tab in the label-based mode. Use <c>@bind-ActiveIndex</c>; with <c>MudTabPanel</c> children use <c>@bind-ActivePanelIndex</c>.</summary>
     [Parameter] public int? ActiveIndex { get; set; }
+    /// <summary>Raised with the new index when the user selects a tab in the label-based mode.</summary>
     [Parameter] public EventCallback<int?> ActiveIndexChanged { get; set; }
 
     private bool _legacy;

@@ -11,6 +11,7 @@
 
 - À chaque nouveau composant, mettre à jour ce fichier `AGENTS.md` dans le même changement. Ajouter le nom public du composant, le geste ou l’état qui déclenche son effet et le contrôle à effectuer pour le valider.
 - Ajouter l’exemple éditable dans Interactions, documenter ses paramètres dans `README.md` et couvrir son comportement dans les tests Playwright. Vérifier la copie, les deux thèmes et le mouvement réduit.
+- Décrire le composant avec `@attribute [MotionCatalog("besoin", "déclencheur", Section = "...")]`, en anglais, et chaque paramètre avec un commentaire `/// <summary>`. Régénérer `MudBlazor.Transition/components.json` en lançant les tests avec `CATALOG_WRITE=1`, puis le commiter. `tests/catalog.cjs` échoue sinon.
 
 ## Composants suivis
 

@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Move an item between two zones by drag, touch or keyboard.", "Drag, release, Enter or Space", Section = "gestures")]
 
 <div class="motion-gallery interactions" data-effects="@EffectsAttribute">
     <p id="@_descriptionId" class="mud-sr-only">@Description</p>
@@ -30,12 +31,18 @@
 </div>
 
 @code {
+    /// <summary>Instructions read by screen readers.</summary>
     [Parameter] public string Description { get; set; } = T("Drag the image or activate it to move it to the other slot.", "Glissez l’image vers l’autre zone ou activez-la pour la déplacer.");
+    /// <summary>Accessible name of the movable tile.</summary>
     [Parameter] public string Label { get; set; } = T("Move image", "Déplacer l’image");
+    /// <summary>Text shown in the empty drop zone.</summary>
     [Parameter] public string TargetText { get; set; } = T("Drop here", "Déposer ici");
+    /// <summary>Status while the tile is in its starting zone.</summary>
     [Parameter] public string StartStatus { get; set; } = T("Image in the starting slot", "Image dans la zone de départ");
+    /// <summary>Status after the tile moves to the other zone.</summary>
     [Parameter] public string PlacedStatus { get; set; } = T("Image placed", "Image déposée");
 
+    /// <summary>Content of the movable tile, for example an image.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly string _descriptionId = $"physics-drag-help-{Guid.NewGuid():N}";

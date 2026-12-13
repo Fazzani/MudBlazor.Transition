@@ -1,4 +1,5 @@
 @namespace MudBlazor.Transitions
+@attribute [MotionCatalog("Turn motion off for a page or a section, for example from a user preference.", "Effects changes", Section = "foundation")]
 
 <div class="@($"motion-scope {Class}".TrimEnd())" style="@Style" data-motion-effects="@(Enabled ? "on" : "off")">
     <CascadingValue Value="this">@ChildContent</CascadingValue>
@@ -7,8 +8,11 @@
 @code {
     /// <summary>Turns motion on or off for every component and native surface inside the scope.</summary>
     [Parameter] public bool Effects { get; set; } = true;
+    /// <summary>CSS classes added to the scope element, which uses <c>display: contents</c>.</summary>
     [Parameter] public string? Class { get; set; }
+    /// <summary>Inline styles added to the scope element.</summary>
     [Parameter] public string? Style { get; set; }
+    /// <summary>Content governed by the scope.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     [CascadingParameter] private MotionScope? Parent { get; set; }

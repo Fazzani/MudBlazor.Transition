@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Add depth to a featured card that follows the pointer.", "Pointer movement and arrow keys", Section = "gestures")]
 
 <div class="motion-gallery interactions" data-effects="@EffectsAttribute">
     <p id="@_descriptionId" class="mud-sr-only">@Description</p>
@@ -27,13 +28,20 @@
 </div>
 
 @code {
+    /// <summary>Instructions read by screen readers.</summary>
     [Parameter] public string Description { get; set; } = T("Move the pointer over the card or focus it and use the arrow keys.", "Déplacez le pointeur sur la carte ou utilisez les flèches lorsqu’elle a le focus.");
+    /// <summary>Accessible name of the card.</summary>
     [Parameter] public string Label { get; set; } = T("Tilting card", "Carte inclinable");
+    /// <summary>Small text above the heading of the default content.</summary>
     [Parameter] public string? Eyebrow { get; set; }
+    /// <summary>Heading of the default content.</summary>
     [Parameter] public string? Heading { get; set; }
+    /// <summary>Text under the heading of the default content.</summary>
     [Parameter] public string? Caption { get; set; }
 
+    /// <summary>Largest tilt angle in degrees, from 0 to 30.</summary>
     [Parameter] public int MaxTilt { get; set; } = 13;
+    /// <summary>Card content. Replaces the default eyebrow, heading and caption.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly string _descriptionId = $"physics-tilt-help-{Guid.NewGuid():N}";

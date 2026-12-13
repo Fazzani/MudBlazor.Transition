@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
 @implements IAsyncDisposable
+@attribute [MotionCatalog("Confirm the success or failure of an asynchronous operation in place.", "Busy and Succeeded changes", Section = "actions")]
 
 <div class="motion-spinner-check" data-effects="@(EffectsEnabled ? "true" : "false")"
      data-state="@State">
@@ -27,12 +28,19 @@
 </div>
 
 @code {
+    /// <summary>Title shown next to the icon.</summary>
     [Parameter] public string Title { get; set; } = T("Address verification", "Vérification de l’adresse");
+    /// <summary>Label of the button that starts a run.</summary>
     [Parameter] public string RunLabel { get; set; } = T("Verify", "Vérifier");
+    /// <summary>Label of the button while a run is busy.</summary>
     [Parameter] public string CancelLabel { get; set; } = T("Cancel", "Annuler");
+    /// <summary>Status before the first run.</summary>
     [Parameter] public string PendingLabel { get; set; } = T("Awaiting verification", "En attente de vérification");
+    /// <summary>Status while the operation runs.</summary>
     [Parameter] public string BusyLabel { get; set; } = T("Verifying…", "Vérification en cours…");
+    /// <summary>Status after a successful run.</summary>
     [Parameter] public string SuccessLabel { get; set; } = T("Verification complete", "Vérification terminée");
+    /// <summary>Status after a failed run.</summary>
     [Parameter] public string ErrorLabel { get; set; } = T("Verification failed", "Échec de la vérification");
 
     /// <summary>Shows the spinner while your operation runs. Setting it, <see cref="Succeeded"/> or <see cref="OnRun"/> lets your application drive the states.</summary>

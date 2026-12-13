@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Show press feedback and the pending, success or failure state of an action on a standard MudBlazor button.", "Press, Busy and Succeeded changes", Section = "controls")]
 
 @if (ShowControls)
 {
@@ -17,20 +18,35 @@ else
 }
 
 @code {
+    /// <summary>MudBlazor theme color of the button.</summary>
     [Parameter] public Color Color { get; set; } = Color.Primary;
+    /// <summary>MudBlazor variant, which also selects the effect: light wave (Filled), outline beam (Outlined) or label highlight (Text).</summary>
     [Parameter] public Variant Variant { get; set; } = Variant.Filled;
+    /// <summary>MudBlazor size of the control.</summary>
     [Parameter] public Size Size { get; set; } = Size.Medium;
+    /// <summary>HTML button type, for example <c>Submit</c> inside a form.</summary>
     [Parameter] public ButtonType ButtonType { get; set; } = ButtonType.Button;
+    /// <summary>Material icon shown before the label. Replaced by a spinner while <see cref="Busy"/> is true.</summary>
     [Parameter] public string? StartIcon { get; set; }
+    /// <summary>Material icon shown after the label.</summary>
     [Parameter] public string? EndIcon { get; set; }
+    /// <summary>Inline styles added to the root element.</summary>
     [Parameter] public string? Style { get; set; }
+    /// <summary>Shows a spinner, disables the button and sets <c>aria-busy</c> while your operation runs.</summary>
     [Parameter] public bool Busy { get; set; }
+    /// <summary>Result of the last operation: <c>true</c> for success, <c>false</c> for failure, <c>null</c> for none. Announced in a status message.</summary>
     [Parameter] public bool? Succeeded { get; set; }
+    /// <summary>CSS classes added to the root element.</summary>
     [Parameter] public string? Class { get; set; }
+    /// <summary>Disables the control.</summary>
     [Parameter] public bool Disabled { get; set; }
+    /// <summary>Button label.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Adds a switch that disables the button and a counter of activations, for demonstrations.</summary>
     [Parameter] public bool ShowControls { get; set; }
+    /// <summary>Raised when the control is activated by pointer, touch or keyboard.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    /// <summary>Additional HTML attributes passed to the underlying MudBlazor element.</summary>
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? UserAttributes { get; set; }
 
     private bool _disabled;

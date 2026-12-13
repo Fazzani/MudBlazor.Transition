@@ -346,6 +346,7 @@ async function checkReducedMotion(browser) {
         page.setDefaultTimeout(8000);
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
+        await require('./catalog.cjs')(origin);
         await checkNavigation(page);
         await require('./actions.cjs')(page);
         await checkCatalog(page);

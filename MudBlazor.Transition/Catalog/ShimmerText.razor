@@ -2,6 +2,7 @@
 @inherits MotionComponentBase
 @using System.Diagnostics
 @implements IDisposable
+@attribute [MotionCatalog("Draw attention to a line of text while something is being prepared.", "Play, pause, or AutoPlay on first render", Section = "controls")]
 
 @if (HasControls)
 {
@@ -17,11 +18,17 @@ else
 }
 
 @code {
+    /// <summary>Text that receives the shimmer.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Length of one shimmer pass in milliseconds.</summary>
     [Parameter] public int DurationMs { get; set; } = 2400;
+    /// <summary>Starts the shimmer on the first render.</summary>
     [Parameter] public bool AutoPlay { get; set; } = true;
+    /// <summary>Repeats the shimmer until it is paused.</summary>
     [Parameter] public bool Repeat { get; set; }
+    /// <summary>Label of the play button. Without it, no play or pause button is shown.</summary>
     [Parameter] public string? PlayLabel { get; set; }
+    /// <summary>Label of the pause button.</summary>
     [Parameter] public string PauseLabel { get; set; } = T("Pause", "Mettre en pause");
 
     private bool HasControls => !string.IsNullOrWhiteSpace(PlayLabel);

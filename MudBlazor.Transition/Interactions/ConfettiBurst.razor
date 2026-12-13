@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Celebrate a completed milestone.", "Press", Section = "actions")]
 
 <div class="confetti-burst" data-effects="@(EffectsEnabled ? "true" : "false")"
      style="--confetti-accent: var(--mud-palette-@(Color.ToString().ToLowerInvariant()), var(--mud-palette-primary))">
@@ -19,9 +20,13 @@
 </div>
 
 @code {
+    /// <summary>Label of the button that launches the confetti.</summary>
     [Parameter] public string ButtonText { get; set; } = T("Celebrate", "Célébrer");
+    /// <summary>Prefix of the status message that counts the bursts.</summary>
     [Parameter] public string StatusText { get; set; } = T("Bursts", "Lancers");
+    /// <summary>MudBlazor theme color of the button.</summary>
     [Parameter] public Color Color { get; set; } = Color.Primary;
+    /// <summary>MudBlazor variant of the button.</summary>
     [Parameter] public Variant Variant { get; set; } = Variant.Filled;
 
     /// <summary>Particles in each burst, clamped to 4–64.</summary>

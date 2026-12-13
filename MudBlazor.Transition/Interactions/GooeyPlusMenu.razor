@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Offer up to three quick actions from a single plus button.", "Open, close and action selection", Section = "actions")]
 
 <div class="gooey-plus" style="@($"--gooey-ink: var(--mud-palette-{Color.ToString().ToLowerInvariant()}, var(--mud-palette-surface))")"
      data-open="@State(_open)" data-effects="@State(EffectsEnabled)" @onkeydown="HandleKey">
@@ -42,15 +43,25 @@
 </div>
 
 @code {
+    /// <summary>MudBlazor theme color of the plus button.</summary>
     [Parameter] public Color Color { get; set; } = Color.Primary;
+    /// <summary>Accessible name of the plus button while the menu is closed.</summary>
     [Parameter] public string OpenLabel { get; set; } = T("Open actions", "Ouvrir les actions");
+    /// <summary>Accessible name of the plus button while the menu is open.</summary>
     [Parameter] public string CloseLabel { get; set; } = T("Close actions", "Fermer les actions");
+    /// <summary>Accessible name of the first action.</summary>
     [Parameter] public string FirstLabel { get; set; } = T("Add to favorites", "Ajouter aux favoris");
+    /// <summary>Accessible name of the second action.</summary>
     [Parameter] public string SecondLabel { get; set; } = T("Pin", "Épingler");
+    /// <summary>Accessible name of the third action.</summary>
     [Parameter] public string ThirdLabel { get; set; } = T("Share", "Partager");
+    /// <summary>Material icon of the first action.</summary>
     [Parameter] public string FirstIcon { get; set; } = Icons.Material.Outlined.Star;
+    /// <summary>Material icon of the second action.</summary>
     [Parameter] public string SecondIcon { get; set; } = Icons.Material.Outlined.PushPin;
+    /// <summary>Material icon of the third action.</summary>
     [Parameter] public string ThirdIcon { get; set; } = Icons.Material.Outlined.Share;
+    /// <summary>Raised with the action label when the user chooses an action.</summary>
     [Parameter] public EventCallback<string> OnAction { get; set; }
 
     private readonly string _filterId = $"gooey-liquid-{Guid.NewGuid():N}";

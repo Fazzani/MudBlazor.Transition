@@ -210,6 +210,16 @@ Placez `motion-surfaces` sur le conteneur des composants MudBlazor ou sur `body`
 - Les libellés par défaut suivent `CultureInfo.CurrentUICulture` (français pour `fr` et ses variantes, anglais sinon). Les libellés passés en paramètres restent prioritaires.
 - Les composants utilisent le thème MudBlazor actif. Le fond ardoise et ambre reste propre au site de démonstration.
 
+## Pour les agents IA
+
+Un agent de code peut vérifier qu’un composant répond à son besoin sans lire le code source :
+
+- [`llms.txt`](https://mudblazor-transition.onrender.com/llms.txt) liste chaque composant avec le besoin couvert, ce qui déclenche son mouvement et ses paramètres.
+- [`components.json`](https://mudblazor-transition.onrender.com/components.json) ajoute les types, valeurs par défaut et descriptions des paramètres. Le paquet NuGet contient le même fichier à sa racine, à côté de `README.md`.
+- Le paquet inclut la documentation XML : les éditeurs et serveurs de langage affichent un résumé pour chaque paramètre.
+
+Ces deux fichiers sont générés à partir des composants, de leur attribut `[MotionCatalog]` et de leurs commentaires `///` : ils suivent le code.
+
 ## Développement local
 
 Depuis la racine du dépôt, lancez le [storybook local](http://127.0.0.1:5189/) avec le SDK .NET 10.
@@ -231,7 +241,7 @@ $env:MOTION_LAB_URL = 'http://127.0.0.1:5189'
 node tests/playbook.cjs
 ```
 
-Les tests couvrent les 24 exemples, l’édition, la copie, les thèmes clair et sombre, le clavier et le mouvement réduit sur mobile.
+Les tests couvrent les 24 exemples, l’édition, la copie, les thèmes clair et sombre, le clavier et le mouvement réduit sur mobile. Ils échouent aussi quand un composant public n’a pas d’attribut `[MotionCatalog]`, quand un paramètre n’a pas de résumé `///`, ou quand `MudBlazor.Transition/components.json` n’est plus à jour. Pour régénérer ce fichier après avoir modifié un composant, lancez les tests avec `$env:CATALOG_WRITE = '1'`, puis commitez-le.
 
 ### Publication et hébergement
 

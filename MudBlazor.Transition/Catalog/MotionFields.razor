@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Demonstrate focus feedback on outlined and underlined MudBlazor fields.", "Focus and value changes", Section = "controls")]
 
 <div class="motion-gallery component-catalog @(EffectsEnabled ? "catalog-effects" : null)">
     <div class="catalog-story">
@@ -22,11 +23,17 @@
 </div>
 
 @code {
+    /// <summary>Label of the text field.</summary>
     [Parameter] public string TextLabel { get; set; } = T("Name", "Nom");
+    /// <summary>Label of the select field.</summary>
     [Parameter] public string SelectLabel { get; set; } = T("Choice", "Choix");
+    /// <summary>Select options separated by <c>|</c>, for example <c>Lyon|Nantes|Lille</c>.</summary>
     [Parameter] public string Options { get; set; } = "";
+    /// <summary>Option selected on the first render.</summary>
     [Parameter] public string? InitialSelection { get; set; }
+    /// <summary>Text shown in the preview while the text field is empty.</summary>
     [Parameter] public string EmptyText { get; set; } = T("Preview", "Aperçu");
+    /// <summary>Label of the checkbox that shows the selection in the preview.</summary>
     [Parameter] public string CheckLabel { get; set; } = T("Show the choice in the preview", "Afficher le choix dans l’aperçu");
 
     private string? _text;

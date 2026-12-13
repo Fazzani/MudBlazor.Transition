@@ -209,6 +209,16 @@ Apply `motion-surfaces` to a MudBlazor container or to `body` to include dialogs
 - Default labels follow `CultureInfo.CurrentUICulture`. French cultures use French and all others use English. Explicit component labels take precedence.
 - Components use the active MudBlazor theme. The slate and amber background belongs to the demo site.
 
+## For AI agents
+
+Coding agents can find out whether a component fits a need without reading the source:
+
+- [`llms.txt`](https://mudblazor-transition.onrender.com/llms.txt) lists each component with the need it answers, what starts its motion and its parameters.
+- [`components.json`](https://mudblazor-transition.onrender.com/components.json) adds parameter types, defaults and descriptions. The NuGet package ships the same file at its root, next to `README.md`.
+- The package includes the XML documentation, so editors and language servers show a summary for every component parameter.
+
+Both files are generated from the components, their `[MotionCatalog]` attribute and their `///` comments, so they follow the code.
+
 ## Local development
 
 From the repository root, use the .NET 10 SDK to start the [local storybook](http://127.0.0.1:5189/).
@@ -230,7 +240,7 @@ $env:MOTION_LAB_URL = 'http://127.0.0.1:5189'
 node tests/playbook.cjs
 ```
 
-The tests cover all 24 examples, editing and copying code, language and theme selection, keyboard controls, and reduced motion on mobile.
+The tests cover all 24 examples, editing and copying code, language and theme selection, keyboard controls, and reduced motion on mobile. They also fail when a public component has no `[MotionCatalog]` attribute, when a parameter has no `///` summary, or when the committed `MudBlazor.Transition/components.json` is out of date. To refresh that file after changing a component, run the tests with `$env:CATALOG_WRITE = '1'` and commit it.
 
 ### Releases and hosting
 

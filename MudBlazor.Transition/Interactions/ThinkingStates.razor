@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
 @implements IAsyncDisposable
+@attribute [MotionCatalog("Show the stages of a longer operation as it progresses.", "Busy, Step and Succeeded changes", Section = "actions")]
 
 <div class="motion-thinking" data-effects="@(EffectsEnabled ? "true" : "false")"
      style="--thinking-hold: @(_runStateDurationMs)ms" data-state="@State">
@@ -26,13 +27,21 @@
 </div>
 
 @code {
+    /// <summary>Label of the button that starts a run.</summary>
     [Parameter] public string RunLabel { get; set; } = T("Start preparation", "Lancer la préparation");
+    /// <summary>Label of the button while a run is busy.</summary>
     [Parameter] public string StopLabel { get; set; } = T("Stop", "Arrêter");
+    /// <summary>Status before the first run.</summary>
     [Parameter] public string PendingLabel { get; set; } = T("Waiting", "En attente");
+    /// <summary>Label of the first stage.</summary>
     [Parameter] public string FirstState { get; set; } = T("Preparing", "Préparation");
+    /// <summary>Label of the second stage.</summary>
     [Parameter] public string SecondState { get; set; } = T("Verifying", "Vérification");
+    /// <summary>Label of the third stage.</summary>
     [Parameter] public string ThirdState { get; set; } = T("Putting it together", "Assemblage");
+    /// <summary>Status after the last stage.</summary>
     [Parameter] public string SuccessLabel { get; set; } = T("Complete", "Terminé");
+    /// <summary>Status after a failed run.</summary>
     [Parameter] public string ErrorLabel { get; set; } = T("Preparation failed", "Échec de la préparation");
 
     /// <summary>Shows the current stage while your operation runs. Setting it, <see cref="Step"/>, <see cref="Succeeded"/> or <see cref="OnRun"/> lets your application drive the states.</summary>

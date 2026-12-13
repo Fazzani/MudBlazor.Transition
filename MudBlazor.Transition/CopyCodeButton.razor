@@ -1,4 +1,5 @@
 @namespace MudBlazor.Transitions
+@attribute [MotionCatalog("Copy the text of a code block to the clipboard and confirm it.", "Press", Section = "foundation")]
 
 <snippet-copy data-source="@SourceId"
               data-copy-pending="@T("Copying…", "Copie…")"
@@ -13,6 +14,8 @@
 </snippet-copy>
 
 @code {
+    /// <summary>Id of the element whose text or value is copied.</summary>
     [Parameter, EditorRequired] public string SourceId { get; set; } = "";
+    /// <summary>Accessible name and tooltip of the button.</summary>
     [Parameter] public string Label { get; set; } = T("Copy code", "Copier le code");
 }

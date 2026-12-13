@@ -14,10 +14,16 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Ship parameter summaries with the package. The catalog check, not CS1591, enforces them on component parameters. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <None Include="../LICENSE" Pack="true" PackagePath="/" />
+    <!-- Catalog for AI agents at the package root, not copied into consuming projects. -->
+    <Content Remove="components.json" />
+    <None Include="components.json" Pack="true" PackagePath="/" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     <PackageReference Include="MudBlazor" Version="9.15.0" />
   </ItemGroup>

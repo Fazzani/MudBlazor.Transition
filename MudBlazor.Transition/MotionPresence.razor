@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
 @implements IDisposable
+@attribute [MotionCatalog("Animate content out before Blazor removes it, for example a dismissed alert or a conditional panel.", "Visible changes", Section = "foundation")]
 
 @if (ShowControls)
 {
@@ -19,7 +20,9 @@
 @code {
     /// <summary>Shows the content. Setting it to <c>false</c> plays the exit before Blazor removes the content.</summary>
     [Parameter] public bool Visible { get; set; } = true;
+    /// <summary>Raised when the built-in button shows or hides the content.</summary>
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+    /// <summary>How the content enters and leaves.</summary>
     [Parameter] public MotionPresenceTransition Transition { get; set; } = MotionPresenceTransition.Fade;
 
     /// <summary>Entrance length, clamped to 0–1000 milliseconds.</summary>
@@ -36,10 +39,15 @@
 
     /// <summary>Adds a button that shows and hides the content.</summary>
     [Parameter] public bool ShowControls { get; set; }
+    /// <summary>Label of the built-in button while the content is hidden.</summary>
     [Parameter] public string ShowLabel { get; set; } = T("Show", "Afficher");
+    /// <summary>Label of the built-in button while the content is visible.</summary>
     [Parameter] public string HideLabel { get; set; } = T("Hide", "Masquer");
+    /// <summary>CSS classes added to the presence wrapper.</summary>
     [Parameter] public string? Class { get; set; }
+    /// <summary>Inline styles added to the presence wrapper.</summary>
     [Parameter] public string? Style { get; set; }
+    /// <summary>Content that enters and leaves.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private readonly string _id = $"presence-{Guid.NewGuid():N}";

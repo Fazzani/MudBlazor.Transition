@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Toggle a menu or drawer with an icon that turns from lines into a cross.", "Open changes", Section = "gestures")]
 
 <div class="motion-gallery interactions" data-effects="@(EffectsEnabled ? "true" : "false")">
     <MudIconButton id="@Id" Class="icon-morph-button" Ripple="false" Color="Color"
@@ -11,11 +12,16 @@
 </div>
 
 @code {
+    /// <summary>HTML id of the button.</summary>
     [Parameter] public string? Id { get; set; }
+    /// <summary>Accessible name of the button.</summary>
     [Parameter] public string Label { get; set; } = T("Close icon", "Icône de fermeture");
+    /// <summary>MudBlazor theme color of the button.</summary>
     [Parameter] public Color Color { get; set; } = Color.Default;
 
+    /// <summary>Whether the icon shows the cross. <c>null</c> lets the button keep its own state. Use <c>@bind-Open</c>.</summary>
     [Parameter] public bool? Open { get; set; }
+    /// <summary>Raised when the user toggles the icon.</summary>
     [Parameter] public EventCallback<bool?> OpenChanged { get; set; }
 
     private bool _open;

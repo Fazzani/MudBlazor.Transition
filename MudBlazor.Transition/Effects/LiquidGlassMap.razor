@@ -1,5 +1,6 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
+@attribute [MotionCatalog("Show location details on a map in a glass panel that refracts the map behind it.", "Pointer movement and marker selection", Section = "surfaces")]
 
 <div class="motion-gallery" data-effects="@(EffectsEnabled ? "true" : "false")">
     <div class="effect-stage map-stage" @onkeydown="HandleMapKey">
@@ -38,14 +39,23 @@
 </div>
 
 @code {
+    /// <summary>Title of the first map marker.</summary>
     [Parameter, EditorRequired] public string FirstTitle { get; set; } = string.Empty;
+    /// <summary>Details shown for the first marker.</summary>
     [Parameter] public string? FirstDescription { get; set; }
+    /// <summary>Title of the second map marker.</summary>
     [Parameter, EditorRequired] public string SecondTitle { get; set; } = string.Empty;
+    /// <summary>Details shown for the second marker.</summary>
     [Parameter] public string? SecondDescription { get; set; }
+    /// <summary>Accessible name of the button that closes the details.</summary>
     [Parameter] public string CloseLabel { get; set; } = T("Close details", "Fermer la fiche");
+    /// <summary>Strength of the refraction at the edge of the glass, in pixels.</summary>
     [Parameter] public int GlassThickness { get; set; } = 54;
+    /// <summary>Background blur behind the glass, in pixels.</summary>
     [Parameter] public int Blur { get; set; } = 2;
+    /// <summary>Raised with the marker title when the user selects a marker.</summary>
     [Parameter] public EventCallback<string> OnSelect { get; set; }
+    /// <summary>Label of the switch that turns the glass effect on or off.</summary>
     [Parameter] public string EffectLabel { get; set; } = T("Glass effect", "Effet verre");
 
     private MudIconButton? _firstPin;

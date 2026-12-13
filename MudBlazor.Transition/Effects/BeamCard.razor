@@ -1,6 +1,7 @@
 @namespace MudBlazor.Transitions
 @inherits MotionComponentBase
 @implements IAsyncDisposable
+@attribute [MotionCatalog("Highlight a card while a check runs or to mark it as live.", "Verification start, or continuously", Section = "surfaces")]
 
 <div class="motion-gallery" data-effects="@(EffectsEnabled ? "true" : "false")"
      style="@($"--beam-period: {Math.Clamp(DurationMs, 400, 15000)}ms; --beam-width: {Math.Clamp(StrokeWidth, 1, 6)}px")">
@@ -47,15 +48,25 @@
 </div>
 
 @code {
+    /// <summary>Keeps the beam moving. Otherwise it runs twice for each verification.</summary>
     [Parameter] public bool Continuous { get; set; }
+    /// <summary>Length of one beam lap in milliseconds.</summary>
     [Parameter] public int DurationMs { get; set; } = 1800;
+    /// <summary>Width of the beam in pixels.</summary>
     [Parameter] public int StrokeWidth { get; set; } = 3;
+    /// <summary>Raised when the user starts a verification. The card shows its busy state until the callback completes.</summary>
     [Parameter] public EventCallback OnVerify { get; set; }
+    /// <summary>Secondary text under the status, for example the store name.</summary>
     [Parameter] public string? Description { get; set; }
+    /// <summary>Label of the verification button.</summary>
     [Parameter] public string ButtonLabel { get; set; } = T("Verify", "Vérifier");
+    /// <summary>Status before the first verification.</summary>
     [Parameter] public string PendingLabel { get; set; } = T("Awaiting verification", "À vérifier");
+    /// <summary>Status while the verification runs.</summary>
     [Parameter] public string BusyLabel { get; set; } = T("Verifying…", "Vérification en cours…");
+    /// <summary>Status after a verification.</summary>
     [Parameter] public string SuccessLabel { get; set; } = T("Verified", "Vérifié");
+    /// <summary>Label of the button after a verification.</summary>
     [Parameter] public string RepeatLabel { get; set; } = T("Verify again", "Vérifier à nouveau");
 
     private readonly CancellationTokenSource _lifetime = new();
