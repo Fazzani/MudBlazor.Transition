@@ -104,6 +104,8 @@ async function checkDrivenStates(page) {
         <SpinnerToCheck Busy="true" Effects="true" />
         <SpinnerToCheck Succeeded="false" ErrorLabel="Adresse introuvable" Effects="true" />
         <SpinnerToCheck Succeeded="true" Effects="true" />`, async stage => {
+        // Wait for the edited preview: the original example renders a single spinner.
+        await stage.locator('.motion-spinner-check').nth(2).waitFor();
         const [busy, failed, done] = await stage.locator('.motion-spinner-check').all();
         assert.equal(await busy.getAttribute('data-state'), 'running');
         assert.ok(await busy.getByRole('button').isDisabled());
@@ -120,6 +122,7 @@ async function checkDrivenStates(page) {
     await editSample(page, thinking, `
         <ThinkingStates Busy="true" Step="1" Effects="true" />
         <ThinkingStates Step="1" Succeeded="false" Effects="true" />`, async stage => {
+        await stage.locator('.motion-thinking').nth(1).waitFor();
         const [running, failed] = await stage.locator('.motion-thinking').all();
         assert.equal(await running.getAttribute('data-state'), 'running');
         await running.getByRole('status').getByText('Vérification', { exact: true }).waitFor({ state: 'attached' });
