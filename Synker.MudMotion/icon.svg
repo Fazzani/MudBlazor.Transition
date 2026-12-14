@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>MudMotion</title>
+  <rect width="128" height="128" rx="28" fill="#172329"/>
+  <path fill="#ffb454" d="M17 44h22l-3 13H14zm-5 24h21l-3 13H9z"/>
+  <path fill="#fff" d="M32 98 48 30h18l9 30 23-30h20l-16 68H83l9-38-23 29-11-30-9 39z"/>
+</svg>
