@@ -1,0 +1,116 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@implements IAsyncDisposable
+@attribute [MotionCatalog("Confirm the success or failure of an asynchronous operation in place.", "Busy and Succeeded changes", Section = "actions")]
+
+<div class="motion-spinner-check" data-effects="@(EffectsEnabled ? "true" : "false")"
+     data-state="@State">
+    <div class="motion-spinner-check-status">
+        <svg class="motion-spinner-check-icon" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+            <g class="motion-spinner-check-spinner">
+                <circle class="motion-spinner-check-track" cx="18" cy="18" r="12" />
+                <circle class="motion-spinner-check-orbit" cx="18" cy="18" r="12" pathLength="1" />
+            </g>
+            <g class="motion-spinner-check-result">
+                <circle class="motion-spinner-check-disc" cx="18" cy="18" r="13.5" />
+                <path class="motion-spinner-check-stroke" pathLength="1" d="M 12 18 L 16.25 22.25 L 24 14.5" />
+                <path class="motion-spinner-check-cross" pathLength="1" d="M 13.75 13.75 L 22.25 22.25 M 22.25 13.75 L 13.75 22.25" />
+            </g>
+        </svg>
+        <div class="motion-spinner-check-copy">
+            <strong>@Title</strong>
+            <span class="motion-spinner-check-caption" role="status">@Caption</span>
+        </div>
+    </div>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleRun" Disabled="ButtonDisabled">
+        @(State == "running" ? CancelLabel : RunLabel)
+    </MudButton>
+</div>
+
+@code {
+    /// <summary>Title shown next to the icon.</summary>
+    [Parameter] public string Title { get; set; } = T("Address verification", "Vérification de l’adresse");
+    /// <summary>Label of the button that starts a run.</summary>
+    [Parameter] public string RunLabel { get; set; } = T("Verify", "Vérifier");
+    /// <summary>Label of the button while a run is busy.</summary>
+    [Parameter] public string CancelLabel { get; set; } = T("Cancel", "Annuler");
+    /// <summary>Status before the first run.</summary>
+    [Parameter] public string PendingLabel { get; set; } = T("Awaiting verification", "En attente de vérification");
+    /// <summary>Status while the operation runs.</summary>
+    [Parameter] public string BusyLabel { get; set; } = T("Verifying…", "Vérification en cours…");
+    /// <summary>Status after a successful run.</summary>
+    [Parameter] public string SuccessLabel { get; set; } = T("Verification complete", "Vérification terminée");
+    /// <summary>Status after a failed run.</summary>
+    [Parameter] public string ErrorLabel { get; set; } = T("Verification failed", "Échec de la vérification");
+
+    /// <summary>Shows the spinner while your operation runs. Setting it, <see cref="Succeeded"/> or <see cref="OnRun"/> lets your application drive the states.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Result of your operation: <c>true</c> draws the checkmark, <c>false</c> the cross, <c>null</c> shows no result.</summary>
+    [Parameter] public bool? Succeeded { get; set; }
+
+    /// <summary>Raised when the button starts a run in application-driven mode. Set <see cref="Busy"/>, then <see cref="Succeeded"/>, from the real operation.</summary>
+    [Parameter] public EventCallback OnRun { get; set; }
+
+    /// <summary>Raised when the button cancels a busy run in application-driven mode. Without it, the button stays disabled while busy.</summary>
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    /// <summary>Length of a demonstration run, clamped to 650–5000 milliseconds. Ignored in application-driven mode.</summary>
+    [Parameter] public int DurationMs { get; set; } = 1650;
+
+    /// <summary>Raised after a demonstration run reaches the success state.</summary>
+    [Parameter] public EventCallback OnCompleted { get; set; }
+
+    private CancellationTokenSource? _activeRun;
+    private bool _completed;
+
+    private bool Controlled => Busy || Succeeded.HasValue || OnRun.HasDelegate;
+    private string State => Controlled
+        ? Busy ? "running" : Succeeded switch { true => "complete", false => "error", null => "idle" }
+        : _activeRun is not null ? "running" : _completed ? "complete" : "idle";
+    private string Caption => State switch { "running" => BusyLabel, "complete" => SuccessLabel, "error" => ErrorLabel, _ => PendingLabel };
+    private bool ButtonDisabled => Controlled && (Busy ? !OnCancel.HasDelegate : !OnRun.HasDelegate);
+
+    private async Task ToggleRun()
+    {
+        if (Controlled)
+        {
+            await (Busy ? OnCancel : OnRun).InvokeAsync();
+            return;
+        }
+
+        if (_activeRun is { } activeRun)
+        {
+            _activeRun = null;
+            activeRun.Cancel();
+            return;
+        }
+
+        using var run = new CancellationTokenSource();
+        _activeRun = run;
+        _completed = false;
+        try
+        {
+            await Task.Delay(Math.Clamp(DurationMs, 650, 5000), run.Token);
+            run.Token.ThrowIfCancellationRequested();
+            _completed = true;
+        }
+        catch (OperationCanceledException) when (run.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            if (_activeRun == run)
+                _activeRun = null;
+        }
+
+        if (!run.IsCancellationRequested)
+            await OnCompleted.InvokeAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _activeRun?.Cancel();
+        return ValueTask.CompletedTask;
+    }
+}

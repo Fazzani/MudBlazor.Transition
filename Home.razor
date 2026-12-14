@@ -1,28 +1,28 @@
 @page "/"
-@namespace StoreLocator.MotionLab
+@namespace Synker.MudMotion.Playground
 
-<PageTitle>@T("Getting started", "Installation") · MudBlazor.Transition</PageTitle>
+<PageTitle>@T("Getting started", "Installation") · MudMotion</PageTitle>
 <main class="playbook setup">
-    <h1>MudBlazor.Transition</h1>
+    <h1>MudMotion</h1>
     <p>@T("Add animated interactions to your Blazor app with MudBlazor 9.15 and .NET 10. Components use your theme and respect reduced motion preferences.", "Ajoutez des interactions animées à votre application Blazor avec MudBlazor 9.15 et .NET 10. Les composants reprennent votre thème et respectent la préférence de mouvement réduit.")</p>
     <a class="examples-link" href="interactions">@T("Explore interactions", "Explorer les interactions") <span aria-hidden="true">→</span></a>
 
     <h2>1. @T("Install the library", "Installer la bibliothèque")</h2>
     <MotionTabs FirstTab="@T("NuGet package", "Paquet NuGet")" SecondTab="@T("Local project", "Projet local")">
         <FirstPanel>
-            <p>@T("Run this command in your Blazor project folder to install the package from", "Dans le dossier du projet Blazor, lancez cette commande pour installer le paquet depuis") <a class="examples-link" href="https://www.nuget.org/packages/Synker.MudBlazor.Transition/">NuGet.org</a>.</p>
-            @Snippet("Terminal", "dotnet add package Synker.MudBlazor.Transition")
+            <p>@T("Run this command in your Blazor project folder to install the package from", "Dans le dossier du projet Blazor, lancez cette commande pour installer le paquet depuis") <a class="examples-link" href="https://www.nuget.org/packages/Synker.MudMotion/">NuGet.org</a>.</p>
+            @Snippet("Terminal", "dotnet add package Synker.MudMotion")
         </FirstPanel>
         <SecondPanel>
             <p>@T("To work on the library alongside your app, reference the Razor project. Adjust the path to your local clone.", "Pour développer la bibliothèque avec votre application, référencez le projet Razor. Adaptez le chemin au dossier où vous avez cloné le dépôt.")</p>
-            @Snippet("Terminal", "dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj", "local-project")
+            @Snippet("Terminal", "dotnet add reference ../Synker.MudMotion/Synker.MudMotion/Synker.MudMotion.csproj", "local-project")
         </SecondPanel>
     </MotionTabs>
 
     <h2>2. @T("Configure MudBlazor", "Configurer MudBlazor")</h2>
     <p>@T("For a Blazor Web App with interactive server rendering, check the following lines. Keep your existing services.", "Dans une Blazor Web App en mode serveur interactif, vérifiez les lignes suivantes. Conservez les services déjà enregistrés.")</p>
     @Snippet("Program.cs", ProgramSetup)
-    @Snippet("_Imports.razor", "@using MudBlazor\n@using MudBlazor.Transitions\n@using static Microsoft.AspNetCore.Components.Web.RenderMode")
+    @Snippet("_Imports.razor", "@using MudBlazor\n@using Synker.MudMotion\n@using static Microsoft.AspNetCore.Components.Web.RenderMode")
     <p>@T("Add the providers once in your interactive layout, before", "Placez les fournisseurs une seule fois dans le layout interactif, avant") <code>@@Body</code>.</p>
     @Snippet("MainLayout.razor", "<MudThemeProvider />\n<MudPopoverProvider />\n<MudDialogProvider />\n<MudSnackbarProvider />")
 
@@ -56,13 +56,13 @@
     private static string AssetsSetup => $"""
         <!-- {T("In", "Dans")} <head> -->
         <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
-        <link rel="stylesheet" href="_content/MudBlazor.Transition/transition.css" />
+        <link rel="stylesheet" href="_content/Synker.MudMotion/transition.css" />
 
         <!-- {T("In", "Dans")} <body> -->
         <Routes @rendermode="InteractiveServer" />
         <script src="@Assets["_framework/blazor.web.js"]"></script>
         <script src="_content/MudBlazor/MudBlazor.min.js"></script>
-        <script type="module" src="_content/MudBlazor.Transition/transition.js"></script>
+        <script type="module" src="_content/Synker.MudMotion/transition.js"></script>
         """;
     private static string FirstExample => $"""
         <LikeButton Variant="Variant.Outlined" Color="Color.Primary" Effects="true">{T("Like", "J’aime")}</LikeButton>

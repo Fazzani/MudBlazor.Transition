@@ -6,9 +6,9 @@ using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Components;
-using MudBlazor.Transitions;
+using Synker.MudMotion;
 
-namespace StoreLocator.MotionLab;
+namespace Synker.MudMotion.Playground;
 
 /// <summary>Builds the machine-readable catalog of the library from its components, their [MotionCatalog] metadata and the XML documentation.</summary>
 internal static partial class ComponentCatalog
@@ -76,7 +76,7 @@ internal static partial class ComponentCatalog
             "css-class",
             "Animate native MudBlazor dialogs, menus, alerts, chips, tables, navigation, snackbars and form controls without changing their markup.",
             "Opening, closing, selection, value changes and validation failures of the native components",
-            "Add class=\"motion-surfaces\" to a container or to body. Optional: load _content/MudBlazor.Transition/surfaces.js as a module to move the navigation indicator and reorder rows."
+            "Add class=\"motion-surfaces\" to a container or to body. Optional: load _content/Synker.MudMotion/surfaces.js as a module to move the navigation indicator and reorder rows."
         ),
         new(
             "motion-enter",
@@ -170,13 +170,13 @@ internal static partial class ComponentCatalog
             );
 
         return new(
-            "Synker.MudBlazor.Transition",
-            "MudBlazor.Transitions",
+            "Synker.MudMotion",
+            "Synker.MudMotion",
             new(
-                "dotnet add package Synker.MudBlazor.Transition",
-                "@using MudBlazor.Transitions",
-                "_content/MudBlazor.Transition/transition.css",
-                "_content/MudBlazor.Transition/transition.js (type=\"module\")"
+                "dotnet add package Synker.MudMotion",
+                "@using Synker.MudMotion",
+                "_content/Synker.MudMotion/transition.css",
+                "_content/Synker.MudMotion/transition.js (type=\"module\")"
             ),
             DemoUrl,
             components,
@@ -190,7 +190,7 @@ internal static partial class ComponentCatalog
     public static string ToLlmsText(Catalog catalog)
     {
         var text = new StringBuilder();
-        text.AppendLine("# MudBlazor.Transition").AppendLine();
+        text.AppendLine("# MudMotion").AppendLine();
         text.AppendLine(
                 "> Animated Razor components and CSS classes for MudBlazor 9 on .NET 10. They read the active MudBlazor theme, respect prefers-reduced-motion and keep the native accessible markup."
             )
@@ -233,7 +233,7 @@ internal static partial class ComponentCatalog
         text.AppendLine();
         text.AppendLine("## Optional").AppendLine();
         text.AppendLine(
-            "- [README](https://github.com/Fazzani/MudBlazor.Transition/blob/master/README.md): setup, examples and integration notes"
+            "- [README](https://github.com/Fazzani/Synker.MudMotion/blob/master/README.md): setup, examples and integration notes"
         );
         return text.ToString().ReplaceLineEndings("\n");
     }

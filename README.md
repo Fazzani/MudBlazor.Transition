@@ -1,11 +1,11 @@
-# MudBlazor.Transition
+# MudMotion
 
-**English** · [Français](https://github.com/Fazzani/MudBlazor.Transition/blob/master/README.fr.md)
+**English** · [Français](https://github.com/Fazzani/Synker.MudMotion/blob/master/README.fr.md)
 
-[![CI and releases](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml)
-[![NuGet](https://img.shields.io/nuget/v/Synker.MudBlazor.Transition?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Synker.MudBlazor.Transition/)
-[![MIT License](https://img.shields.io/badge/license-MIT-218739)](https://github.com/Fazzani/MudBlazor.Transition/blob/master/LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/Fazzani/MudBlazor.Transition?logo=github&color=2563eb)](https://github.com/Fazzani/MudBlazor.Transition/releases/latest)
+[![CI and releases](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/Synker.MudMotion?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Synker.MudMotion/)
+[![MIT License](https://img.shields.io/badge/license-MIT-218739)](https://github.com/Fazzani/Synker.MudMotion/blob/master/LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Fazzani/Synker.MudMotion?logo=github&color=2563eb)](https://github.com/Fazzani/Synker.MudMotion/releases/latest)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![MudBlazor 9.15.0](https://img.shields.io/badge/MudBlazor-9.15.0-594AE2)](https://www.nuget.org/packages/MudBlazor/9.15.0)
 [![Live demo on Render](https://img.shields.io/badge/Demo-Render-17634b?logo=render&logoColor=white)](https://mudblazor-transition.onrender.com/interactions)
@@ -16,10 +16,10 @@ Animated Razor components for MudBlazor. Slide a highlight between tabs, turn a 
 
 ## Install the NuGet package
 
-Run this command in your **.NET 10** Blazor project directory to install [Synker.MudBlazor.Transition](https://www.nuget.org/packages/Synker.MudBlazor.Transition/).
+Run this command in your **.NET 10** Blazor project directory to install [Synker.MudMotion](https://www.nuget.org/packages/Synker.MudMotion/).
 
 ```shell
-dotnet add package Synker.MudBlazor.Transition
+dotnet add package Synker.MudMotion
 ```
 
 <details>
@@ -28,29 +28,31 @@ dotnet add package Synker.MudBlazor.Transition
 If you’re working on the library alongside your app, use a project reference instead of the package. Adjust the path to your checkout.
 
 ```shell
-dotnet add reference ../MudBlazor.Transition/MudBlazor.Transition/MudBlazor.Transition.csproj
+dotnet add reference ../Synker.MudMotion/Synker.MudMotion/Synker.MudMotion.csproj
 ```
 
 </details>
 
+If you use `Synker.MudBlazor.Transition`, replace that package reference with `Synker.MudMotion`. Change imports from `MudBlazor.Transitions` to `Synker.MudMotion` in Razor and C# and update asset URLs from `_content/MudBlazor.Transition/` to `_content/Synker.MudMotion/`.
+
 ## Configure MudBlazor
 
 1. In `Program.cs`, register MudBlazor with `builder.Services.AddMudServices()` and map static assets with `app.MapStaticAssets()`. Enable interactive rendering for your components. The [setup guide](https://mudblazor-transition.onrender.com/) includes a complete interactive server example.
-2. Add `MudThemeProvider` and `MudPopoverProvider` once in your interactive layout. Import both namespaces in `_Imports.razor`. The plural `Transitions` avoids a name collision with the `MudBlazor.Transition` type.
+2. Add `MudThemeProvider` and `MudPopoverProvider` once in your interactive layout. Import both namespaces in `_Imports.razor`.
 
 ```razor
 @using MudBlazor
-@using MudBlazor.Transitions
+@using Synker.MudMotion
 ```
 
-3. In `App.razor`, load the stylesheet and module after their MudBlazor counterparts. The asset path uses `MudBlazor.Transition` without the NuGet package prefix.
+3. In `App.razor`, load the stylesheet and module after their MudBlazor counterparts.
 
 ```html
 <!-- In <head> -->
-<link rel="stylesheet" href="_content/MudBlazor.Transition/transition.css" />
+<link rel="stylesheet" href="_content/Synker.MudMotion/transition.css" />
 
 <!-- Before </body> -->
-<script type="module" src="_content/MudBlazor.Transition/transition.js"></script>
+<script type="module" src="_content/Synker.MudMotion/transition.js"></script>
 ```
 
 4. Add a component to an interactive page. In this example, the switch controls whether the highlight slides between tabs.
@@ -193,7 +195,7 @@ Every component reads the same CSS custom properties. Override them on `:root` o
 </MotionScope>
 ```
 
-Apply `motion-surfaces` to a MudBlazor container or to `body` to include dialogs, menus, lists and snackbars. Use `motion-dialog-icon` on the dialog body icon and `motion-dismiss` on dismissal buttons. Effects respect `prefers-reduced-motion`. Load the optional `_content/MudBlazor.Transition/surfaces.js` script with `type="module"` to move the active navigation indicator and reposition table rows and snackbars that remain in the DOM.
+Apply `motion-surfaces` to a MudBlazor container or to `body` to include dialogs, menus, lists and snackbars. Use `motion-dialog-icon` on the dialog body icon and `motion-dismiss` on dismissal buttons. Effects respect `prefers-reduced-motion`. Load the optional `_content/Synker.MudMotion/surfaces.js` script with `type="module"` to move the active navigation indicator and reposition table rows and snackbars that remain in the DOM.
 
 ### [Light and glass](https://mudblazor-transition.onrender.com/interactions#surfaces)
 
@@ -225,10 +227,10 @@ Both files are generated from the components, their `[MotionCatalog]` attribute 
 From the repository root, use the .NET 10 SDK to start the [local storybook](http://127.0.0.1:5189/).
 
 ```shell
-dotnet watch --project MotionLab.csproj --no-hot-reload run --urls http://127.0.0.1:5189
+dotnet watch --project Synker.MudMotion.Playground.csproj --no-hot-reload run --urls http://127.0.0.1:5189
 ```
 
-To try a release without building it, extract `MotionLab-*.zip` and run `dotnet MotionLab.dll --urls http://127.0.0.1:5189` from the extracted directory with the ASP.NET Core 10 runtime installed.
+To try a release without building it, extract `Synker.MudMotion.Playground-*.zip` and run `dotnet Synker.MudMotion.Playground.dll --urls http://127.0.0.1:5189` from the extracted directory with the ASP.NET Core 10 runtime installed.
 
 ### Browser tests
 
@@ -241,13 +243,13 @@ $env:MOTION_LAB_URL = 'http://127.0.0.1:5189'
 node tests/playbook.cjs
 ```
 
-The tests cover all 24 examples, editing and copying code, language and theme selection, keyboard controls, and reduced motion on mobile. They also fail when a public component has no `[MotionCatalog]` attribute, when a parameter has no `///` summary, or when the committed `MudBlazor.Transition/components.json` is out of date. To refresh that file after changing a component, run the tests with `$env:CATALOG_WRITE = '1'` and commit it.
+The tests cover all editable examples, editing and copying code, language and theme selection, keyboard controls, and reduced motion on mobile. They also fail when a public component has no `[MotionCatalog]` attribute, when a parameter has no `///` summary, or when the committed `Synker.MudMotion/components.json` is out of date. To refresh that file after changing a component, run the tests with `$env:CATALOG_WRITE = '1'` and commit it.
 
 ### Releases and hosting
 
-[GitHub Actions](https://github.com/Fazzani/MudBlazor.Transition/actions/workflows/ci.yml) tests the published viewer in Chrome with Playwright, starts the Docker container, and checks that the Blazor script loads. After validation, a `vX.Y.Z` tag publishes the NuGet package file, viewer archive, and `SHA256SUMS` to GitHub Releases. The `nuget` job then verifies the checksums and pushes the same package to NuGet.org. Trusted Publishing requires `ci.yml` and the `nuget` GitHub environment, restricted to `v*` tags.
+[GitHub Actions](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml) tests the published viewer in Chrome with Playwright, starts the Docker container, and checks that the Blazor script loads. After validation, a `vX.Y.Z` tag publishes the NuGet package file, viewer archive, and `SHA256SUMS` to GitHub Releases. The `nuget` job then verifies the checksums and pushes the same package to NuGet.org. Before tagging a release, configure NuGet.org Trusted Publishing with owner `Fazzani`, repository `Synker.MudMotion`, workflow file `ci.yml`, and environment `nuget`. Restrict the GitHub environment to `v*` tags. [NuGet.org Trusted Publishing setup](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
 
-The viewer uses Blazor Server and WebSockets. On [Render](https://render.com/docs/web-services), create a **Web Service** from `master` with the root [Dockerfile](https://github.com/Fazzani/MudBlazor.Transition/blob/master/Dockerfile), port `10000`, and health check path `/`. For automatic deployments, connect your Git provider and select **After CI Checks Pass**. The demo’s [build filters](https://render.com/docs/monorepo-support#build-filters) watch source code, web assets, and build files. Changes limited to documentation or tests skip deployment.
+The viewer uses Blazor Server and WebSockets. On [Render](https://render.com/docs/web-services), create a **Web Service** from `master` with the root [Dockerfile](https://github.com/Fazzani/Synker.MudMotion/blob/master/Dockerfile), port `10000`, and health check path `/`. For automatic deployments, connect your Git provider and select **After CI Checks Pass**. The demo’s [build filters](https://render.com/docs/monorepo-support#build-filters) watch source code, web assets, and build files. Changes limited to documentation or tests skip deployment.
 
 <details>
 <summary>Load a local BackOffice theme</summary>
@@ -256,7 +258,7 @@ The theme stays in the demo host. Set the path to the Blazor BackOffice project 
 
 ```powershell
 $backOffice = '../BackOffice'
-dotnet run --project MotionLab.csproj -p:StoreLocatorBackOffice="$backOffice" --urls http://127.0.0.1:5189
+dotnet run --project Synker.MudMotion.Playground.csproj -p:StoreLocatorBackOffice="$backOffice" --urls http://127.0.0.1:5189
 ```
 
 </details>
@@ -264,7 +266,7 @@ dotnet run --project MotionLab.csproj -p:StoreLocatorBackOffice="$backOffice" --
 <details>
 <summary>Regenerate effect assets</summary>
 
-The [Border Beam](https://libraries.dev/beam) and [Liquid Glass](https://github.com/DevSam7t3/liquid-glass) assets ship with their MIT licenses in `MudBlazor.Transition/wwwroot`. React is only needed to extract the Border Beam stylesheet. Browsers load the resulting assets locally.
+The [Border Beam](https://libraries.dev/beam) and [Liquid Glass](https://github.com/DevSam7t3/liquid-glass) assets ship with their MIT licenses in `Synker.MudMotion/wwwroot`. React is only needed to extract the Border Beam stylesheet. Browsers load the resulting assets locally.
 
 ```powershell
 $deps = Join-Path $env:TEMP 'motion-lab-deps'

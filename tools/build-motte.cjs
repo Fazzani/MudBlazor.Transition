@@ -36,7 +36,7 @@ async function bundle() {
     });
     if (Object.keys(result.metafile.inputs).some(file => file.includes('node_modules/')))
         throw new Error('The Canvas renderer must not bundle npm packages.');
-    await fs.writeFile('MudBlazor.Transition/wwwroot/bot-avatars.min.js', result.outputFiles[0].contents);
+    await fs.writeFile('Synker.MudMotion/wwwroot/bot-avatars.min.js', result.outputFiles[0].contents);
 }
 
 bundle().catch(error => {

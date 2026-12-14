@@ -1,0 +1,21 @@
+@namespace Synker.MudMotion
+@attribute [MotionCatalog("Copy the text of a code block to the clipboard and confirm it.", "Press", Section = "foundation")]
+
+<snippet-copy data-source="@SourceId"
+              data-copy-pending="@T("Copying…", "Copie…")"
+              data-copy-success="@T("Copied", "Copié")"
+              data-copy-error="@T("Copy denied", "Copie refusée")">
+    <span role="status" aria-live="polite"></span>
+    <MudIconButton aria-label="@Label" title="@Label" Ripple="false">
+        <MudIcon Class="copy-idle" Icon="@Icons.Material.Outlined.ContentCopy" />
+        <MudIcon Class="copy-ok" Icon="@Icons.Material.Outlined.Check" />
+        <MudIcon Class="copy-error" Icon="@Icons.Material.Outlined.ErrorOutline" />
+    </MudIconButton>
+</snippet-copy>
+
+@code {
+    /// <summary>Id of the element whose text or value is copied.</summary>
+    [Parameter, EditorRequired] public string SourceId { get; set; } = "";
+    /// <summary>Accessible name and tooltip of the button.</summary>
+    [Parameter] public string Label { get; set; } = T("Copy code", "Copier le code");
+}

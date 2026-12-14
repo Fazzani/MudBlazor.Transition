@@ -1,0 +1,122 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@implements IDisposable
+@attribute [MotionCatalog("Animate content out before Blazor removes it, for example a dismissed alert or a conditional panel.", "Visible changes", Section = "foundation")]
+
+@if (ShowControls)
+{
+    <MudButton Class="motion-presence-toggle" Variant="Variant.Outlined" Color="Color.Primary" OnClick="Toggle"
+               aria-expanded="@(Visible ? "true" : "false")" aria-controls="@_id">@(Visible ? HideLabel : ShowLabel)</MudButton>
+}
+@if (_rendered)
+{
+    <div id="@_id" class="@($"motion-presence {Class}".TrimEnd())" style="@PresenceStyle"
+         data-transition="@Transition.ToString().ToLowerInvariant()" data-state="@(_exiting ? "exiting" : "visible")"
+         data-enter="@(_animateEnter ? "true" : null)" inert="@_exiting" aria-hidden="@(_exiting ? "true" : null)">
+        <div class="motion-presence-content">@ChildContent</div>
+    </div>
+}
+
+@code {
+    /// <summary>Shows the content. Setting it to <c>false</c> plays the exit before Blazor removes the content.</summary>
+    [Parameter] public bool Visible { get; set; } = true;
+    /// <summary>Raised when the built-in button shows or hides the content.</summary>
+    [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+    /// <summary>How the content enters and leaves.</summary>
+    [Parameter] public MotionPresenceTransition Transition { get; set; } = MotionPresenceTransition.Fade;
+
+    /// <summary>Entrance length, clamped to 0–1000 milliseconds.</summary>
+    [Parameter] public int EnterDurationMs { get; set; } = 200;
+
+    /// <summary>Time the content stays in the DOM while it leaves, clamped to 0–1000 milliseconds.</summary>
+    [Parameter] public int ExitDurationMs { get; set; } = 160;
+
+    /// <summary>Plays the entrance on the first render too. By default, content present on load appears without motion.</summary>
+    [Parameter] public bool AnimateOnFirstRender { get; set; }
+
+    /// <summary>Raised after the exit, once the content has left the DOM.</summary>
+    [Parameter] public EventCallback OnExited { get; set; }
+
+    /// <summary>Adds a button that shows and hides the content.</summary>
+    [Parameter] public bool ShowControls { get; set; }
+    /// <summary>Label of the built-in button while the content is hidden.</summary>
+    [Parameter] public string ShowLabel { get; set; } = T("Show", "Afficher");
+    /// <summary>Label of the built-in button while the content is visible.</summary>
+    [Parameter] public string HideLabel { get; set; } = T("Hide", "Masquer");
+    /// <summary>CSS classes added to the presence wrapper.</summary>
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Inline styles added to the presence wrapper.</summary>
+    [Parameter] public string? Style { get; set; }
+    /// <summary>Content that enters and leaves.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly string _id = $"presence-{Guid.NewGuid():N}";
+    private CancellationTokenSource? _exit;
+    private bool? _applied;
+    private bool _rendered;
+    private bool _exiting;
+    private bool _animateEnter;
+
+    private int EnterDuration => EffectsEnabled ? Math.Clamp(EnterDurationMs, 0, 1000) : 0;
+    private int ExitDuration => EffectsEnabled ? Math.Clamp(ExitDurationMs, 0, 1000) : 0;
+    private string PresenceStyle => $"--presence-enter: {EnterDuration}ms; --presence-exit: {ExitDuration}ms; {Style}".TrimEnd();
+
+    protected override void OnParametersSet()
+    {
+        if (_applied == Visible) return;
+        var firstRender = _applied is null;
+        _applied = Visible;
+        _ = Apply(Visible, firstRender);
+    }
+
+    private async Task Toggle()
+    {
+        Visible = !Visible;
+        _applied = Visible;
+        var apply = Apply(Visible, false);
+        await VisibleChanged.InvokeAsync(Visible);
+        await apply;
+    }
+
+    private async Task Apply(bool visible, bool firstRender)
+    {
+        _exit?.Cancel();
+        _exit = null;
+        if (visible)
+        {
+            // Content still leaving reverses from its current state instead of re-entering from scratch.
+            _animateEnter = !_rendered && EnterDuration > 0 && (!firstRender || AnimateOnFirstRender);
+            _rendered = true;
+            _exiting = false;
+            return;
+        }
+        if (!_rendered) return;
+
+        if (ExitDuration == 0)
+        {
+            _rendered = _exiting = false;
+            await OnExited.InvokeAsync();
+            return;
+        }
+
+        using var exit = new CancellationTokenSource();
+        _exit = exit;
+        _exiting = true;
+        StateHasChanged();
+        try
+        {
+            await Task.Delay(ExitDuration, exit.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        if (_exit != exit) return;
+        _exit = null;
+        _rendered = _exiting = false;
+        StateHasChanged();
+        await OnExited.InvokeAsync();
+    }
+
+    public void Dispose() => _exit?.Cancel();
+}

@@ -1,0 +1,55 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Let users like or favorite an item.", "Liked changes", Section = "gestures")]
+
+<div class="motion-gallery interactions" data-effects="@(EffectsEnabled ? "true" : "false")">
+    <MudButton id="@Id" Class="like-button" Variant="Variant" Color="Color" Ripple="false"
+               aria-pressed="@(IsLiked ? "true" : "false")" data-default-color="@(Color == Color.Default ? "true" : "false")" data-motion="@(EffectsEnabled ? "on" : "off")" OnClick="ToggleLike">
+        <span class="like-symbol" aria-hidden="true">
+            <svg class="like-heart" viewBox="0 0 24 24" focusable="false">
+                <path d="M12 20 4.9 13A4.9 4.9 0 0 1 12 6.3a4.9 4.9 0 0 1 7.1 6.7Z" />
+            </svg>
+            <svg class="like-particles" viewBox="0 0 64 64" focusable="false">
+                <path d="M32 6v3m14 1-1 3m12 7-3 1m5 14-3-1m-5 15-2-2m-15 9v-3m-16-3 2-2M7 39l3-1m0-16 3 1m7-12 1 3" />
+            </svg>
+        </span>
+        @if (ChildContent is null)
+        {
+            <text>@T("Like", "J’aime")</text>
+        }
+        else
+        {
+            @ChildContent
+        }
+    </MudButton>
+</div>
+
+@code {
+    /// <summary>HTML id of the button.</summary>
+    [Parameter] public string? Id { get; set; }
+    /// <summary>MudBlazor variant of the button.</summary>
+    [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
+    /// <summary>MudBlazor theme color of the button.</summary>
+    [Parameter] public Color Color { get; set; } = Color.Default;
+    /// <summary>Optional label next to the heart.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Whether the item is liked. <c>null</c> lets the button keep its own state. Use <c>@bind-Liked</c>.</summary>
+    [Parameter] public bool? Liked { get; set; }
+    /// <summary>Raised when the user likes or unlikes the item.</summary>
+    [Parameter] public EventCallback<bool?> LikedChanged { get; set; }
+
+    private bool _liked;
+    private bool IsLiked => Liked ?? _liked;
+
+    private Task ToggleLike()
+    {
+        var next = !IsLiked;
+        if (Liked is null)
+        {
+            _liked = next;
+        }
+
+        return LikedChanged.InvokeAsync(next);
+    }
+}

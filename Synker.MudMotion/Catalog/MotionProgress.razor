@@ -1,0 +1,73 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Show live or stepped progress that eases between values.", "Value changes", Section = "controls")]
+
+@if (Value.HasValue || Indeterminate)
+{
+    <MudProgressLinear Value="@(Value ?? 0)" Indeterminate="Indeterminate" Color="Color" Size="Size"
+                       Class="@($"{(EffectsEnabled ? "motion-progress" : null)} {Class}")" Style="@Style"
+                       aria-label="@ProgressLabel" @attributes="UserAttributes" />
+}
+else
+{
+    <div class="motion-gallery component-catalog @(EffectsEnabled ? "catalog-effects" : null)">
+        <div class="catalog-story">
+            <div class="catalog-controls">
+                <MudButton Color="Color.Inherit" Variant="Variant.Outlined" OnClick="Advance">@ButtonLabel</MudButton>
+                <MudButton OnClick="ResetProgress">@ResetLabel</MudButton>
+            </div>
+            <MudProgressLinear Value="_progress" Color="Color" aria-label="@ProgressLabel" />
+            <MudAlert @key="_progress" Severity="@(_progress == 100 ? Severity.Success : Severity.Info)"
+                      Variant="Variant.Outlined" Class="catalog-alert">
+                @(_progress == 100 ? SuccessMessage : $"{ProgressLabel} : {_progress} %")
+            </MudAlert>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>Percentage added by the demonstration button. Ignored when <see cref="Value"/> is set.</summary>
+    [Parameter] public int Step { get; set; } = 25;
+    /// <summary>MudBlazor theme color of the bar.</summary>
+    [Parameter] public Color Color { get; set; } = Color.Primary;
+    /// <summary>Live progress from 0 to 100. When set, the component displays it and hides the demonstration buttons.</summary>
+    [Parameter] public double? Value { get; set; }
+    /// <summary>Shows an indeterminate bar for work of unknown length.</summary>
+    [Parameter] public bool Indeterminate { get; set; }
+    /// <summary>MudBlazor size of the bar.</summary>
+    [Parameter] public Size Size { get; set; } = Size.Medium;
+    /// <summary>CSS classes added to the root element.</summary>
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Inline styles added to the root element.</summary>
+    [Parameter] public string? Style { get; set; }
+    /// <summary>Label of the demonstration button that advances by <see cref="Step"/>.</summary>
+    [Parameter] public string ButtonLabel { get; set; } = T("Advance", "Avancer");
+    /// <summary>Label of the demonstration reset button.</summary>
+    [Parameter] public string ResetLabel { get; set; } = T("Reset", "Réinitialiser");
+    /// <summary>Message announced when progress reaches 100.</summary>
+    [Parameter] public string SuccessMessage { get; set; } = T("Complete", "Terminé");
+    /// <summary>Accessible name of the progress bar.</summary>
+    [Parameter] public string ProgressLabel { get; set; } = T("Progress", "Progression");
+    /// <summary>Raised with the new percentage when the demonstration advances or resets.</summary>
+    [Parameter] public EventCallback<int> ProgressChanged { get; set; }
+
+    /// <summary>Additional HTML attributes passed to the underlying MudBlazor element.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? UserAttributes { get; set; }
+
+    private int _progress;
+
+    private Task Advance() => UpdateAsync(Math.Min(100, _progress + Math.Clamp(Step, 1, 100)));
+
+    private Task ResetProgress() => UpdateAsync(0);
+
+    private Task UpdateAsync(int value)
+    {
+        if (_progress == value)
+        {
+            return Task.CompletedTask;
+        }
+
+        _progress = value;
+        return ProgressChanged.InvokeAsync(value);
+    }
+}

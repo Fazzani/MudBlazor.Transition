@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Docker restores the project before the Razor components are copied. -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.local/**;Synker.MudMotion/**;**/bin/**;**/obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Synker.MudMotion/Synker.MudMotion.csproj" />
+    <Using Include="MudBlazor" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(StoreLocatorBackOffice)' != ''">
+    <DefineConstants>$(DefineConstants);STORELOCATOR_THEME</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(StoreLocatorBackOffice)' != ''">
+    <Compile Include="$(StoreLocatorBackOffice)/Styling/AppColors.cs" Link="StoreLocator/AppColors.cs" />
+    <Compile Include="$(StoreLocatorBackOffice)/Styling/AppTheme.cs" Link="StoreLocator/AppTheme.cs" />
+    <Content Include="$(StoreLocatorBackOffice)/wwwroot/css/*.css" Link="wwwroot/backoffice/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

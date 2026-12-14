@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const assets = path.join(__dirname, '../MudBlazor.Transition/wwwroot');
+const assets = path.join(__dirname, '../Synker.MudMotion/wwwroot');
 const moduleUrl = `data:text/javascript;base64,${fs.readFileSync(path.join(assets, 'surfaces.js')).toString('base64')}`;
 const nextFrame = () => new Promise(requestAnimationFrame);
 

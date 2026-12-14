@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Synker.MudMotion</RootNamespace>
+    <PackageId>Synker.MudMotion</PackageId>
+    <StaticWebAssetBasePath>_content/Synker.MudMotion</StaticWebAssetBasePath>
+    <Authors>Fazzani</Authors>
+    <Description>Animated Razor components for MudBlazor with English and French labels, theme support and reduced motion.</Description>
+    <PackageProjectUrl>https://mudblazor-transition.onrender.com/</PackageProjectUrl>
+    <PackageTags>blazor;mudblazor;animation;razor;components</PackageTags>
+    <Copyright>© $([System.DateTime]::UtcNow.Year) Synker</Copyright>
+    <RepositoryUrl>https://github.com/Fazzani/Synker.MudMotion</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Ship parameter summaries with the package. The catalog check, not CS1591, enforces them on component parameters. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="../LICENSE" Pack="true" PackagePath="/" />
+    <!-- Catalog for AI agents at the package root, not copied into consuming projects. -->
+    <Content Remove="components.json" />
+    <None Include="components.json" Pack="true" PackagePath="/" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <PackageReference Include="MudBlazor" Version="9.15.0" />
+  </ItemGroup>
+</Project>

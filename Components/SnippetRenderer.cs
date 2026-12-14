@@ -1,10 +1,10 @@
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Components;
-using MudBlazor.Transitions;
-using static MudBlazor.Transitions.MotionLanguage;
+using Synker.MudMotion;
+using static Synker.MudMotion.MotionLanguage;
 
-namespace StoreLocator.MotionLab;
+namespace Synker.MudMotion.Playground;
 
 internal static class SnippetRenderer
 {

@@ -19,7 +19,7 @@ async function checkBeam(page, selector) {
 
 async function checkNavigation(page) {
     await page.goto(origin);
-    await page.getByRole('heading', { name: 'MudBlazor.Transition', exact: true, level: 1 }).waitFor();
+    await page.getByRole('heading', { name: 'MudMotion', exact: true, level: 1 }).waitFor();
     const focusedTitle = page.locator('h1:focus');
     assert.equal(await focusedTitle.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     const nav = page.getByRole('navigation');
@@ -29,7 +29,7 @@ async function checkNavigation(page) {
     assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Home', 'Interactions']);
     await page.getByRole('tab', { name: 'NuGet package', selected: true }).waitFor();
     const install = page.locator('#Terminal');
-    assert.equal((await install.textContent()).trim(), 'dotnet add package Synker.MudBlazor.Transition');
+    assert.equal((await install.textContent()).trim(), 'dotnet add package Synker.MudMotion');
     await page.getByText(`© ${new Date().getUTCFullYear()} Synker`, { exact: true }).waitFor();
 
     const theme = page.locator('.theme-toggle');
@@ -57,14 +57,14 @@ async function checkNavigation(page) {
     await page.locator('.setup').waitFor();
 
     const repository = page.getByRole('link', { name: /Dépôt GitHub/ });
-    assert.equal(await repository.getAttribute('href'), 'https://github.com/Fazzani/MudBlazor.Transition');
+    assert.equal(await repository.getAttribute('href'), 'https://github.com/Fazzani/Synker.MudMotion');
     assert.equal(await repository.getAttribute('target'), '_blank');
     await repository.locator('svg').waitFor();
     assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Accueil', 'Interactions']);
     assert.equal(await page.locator('.interaction-sample').count(), 0);
     const nuget = page.getByRole('tab', { name: 'Paquet NuGet' });
     await page.getByRole('tab', { name: 'Paquet NuGet', selected: true }).waitFor();
-    assert.equal((await install.textContent()).trim(), 'dotnet add package Synker.MudBlazor.Transition');
+    assert.equal((await install.textContent()).trim(), 'dotnet add package Synker.MudMotion');
     await page.getByRole('tab', { name: 'Projet local' }).click();
     await install.waitFor({ state: 'detached' });
     await page.locator('#local-project').waitFor();

@@ -1,49 +1,45 @@
-# MudBlazor.Transition
+# Synker.MudMotion
 
-## Objectif
+Le playbook local compare les mêmes contrôles MudBlazor avec et sans effets. Chaque exemple propose une interaction observable et utilise des données fictives.
 
-- Maintenir un playbook local pour visualiser et tester les composants de base de MudBlazor.
-- Présenter les variantes sur les composants natifs de la bibliothèque, par exemple `MudButton`, `MudTextField`, `MudSelect`, `MudTabs`, `MudAlert`, `MudMenu` et `MudDialog`.
-- Prévoir une comparaison sur les mêmes composants avec les effets du playbook activés ou désactivés. Chaque exemple possède une interaction observable.
-- Garder les exemples dans ce dépôt. Valider leur intégration localement dans StoreLocator BackOffice. Réserver les changements du checkout StoreLocator aux demandes d’intégration explicites.
+## Avant de modifier le dépôt
 
-## Ajout d’un composant
+- Commencer la session par le nom du dépôt et le sujet. Vérifier les skills applicables. Pour l’interface, utiliser `antislop` en mode `during`.
+- Préserver les changements locaux. Ne créer ni branche, ni worktree, ni commit, ni PR sans demande explicite.
 
-- À chaque nouveau composant, mettre à jour ce fichier `AGENTS.md` dans le même changement. Ajouter le nom public du composant, le geste ou l’état qui déclenche son effet et le contrôle à effectuer pour le valider.
-- Ajouter l’exemple éditable dans Interactions, documenter ses paramètres dans `README.md` et couvrir son comportement dans les tests Playwright. Vérifier la copie, les deux thèmes et le mouvement réduit.
-- Décrire le composant avec `@attribute [MotionCatalog("besoin", "déclencheur", Section = "...")]`, en anglais, et chaque paramètre avec un commentaire `/// <summary>`. Régénérer `MudBlazor.Transition/components.json` en lançant les tests avec `CATALOG_WRITE=1`, puis le commiter. `tests/catalog.cjs` échoue sinon.
+## Ajouter ou modifier un composant
 
-## Composants suivis
+1. Vérifier les API de la version installée de MudBlazor. Utiliser les paramètres publics (`Class`, `PopoverClass`) et préserver le DOM accessible et les comportements natifs.
+2. Décrire en anglais le besoin et le déclencheur avec `@attribute [MotionCatalog("need", "trigger", Section = "...")]`. Documenter chaque paramètre public avec `/// <summary>…</summary>`.
+3. Ajouter ou actualiser l’exemple éditable dans Interactions, les paramètres dans `README.md` et les tests Playwright. Pour un nouveau composant, compléter le tableau ci-dessous dans le même changement.
+4. Actualiser le catalogue et vérifier l’interaction.
 
-- `MotionMascot` : `State` pilote la posture de Motte. Contrôle : passer de `Working` à `Error`, relancer puis sélectionner `Success`. Vérifier le rendu peluche sur Canvas, les yeux souriants et le texte d’état, y compris sans mouvement. Modifier `Shape`, `Texture`, `Color` et `Size` et vérifier que le code à copier suit l’aperçu unique.
+## Générer et vérifier le catalogue
 
-- `MotionScope` : la valeur `Effects="false"` coupe le mouvement des composants descendants et ramène les variables `--mt-*` à `0s`. Contrôle : basculer « Effets activés » sur « Contrôles natifs » et vérifier `data-motion-effects="off"` et l’absence de rebond de la case.
-- Contrôles natifs dans `motion-surfaces` : changement de valeur de `MudCheckBox` et `MudRadio` (souris, toucher, clavier), sélection d’une note `MudRating` au pointeur, appui sur le curseur `MudSlider`, échec de validation de `MudTextField`. Contrôle : cocher au clavier avec Espace, puis vider le champ requis et le quitter.
-- `MotionPresence` : passage de `Visible` à `false` puis `true`, y compris pendant la sortie. Contrôle : le contenu reste `inert` pendant `ExitDurationMs`, quitte le DOM ensuite et revient sans saut si on le réaffiche pendant la sortie.
-- `MatrixDotLoader` en indicateur : `ShowControls="false"` retire le bouton et la hauteur minimale, `Failed="true"` arrête la pulsation et applique `--matrix-error-color`. Le rendu statique reste utilisable : l’hôte peut basculer `data-loading` et `data-failed` sans circuit. `--matrix-color` posé par l’hôte prime sur `Color`. Contrôle : dans l’exemple éditable, ajouter `Loading="true" Failed="true" ShowControls="false"` et vérifier l’absence de bouton, d’animation et de hauteur minimale.
-- `SpinnerToCheck` et `ThinkingStates` pilotés : changement de `Busy`, `Step` et `Succeeded` selon l’opération réelle. Contrôle : `Succeeded="false"` affiche la croix et `ErrorLabel`, `Busy="true"` sans `OnCancel` désactive le bouton.
+Le playbook génère `/llms.txt` et `/components.json` à partir des mêmes métadonnées. `ComponentCatalog.cs` définit le rendu de `llms.txt` dans `ToLlmsText`. Corriger les sources puis relancer le playbook. Aucun fichier `llms.txt` à versionner.
 
-## Composants et événements
+Après une modification du catalogue, recompiler et démarrer le playbook. Depuis la racine, dans un autre terminal PowerShell, régénérer le JSON livré avec le paquet NuGet puis vérifier les deux formats.
 
-- Conserver les API, le DOM accessible et les comportements natifs de MudBlazor. Appliquer les effets via les classes et paramètres publics, comme `Class` et `PopoverClass`.
-- Relier le mouvement à un événement ou à une transition d’état réelle. Couvrir selon le cas la pression, le focus, le changement de valeur, l’ouverture, la fermeture, le chargement, la réussite et l’erreur.
-- Garder les contrôles utilisables au clavier, au toucher et à la souris. Vérifier le retour du focus après fermeture et le comportement lors d’actions rapides ou répétées.
-- Privilégier les animations CSS ciblées et les états Razor. Garder l’interop JavaScript pour les interactions qui en ont besoin.
-- Réutiliser une bibliothèque éprouvée si elle améliore sensiblement le rendu ou la réponse aux événements. Évaluer Motion pour les ressorts interruptibles et GSAP MorphSVG pour interpoler des tracés SVG différents. Garder le choix compatible avec Blazor, les thèmes et le mouvement réduit. [Motion pour JavaScript](https://motion.dev/docs/animate) · [GSAP MorphSVG](https://gsap.com/docs/v3/Plugins/MorphSVGPlugin/)
-- Respecter `prefers-reduced-motion`. Remplacer les déplacements décoratifs par un retour visuel statique ou un fondu court. Garder les messages d’état visibles et accessibles.
+```powershell
+$env:CATALOG_WRITE = '1'
+try { node tests/playbook.cjs } finally { Remove-Item Env:CATALOG_WRITE }
+node tests/playbook.cjs
+```
 
-## Effets et thèmes
+Inclure `Synker.MudMotion/components.json` dans le changement. Sans `CATALOG_WRITE`, `tests/catalog.cjs` compare le JSON versionné au JSON servi. Dans les deux modes, il vérifie l’en-tête de `/llms.txt` et la présence de chaque composant.
 
-- Documenter les effets par leur comportement et leurs paramètres. Conserver les licences et les attributions requises des dépendances intégrées.
-- Garder les composants et les effets agnostiques du thème. Lire les couleurs, la typographie et les rayons dans les variables du thème MudBlazor actif. Tester en clair et en sombre.
-- Utiliser le thème StoreLocator dans l’hôte de prévisualisation uniquement. Garder les scripts et styles d’exemples libres de dépendances aux thèmes, services, identités et données métier du BackOffice.
-- Prévoir une surface opaque exploitable quand le flou d’arrière-plan est indisponible ou que la transparence est réduite.
+## Effets et validation
 
-## Développement et validation
+- Déclencher le mouvement sur un geste ou un changement d’état réel. Privilégier CSS et Razor. Réserver JavaScript aux interactions qui le nécessitent. Justifier toute dépendance et conserver ses licences et attributions.
+- Utiliser les variables du thème MudBlazor pour les couleurs, la typographie et les rayons. Prévoir une surface opaque si le flou est indisponible ou la transparence réduite.
+- Respecter `prefers-reduced-motion` avec un retour statique ou un fondu court. Garder les messages d’état visibles et accessibles.
+- Pour chaque changement d’interface, compiler le playbook et lancer `node tests/playbook.cjs`. Vérifier la copie, les thèmes clair et sombre, le mouvement réduit, le clavier, le toucher, la souris, les actions répétées et le retour du focus après fermeture.
 
-- Commencer les sessions avec le nom du dépôt et le sujet. Vérifier les skills applicables et utiliser antislop en mode during pour les changements d’interface.
-- Lire les instructions du BackOffice et son `DESIGN.md` avant tout travail sur l’intégration StoreLocator. Vérifier les API MudBlazor pour la version utilisée.
-- Préférer des changements ciblés, les composants existants et les API de la plateforme. Ajouter une dépendance uniquement si elle répond à un besoin concret.
-- Garder les démonstrations sur des données fictives. Conserver l’authentification et les autorisations du BackOffice pendant toute vérification de son hôte.
-- Compiler le playbook, exécuter `tests/playbook.cjs` et vérifier les interactions touchées. Distinguer une compilation dans le BackOffice d’un test navigateur dans le playbook.
-- Laisser le checkout et les changements locaux existants intacts pendant les essais isolés. Ne pas créer de branche, de worktree, de commit ou de PR sans demande explicite.
+| Composant | Geste ou état à vérifier | Résultat attendu |
+| --- | --- | --- |
+| `MotionMascot` | Passer de `Working` à `Error`, relancer puis choisir `Success`. Modifier `Shape`, `Texture`, `Color` et `Size`. | Rendu peluche sur Canvas, yeux souriants en cas de succès, état lisible sans mouvement et code copié conforme à l’aperçu unique. |
+| `MotionScope` | Basculer sur « Contrôles natifs » (`Effects="false"`). | `data-motion-effects="off"`, durées `--mt-*` à `0s` et case sans rebond. |
+| `motion-surfaces` | Cocher `MudCheckBox` avec Espace, changer `MudRadio`, noter avec `MudRating`, presser `MudSlider`, vider puis quitter un `MudTextField` requis. | Retour visuel sur la sélection, la pression ou l’erreur de validation. |
+| `MotionPresence` | Passer `Visible` à `false`, puis à `true` pendant ou après la sortie. | Contenu `inert` pendant `ExitDurationMs`, puis retiré du DOM. Retour sans saut si la sortie est interrompue. |
+| `MatrixDotLoader` | Combiner `Loading="true" Failed="true" ShowControls="false"`. Sans circuit, basculer `data-loading` et `data-failed`. | Aucun bouton, pulsation ou minimum de hauteur. Erreur en `--matrix-error-color`. La variable `--matrix-color` de l’hôte prime sur `Color`. |
+| `SpinnerToCheck`, `ThinkingStates` | Piloter `Busy`, `Step` et `Succeeded` selon l’opération. | `Succeeded="false"` affiche la croix et `ErrorLabel`. `Busy="true"` sans `OnCancel` désactive le bouton. |

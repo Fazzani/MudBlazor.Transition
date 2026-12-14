@@ -1,0 +1,65 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Demonstrate focus feedback on outlined and underlined MudBlazor fields.", "Focus and value changes", Section = "controls")]
+
+<div class="motion-gallery component-catalog @(EffectsEnabled ? "catalog-effects" : null)">
+    <div class="catalog-story">
+        <div class="catalog-inputs">
+            <MudTextField T="string" Label="@TextLabel" Variant="Variant.Outlined"
+                          Immediate="true" Clearable="true" @bind-Value="_text" />
+            <MudSelect T="string" Label="@SelectLabel" Variant="Variant.Outlined" @bind-Value="_selection"
+                       Disabled="@(_options.Length == 0)"
+                       AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
+                       PopoverClass="@(EffectsEnabled ? "motion-gallery-menu" : null)">
+                @foreach (var option in _options)
+                {
+                    <MudSelectItem Value="@option">@option</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <MudCheckBox T="bool" Label="@CheckLabel" @bind-Value="_showSelection" />
+        <p role="status"><span @key="((_selection, _showSelection))" class="catalog-preview">@Preview</span></p>
+    </div>
+</div>
+
+@code {
+    /// <summary>Label of the text field.</summary>
+    [Parameter] public string TextLabel { get; set; } = T("Name", "Nom");
+    /// <summary>Label of the select field.</summary>
+    [Parameter] public string SelectLabel { get; set; } = T("Choice", "Choix");
+    /// <summary>Select options separated by <c>|</c>, for example <c>Lyon|Nantes|Lille</c>.</summary>
+    [Parameter] public string Options { get; set; } = "";
+    /// <summary>Option selected on the first render.</summary>
+    [Parameter] public string? InitialSelection { get; set; }
+    /// <summary>Text shown in the preview while the text field is empty.</summary>
+    [Parameter] public string EmptyText { get; set; } = T("Preview", "Aperçu");
+    /// <summary>Label of the checkbox that shows the selection in the preview.</summary>
+    [Parameter] public string CheckLabel { get; set; } = T("Show the choice in the preview", "Afficher le choix dans l’aperçu");
+
+    private string? _text;
+    private string? _selection;
+    private string[] _options = [];
+    private bool _showSelection = true;
+
+    private string Preview
+    {
+        get
+        {
+            var text = string.IsNullOrWhiteSpace(_text) ? EmptyText : _text.Trim();
+            return _showSelection && _selection is not null ? $"{text} · {_selection}" : text;
+        }
+    }
+
+    protected override void OnInitialized() => _selection = InitialSelection?.Trim();
+
+    protected override void OnParametersSet()
+    {
+        _options = Options.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (!_options.Contains(_selection))
+        {
+            _selection = _options.FirstOrDefault();
+        }
+    }
+}

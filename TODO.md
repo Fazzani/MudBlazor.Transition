@@ -1,4 +1,4 @@
-# Pistes pour MudBlazor.Transition
+# Pistes pour MudMotion
 
 ## Nouveaux composants à évaluer
 
@@ -37,7 +37,7 @@ Garder deux yeux en forme de graines, un volume doux et une petite couture en M.
 
 Dans **Interactions → États de la mascotte**, choisir l’état, la forme, la texture, la couleur, la taille et l’animation. L’aperçu et le code à copier se mettent à jour ensemble. `transition.js` charge le moteur lorsque la première mascotte devient visible.
 
-Pour régénérer `MudBlazor.Transition/wwwroot/bot-avatars.min.js` uniquement, exécuter ces commandes PowerShell à la racine.
+Pour régénérer `Synker.MudMotion/wwwroot/bot-avatars.min.js` uniquement, exécuter ces commandes PowerShell à la racine.
 
 ```powershell
 npm install --prefix .local/canvas --no-audit --no-fund --ignore-scripts esbuild@0.25.12

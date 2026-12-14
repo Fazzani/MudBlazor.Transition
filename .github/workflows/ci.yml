@@ -37,13 +37,13 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Compiler et publier le viewer
         run: |
-          dotnet publish MotionLab.csproj -c Release -p:Version="$VERSION" -o "$RUNNER_TEMP/viewer"
-          dotnet pack MudBlazor.Transition/MudBlazor.Transition.csproj -c Release --no-build -p:Version="$VERSION" -o "$RUNNER_TEMP/dist"
+          dotnet publish Synker.MudMotion.Playground.csproj -c Release -p:Version="$VERSION" -o "$RUNNER_TEMP/viewer"
+          dotnet pack Synker.MudMotion/Synker.MudMotion.csproj -c Release --no-build -p:Version="$VERSION" -o "$RUNNER_TEMP/dist"
       - name: Tester le viewer publié avec Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.62.1
           cd "$RUNNER_TEMP/viewer"
-          dotnet MotionLab.dll --urls "$MOTION_LAB_URL" &
+          dotnet Synker.MudMotion.Playground.dll --urls "$MOTION_LAB_URL" &
           server=$!
           trap 'kill "$server" || true' EXIT
           curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$MOTION_LAB_URL" -o /dev/null
@@ -51,7 +51,7 @@ jobs:
       - name: Archiver le viewer et calculer les empreintes
         run: |
           cd "$RUNNER_TEMP/viewer"
-          zip -qr "$RUNNER_TEMP/dist/MotionLab-$VERSION.zip" .
+          zip -qr "$RUNNER_TEMP/dist/Synker.MudMotion.Playground-$VERSION.zip" .
           cd "$RUNNER_TEMP/dist"
           sha256sum *.nupkg *.zip > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -70,8 +70,8 @@ jobs:
           persist-credentials: false
       - name: Tester le démarrage du conteneur
         run: |
-          docker build -t motionlab .
-          docker run -d --name viewer -p 127.0.0.1:10000:10000 motionlab
+          docker build -t mudmotion .
+          docker run -d --name viewer -p 127.0.0.1:10000:10000 mudmotion
           trap 'docker logs viewer; docker rm -f viewer' EXIT
           curl --retry 20 --retry-delay 1 --retry-all-errors --max-time 10 --fail --silent --show-error http://127.0.0.1:10000/interactions -o "$RUNNER_TEMP/viewer.html"
           script=$(grep -oE '_framework/blazor\.web(\.[[:alnum:]]+)?\.js' "$RUNNER_TEMP/viewer.html" | head -1)
@@ -95,7 +95,7 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "MudBlazor.Transition $GITHUB_REF_NAME" --generate-notes *.nupkg *.zip SHA256SUMS
+            --title "Synker.MudMotion $GITHUB_REF_NAME" --generate-notes *.nupkg *.zip SHA256SUMS
 
   nuget:
     needs: release
@@ -117,5 +117,5 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          dotnet nuget push "Synker.MudBlazor.Transition.${GITHUB_REF_NAME#v}.nupkg" \
+          dotnet nuget push "Synker.MudMotion.${GITHUB_REF_NAME#v}.nupkg" \
             --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate

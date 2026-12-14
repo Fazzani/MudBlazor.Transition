@@ -1,0 +1,93 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Offer up to three quick actions from a single plus button.", "Open, close and action selection", Section = "actions")]
+
+<div class="gooey-plus" style="@($"--gooey-ink: var(--mud-palette-{Color.ToString().ToLowerInvariant()}, var(--mud-palette-surface))")"
+     data-open="@State(_open)" data-effects="@State(EffectsEnabled)" @onkeydown="HandleKey">
+    <div class="gooey-plus-stage">
+        @if (EffectsEnabled)
+        {
+            <svg class="gooey-plus-layer" aria-hidden="true" focusable="false">
+                <defs>
+                    <filter id="@_filterId" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="8" />
+                        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" />
+                    </filter>
+                </defs>
+                <g filter="@($"url(#{_filterId})")">
+                    <circle class="gooey-plus-core" cx="50%" />
+                    <circle class="gooey-plus-satellite gooey-plus-orbit gooey-plus-first" cx="50%" />
+                    <circle class="gooey-plus-satellite gooey-plus-orbit gooey-plus-second" cx="50%" />
+                    <circle class="gooey-plus-satellite gooey-plus-orbit gooey-plus-third" cx="50%" />
+                </g>
+            </svg>
+        }
+        <MudButton @ref="_trigger" Class="gooey-plus-trigger" Variant="Variant.Filled" Color="Color"
+                   aria-label="@(_open ? CloseLabel : OpenLabel)" aria-expanded="@State(_open)"
+                   aria-controls="@_actionsId" OnClick="Toggle">
+            <span class="gooey-plus-glyph" aria-hidden="true"></span>
+        </MudButton>
+        <div id="@_actionsId" role="group" aria-label="@OpenLabel" inert="@(!_open)">
+            <MudIconButton Class="gooey-plus-action gooey-plus-orbit gooey-plus-first" Icon="@FirstIcon"
+                           Variant="Variant.Filled" Color="Color" aria-label="@FirstLabel" title="@FirstLabel"
+                           OnClick="@(() => SelectAsync(FirstLabel))" />
+            <MudIconButton Class="gooey-plus-action gooey-plus-orbit gooey-plus-second" Icon="@SecondIcon"
+                           Variant="Variant.Filled" Color="Color" aria-label="@SecondLabel" title="@SecondLabel"
+                           OnClick="@(() => SelectAsync(SecondLabel))" />
+            <MudIconButton Class="gooey-plus-action gooey-plus-orbit gooey-plus-third" Icon="@ThirdIcon"
+                           Variant="Variant.Filled" Color="Color" aria-label="@ThirdLabel" title="@ThirdLabel"
+                           OnClick="@(() => SelectAsync(ThirdLabel))" />
+        </div>
+    </div>
+    <p class="gooey-plus-status" role="status">@_selected</p>
+</div>
+
+@code {
+    /// <summary>MudBlazor theme color of the plus button.</summary>
+    [Parameter] public Color Color { get; set; } = Color.Primary;
+    /// <summary>Accessible name of the plus button while the menu is closed.</summary>
+    [Parameter] public string OpenLabel { get; set; } = T("Open actions", "Ouvrir les actions");
+    /// <summary>Accessible name of the plus button while the menu is open.</summary>
+    [Parameter] public string CloseLabel { get; set; } = T("Close actions", "Fermer les actions");
+    /// <summary>Accessible name of the first action.</summary>
+    [Parameter] public string FirstLabel { get; set; } = T("Add to favorites", "Ajouter aux favoris");
+    /// <summary>Accessible name of the second action.</summary>
+    [Parameter] public string SecondLabel { get; set; } = T("Pin", "Épingler");
+    /// <summary>Accessible name of the third action.</summary>
+    [Parameter] public string ThirdLabel { get; set; } = T("Share", "Partager");
+    /// <summary>Material icon of the first action.</summary>
+    [Parameter] public string FirstIcon { get; set; } = Icons.Material.Outlined.Star;
+    /// <summary>Material icon of the second action.</summary>
+    [Parameter] public string SecondIcon { get; set; } = Icons.Material.Outlined.PushPin;
+    /// <summary>Material icon of the third action.</summary>
+    [Parameter] public string ThirdIcon { get; set; } = Icons.Material.Outlined.Share;
+    /// <summary>Raised with the action label when the user chooses an action.</summary>
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private readonly string _filterId = $"gooey-liquid-{Guid.NewGuid():N}";
+    private readonly string _actionsId = $"gooey-actions-{Guid.NewGuid():N}";
+    private MudButton _trigger = default!;
+    private bool _open;
+    private string? _selected;
+
+    private static string State(bool value) => value ? "true" : "false";
+
+    private void Toggle() => _open = !_open;
+
+    private Task HandleKey(KeyboardEventArgs args) => _open && args.Key == "Escape"
+        ? CloseAsync()
+        : Task.CompletedTask;
+
+    private async Task SelectAsync(string label)
+    {
+        _selected = label;
+        await CloseAsync();
+        await OnAction.InvokeAsync(label);
+    }
+
+    private async Task CloseAsync()
+    {
+        _open = false;
+        await _trigger.FocusAsync();
+    }
+}

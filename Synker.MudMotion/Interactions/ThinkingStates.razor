@@ -1,0 +1,143 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@implements IAsyncDisposable
+@attribute [MotionCatalog("Show the stages of a longer operation as it progresses.", "Busy, Step and Succeeded changes", Section = "actions")]
+
+<div class="motion-thinking" data-effects="@(EffectsEnabled ? "true" : "false")"
+     style="--thinking-hold: @(_runStateDurationMs)ms" data-state="@State">
+    <div class="motion-thinking-status">
+        <MudIcon Icon="@(State switch { "complete" => Icons.Material.Outlined.CheckCircle, "error" => Icons.Material.Outlined.ErrorOutline, _ => Icons.Material.Outlined.Pending })"
+                 Size="Size.Small" aria-hidden="true" />
+        <div class="motion-thinking-lines" aria-hidden="true">
+            @foreach (var label in States.Prepend(PendingLabel).Append(SuccessLabel).Append(ErrorLabel))
+            {
+                <span class="motion-thinking-sizer">@label</span>
+            }
+            @if (CurrentStep >= 1)
+            {
+                <span @key="(CurrentStep, false)" class="motion-thinking-previous">@States[CurrentStep - 1]</span>
+            }
+            <span @key="(CurrentStep, true)" class="motion-thinking-current" data-label="@CurrentLabel">@CurrentLabel</span>
+        </div>
+        <span class="mud-sr-only" role="status">@CurrentLabel</span>
+    </div>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleRun" Disabled="ButtonDisabled">
+        @(State == "running" ? StopLabel : RunLabel)
+    </MudButton>
+</div>
+
+@code {
+    /// <summary>Label of the button that starts a run.</summary>
+    [Parameter] public string RunLabel { get; set; } = T("Start preparation", "Lancer la préparation");
+    /// <summary>Label of the button while a run is busy.</summary>
+    [Parameter] public string StopLabel { get; set; } = T("Stop", "Arrêter");
+    /// <summary>Status before the first run.</summary>
+    [Parameter] public string PendingLabel { get; set; } = T("Waiting", "En attente");
+    /// <summary>Label of the first stage.</summary>
+    [Parameter] public string FirstState { get; set; } = T("Preparing", "Préparation");
+    /// <summary>Label of the second stage.</summary>
+    [Parameter] public string SecondState { get; set; } = T("Verifying", "Vérification");
+    /// <summary>Label of the third stage.</summary>
+    [Parameter] public string ThirdState { get; set; } = T("Putting it together", "Assemblage");
+    /// <summary>Status after the last stage.</summary>
+    [Parameter] public string SuccessLabel { get; set; } = T("Complete", "Terminé");
+    /// <summary>Status after a failed run.</summary>
+    [Parameter] public string ErrorLabel { get; set; } = T("Preparation failed", "Échec de la préparation");
+
+    /// <summary>Shows the current stage while your operation runs. Setting it, <see cref="Step"/>, <see cref="Succeeded"/> or <see cref="OnRun"/> lets your application drive the states.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Index of the stage your operation has reached, from 0 to 2. 3 or more shows the success state.</summary>
+    [Parameter] public int? Step { get; set; }
+
+    /// <summary>Result of your operation: <c>true</c> shows the success label, <c>false</c> the error label.</summary>
+    [Parameter] public bool? Succeeded { get; set; }
+
+    /// <summary>Raised when the button starts a run in application-driven mode. Update <see cref="Busy"/>, <see cref="Step"/> and <see cref="Succeeded"/> from the real operation.</summary>
+    [Parameter] public EventCallback OnRun { get; set; }
+
+    /// <summary>Raised when the button stops a busy run in application-driven mode. Without it, the button stays disabled while busy.</summary>
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    /// <summary>Time each demonstration stage stays visible and length of the glint, clamped to 450–5000 milliseconds.</summary>
+    [Parameter] public int StateDurationMs { get; set; } = 1150;
+
+    /// <summary>Raised after the final stage of a demonstration run.</summary>
+    [Parameter] public EventCallback OnCompleted { get; set; }
+
+    private CancellationTokenSource? _activeRun;
+    private int _runStateDurationMs = 1150;
+    private int _step = -1;
+    private string[] States => [FirstState, SecondState, ThirdState];
+    private bool Controlled => Busy || Step.HasValue || Succeeded.HasValue || OnRun.HasDelegate;
+    private string State => Controlled
+        ? Succeeded == false ? "error"
+            : Succeeded == true || Step >= States.Length ? "complete"
+            : Busy || Step >= 0 ? "running" : "idle"
+        : _activeRun is not null ? "running" : _step < 0 ? "idle" : "complete";
+    private int CurrentStep => !Controlled ? _step : State switch
+    {
+        "complete" => States.Length,
+        "running" => Math.Clamp(Step ?? 0, 0, States.Length - 1),
+        "error" => Math.Clamp(Step ?? -1, -1, States.Length - 1),
+        _ => -1
+    };
+    private string CurrentLabel => State == "error" ? ErrorLabel
+        : CurrentStep < 0 ? PendingLabel : CurrentStep == States.Length ? SuccessLabel : States[CurrentStep];
+    private bool ButtonDisabled => Controlled && (State == "running" ? !OnCancel.HasDelegate : !OnRun.HasDelegate);
+
+    protected override void OnParametersSet()
+    {
+        if (Controlled) _runStateDurationMs = Math.Clamp(StateDurationMs, 450, 5000);
+    }
+
+    private async Task ToggleRun()
+    {
+        if (Controlled)
+        {
+            await (State == "running" ? OnCancel : OnRun).InvokeAsync();
+            return;
+        }
+
+        if (_activeRun is { } activeRun)
+        {
+            _activeRun = null;
+            _step = -1;
+            activeRun.Cancel();
+            return;
+        }
+
+        using var run = new CancellationTokenSource();
+        _activeRun = run;
+        _step = 0;
+        _runStateDurationMs = Math.Clamp(StateDurationMs, 450, 5000);
+        try
+        {
+            while (_step < States.Length)
+            {
+                await Task.Delay(_runStateDurationMs, run.Token);
+                run.Token.ThrowIfCancellationRequested();
+                _step++;
+                if (_step < States.Length)
+                    StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException) when (run.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            if (_activeRun == run)
+                _activeRun = null;
+        }
+
+        if (!run.IsCancellationRequested)
+            await OnCompleted.InvokeAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _activeRun?.Cancel();
+        return ValueTask.CompletedTask;
+    }
+}

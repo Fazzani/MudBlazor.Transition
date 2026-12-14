@@ -1,0 +1,104 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@implements IAsyncDisposable
+@attribute [MotionCatalog("Highlight a card while a check runs or to mark it as live.", "Verification start, or continuously", Section = "surfaces")]
+
+<div class="motion-gallery" data-effects="@(EffectsEnabled ? "true" : "false")"
+     style="@($"--beam-period: {Math.Clamp(DurationMs, 400, 15000)}ms; --beam-width: {Math.Clamp(StrokeWidth, 1, 6)}px")">
+    <div class="effect-stage beam-stage">
+        <div class="beam-card">
+            <MudPaper Class="beam-paper" Elevation="0">
+                <div class="beam-icon" aria-hidden="true">
+                    @if (_verifying)
+                    {
+                        <span class="beam-spinner">
+                            <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Inherit" />
+                        </span>
+                    }
+                    else if (_verified)
+                    {
+                        <svg class="beam-check" viewBox="0 0 24 24" width="26" height="26" fill="none"
+                             stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 12.5 9.5 18 20 6" pathLength="1" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <MudIcon Icon="@Icons.Material.Outlined.Place" />
+                    }
+                </div>
+                <div role="status">
+                    <strong>@(_verifying ? BusyLabel : _verified ? SuccessLabel : PendingLabel)</strong>
+                    @if (!string.IsNullOrEmpty(Description))
+                    {
+                        <p>@Description</p>
+                    }
+                </div>
+            </MudPaper>
+            <div @key="_beamRun" class="beam-track" data-continuous="@(Continuous ? "true" : "false")" data-beam="playbook" data-active="" aria-hidden="true">
+                <span data-beam-bloom="true"></span>
+            </div>
+        </div>
+    </div>
+    <footer class="effect-controls">
+        <MudButton Variant="Variant.Outlined" Disabled="_verifying" OnClick="Verify">
+            @(_verified ? RepeatLabel : ButtonLabel)
+        </MudButton>
+    </footer>
+</div>
+
+@code {
+    /// <summary>Keeps the beam moving. Otherwise it runs twice for each verification.</summary>
+    [Parameter] public bool Continuous { get; set; }
+    /// <summary>Length of one beam lap in milliseconds.</summary>
+    [Parameter] public int DurationMs { get; set; } = 1800;
+    /// <summary>Width of the beam in pixels.</summary>
+    [Parameter] public int StrokeWidth { get; set; } = 3;
+    /// <summary>Raised when the user starts a verification. The card shows its busy state until the callback completes.</summary>
+    [Parameter] public EventCallback OnVerify { get; set; }
+    /// <summary>Secondary text under the status, for example the store name.</summary>
+    [Parameter] public string? Description { get; set; }
+    /// <summary>Label of the verification button.</summary>
+    [Parameter] public string ButtonLabel { get; set; } = T("Verify", "Vérifier");
+    /// <summary>Status before the first verification.</summary>
+    [Parameter] public string PendingLabel { get; set; } = T("Awaiting verification", "À vérifier");
+    /// <summary>Status while the verification runs.</summary>
+    [Parameter] public string BusyLabel { get; set; } = T("Verifying…", "Vérification en cours…");
+    /// <summary>Status after a verification.</summary>
+    [Parameter] public string SuccessLabel { get; set; } = T("Verified", "Vérifié");
+    /// <summary>Label of the button after a verification.</summary>
+    [Parameter] public string RepeatLabel { get; set; } = T("Verify again", "Vérifier à nouveau");
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private int _beamRun;
+    private bool _verifying;
+    private bool _verified;
+
+    private async Task Verify()
+    {
+        if (_verifying) return;
+        _verifying = true;
+        try
+        {
+            if (OnVerify.HasDelegate) await OnVerify.InvokeAsync();
+            else await Task.Delay(TimeSpan.FromMilliseconds(420), _lifetime.Token);
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            return;
+        }
+        finally
+        {
+            _verifying = false;
+        }
+        _verified = true;
+        _beamRun++;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

@@ -1,0 +1,34 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Make a premium or upgrade call to action stand out.", "Hover, focus and press", Section = "actions")]
+
+<MudButton Class="motion-pro" Ripple="false" Size="Size" Disabled="Disabled" OnClick="Activate"
+           Style="@($"--pro-period: {Math.Clamp(OrbitDurationMs, 800, 30000)}ms")"
+           data-effects="@(EffectsEnabled ? "true" : "false")">
+    <span class="motion-pro-light" aria-hidden="true"></span>
+    @if (_clicks > 0 && EffectsEnabled)
+    {
+        <span @key="_clicks" class="motion-pro-flash" aria-hidden="true"></span>
+    }
+    <span class="motion-pro-text">@ChildContent</span>
+</MudButton>
+
+@code {
+    /// <summary>MudBlazor size of the button.</summary>
+    [Parameter] public Size Size { get; set; } = Size.Medium;
+    /// <summary>Length of one turn of the gradient around the edge, in milliseconds.</summary>
+    [Parameter] public int OrbitDurationMs { get; set; } = 4500;
+    /// <summary>Disables the control.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Button label.</summary>
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Raised when the control is activated by pointer, touch or keyboard.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    private int _clicks;
+    private Task Activate(MouseEventArgs args)
+    {
+        _clicks++;
+        return OnClick.InvokeAsync(args);
+    }
+}

@@ -1,4 +1,4 @@
-namespace StoreLocator.MotionLab;
+namespace Synker.MudMotion.Playground;
 
 public partial class Preview
 {

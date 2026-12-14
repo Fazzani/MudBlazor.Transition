@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.DataProtection;
 using MudBlazor.Services;
-using StoreLocator.MotionLab;
+using Synker.MudMotion.Playground;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseStaticWebAssets();
