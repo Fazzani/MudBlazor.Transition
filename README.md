@@ -97,7 +97,7 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 | `SpinnerToCheck` | A spinning ring turns into a green checkmark, or a red cross on failure | `Busy`, `Succeeded`, `OnRun`, `OnCancel`, `ErrorLabel`, `DurationMs` |
 | `ThinkingStates` | A shimmer follows three stages of progress | `Busy`, `Step`, `Succeeded`, `OnRun`, `OnCancel`, `StateDurationMs` |
 | `ConfettiBurst` | Confetti arcs over the button as it bounces | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
-| `MatrixDotLoader` | A 4 × 4 dot matrix cycles through four patterns | `Pattern`, `CycleDurationMs`, `Loading` |
+| `MatrixDotLoader` | A 4 × 4 dot matrix cycles through four patterns; `Failed` stops it in the error color | `Pattern`, `CycleDurationMs`, `Loading`, `Failed`, `ShowControls`, `ShowStatus` |
 
 ### [Gestures and counters](https://mudblazor-transition.onrender.com/interactions#gestes)
 

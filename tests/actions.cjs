@@ -46,6 +46,19 @@ module.exports = async function checkActions(page, reduced = false) {
         await matrix.getByRole('button', { name: 'Arrêter' }).click();
     }
     assert.equal(patterns.size, 4);
+    {
+        const sample = area.locator('.interaction-sample').filter({ has: page.locator('.matrix-dot-loader') });
+        await sample.getByRole('button', { name: 'Code', exact: true }).click();
+        const input = sample.locator('textarea');
+        await input.fill((await input.inputValue()).replace('Pattern="0"', 'Pattern="0" Loading="true" Failed="true" ShowControls="false"'));
+        const failed = sample.locator('.matrix-dot-loader[data-failed=true][data-loading=false]');
+        await failed.getByText('Échec du chargement').waitFor();
+        assert.equal(await failed.getByRole('button').count(), 0);
+        assert.equal(await failed.evaluate(el => getComputedStyle(el).minBlockSize), '0px');
+        assert.equal(await failed.locator('.matrix-dot').first().evaluate(el => getComputedStyle(el).animationName), 'none');
+        await sample.getByRole('button', { name: 'Réinitialiser le code' }).click();
+        await sample.getByRole('button', { name: 'Masquer', exact: true }).click();
+    }
 
     const spinner = area.locator('.motion-spinner-check');
     const thinking = area.locator('.motion-thinking');

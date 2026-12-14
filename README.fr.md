@@ -98,7 +98,7 @@ Les noms correspondent aux balises Razor à copier. Les durées sont exprimées 
 | `SpinnerToCheck` | L’anneau devient une pastille verte avec une coche, ou rouge avec une croix en cas d’échec | `Busy`, `Succeeded`, `OnRun`, `OnCancel`, `ErrorLabel`, `DurationMs` |
 | `ThinkingStates` | Reflet et enchaînement de trois états | `Busy`, `Step`, `Succeeded`, `OnRun`, `OnCancel`, `StateDurationMs` |
 | `ConfettiBurst` | Confettis en arc et rebond du bouton | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
-| `MatrixDotLoader` | Matrice 4 × 4 avec quatre motifs | `Pattern`, `CycleDurationMs`, `Loading` |
+| `MatrixDotLoader` | Matrice 4 × 4 avec quatre motifs ; `Failed` l’arrête dans la couleur d’erreur | `Pattern`, `CycleDurationMs`, `Loading`, `Failed`, `ShowControls`, `ShowStatus` |
 
 ### [Gestes et compteurs](https://mudblazor-transition.onrender.com/interactions#gestes)
 

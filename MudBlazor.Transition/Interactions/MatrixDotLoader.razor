@@ -3,8 +3,9 @@
 @attribute [MotionCatalog("Show a compact loading indicator.", "Loading changes", Section = "actions")]
 
 <div class="matrix-dot-loader" data-effects="@(EffectsEnabled ? "true" : "false")"
-     data-loading="@(IsLoading ? "true" : "false")" data-pattern="@(ActivePattern + 1)"
-     style="--matrix-cycle: @(EffectiveCycleDurationMs)ms;--matrix-color: var(--mud-palette-@(Color.ToString().ToLowerInvariant()), var(--mud-palette-primary))">
+     data-loading="@(IsLoading && !Failed ? "true" : "false")" data-failed="@(Failed ? "true" : "false")"
+     data-controls="@(ShowControls ? "true" : "false")" data-pattern="@(ActivePattern + 1)"
+     style="--matrix-cycle: @(EffectiveCycleDurationMs)ms;--matrix-theme-color: var(--mud-palette-@(Color.ToString().ToLowerInvariant()), var(--mud-palette-primary))">
     <div class="matrix-dot-grid" aria-hidden="true">
         @for (var index = 0; index < 16; index++)
         {
@@ -12,8 +13,14 @@
             <span class="matrix-dot" style="--matrix-delay: @(delay)ms"></span>
         }
     </div>
-    <p class="matrix-status" role="status">@(IsLoading ? LoadingText : IdleText)</p>
-    <MudButton Color="Color" Variant="Variant" OnClick="ToggleLoading">@(IsLoading ? StopText : StartText)</MudButton>
+    @if (ShowStatus)
+    {
+        <p class="matrix-status" role="status">@(Failed ? FailedText : IsLoading ? LoadingText : IdleText)</p>
+    }
+    @if (ShowControls)
+    {
+        <MudButton Color="Color" Variant="Variant" OnClick="ToggleLoading">@(IsLoading ? StopText : StartText)</MudButton>
+    }
 </div>
 
 @code {
@@ -25,7 +32,9 @@
     [Parameter] public string IdleText { get; set; } = T("Ready to load", "Prêt à charger");
     /// <summary>Status while loading.</summary>
     [Parameter] public string LoadingText { get; set; } = T("Loading…", "Chargement…");
-    /// <summary>MudBlazor theme color of the button.</summary>
+    /// <summary>Status after a failure, shown while <see cref="Failed"/> is <c>true</c>.</summary>
+    [Parameter] public string FailedText { get; set; } = T("Loading failed", "Échec du chargement");
+    /// <summary>MudBlazor theme color of the dots and the button. Set the CSS variable <c>--matrix-color</c> on a parent to use another color.</summary>
     [Parameter] public Color Color { get; set; } = Color.Primary;
     /// <summary>MudBlazor variant of the button.</summary>
     [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
@@ -34,6 +43,15 @@
     [Parameter] public bool? Loading { get; set; }
     /// <summary>Raised when the user starts or stops loading.</summary>
     [Parameter] public EventCallback<bool?> LoadingChanged { get; set; }
+
+    /// <summary>Stops the pulse and shows the dots in the error color (<c>--matrix-error-color</c>, MudBlazor error by default).</summary>
+    [Parameter] public bool Failed { get; set; }
+
+    /// <summary>Shows the start/stop button. Set <c>false</c> for an indicator driven only by <see cref="Loading"/>; the component then has no minimum height.</summary>
+    [Parameter] public bool ShowControls { get; set; } = true;
+
+    /// <summary>Shows the status text. Set <c>false</c> when the host already announces the state.</summary>
+    [Parameter] public bool ShowStatus { get; set; } = true;
 
     /// <summary>Pattern index from 1 to 4. Use 0 to advance to the next pattern at each start.</summary>
     [Parameter] public int Pattern { get; set; }

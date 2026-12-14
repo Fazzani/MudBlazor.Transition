@@ -8,6 +8,10 @@
     gap: .75rem;
 }
 
+.matrix-dot-loader[data-controls="false"] {
+    min-block-size: 0;
+}
+
 .confetti-burst {
     overflow: clip;
     padding: .25rem .25rem .5rem;
@@ -94,8 +98,13 @@
 .matrix-dot {
     block-size: 10px;
     border-radius: 50%;
-    background: var(--matrix-color, var(--mud-palette-primary));
+    background: var(--matrix-color, var(--matrix-theme-color, var(--mud-palette-primary)));
     opacity: .32;
+}
+
+.matrix-dot-loader[data-failed="true"] .matrix-dot {
+    background: var(--matrix-error-color, var(--mud-palette-error));
+    opacity: .7;
 }
 
 .matrix-dot-loader[data-loading="true"] .matrix-dot:nth-child(-n + 4) {

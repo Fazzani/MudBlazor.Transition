@@ -424,9 +424,15 @@
           "default": "Loading…"
         },
         {
+          "name": "FailedText",
+          "type": "string",
+          "description": "Status after a failure, shown while `Failed` is `true`.",
+          "default": "Loading failed"
+        },
+        {
           "name": "Color",
           "type": "Color",
-          "description": "MudBlazor theme color of the button.",
+          "description": "MudBlazor theme color of the dots and the button. Set the CSS variable `--matrix-color` on a parent to use another color.",
           "default": "Color.Primary"
         },
         {
@@ -444,6 +450,24 @@
           "name": "LoadingChanged",
           "type": "EventCallback<bool?>",
           "description": "Raised when the user starts or stops loading."
+        },
+        {
+          "name": "Failed",
+          "type": "bool",
+          "description": "Stops the pulse and shows the dots in the error color (`--matrix-error-color`, MudBlazor error by default).",
+          "default": "false"
+        },
+        {
+          "name": "ShowControls",
+          "type": "bool",
+          "description": "Shows the start/stop button. Set `false` for an indicator driven only by `Loading`; the component then has no minimum height.",
+          "default": "true"
+        },
+        {
+          "name": "ShowStatus",
+          "type": "bool",
+          "description": "Shows the status text. Set `false` when the host already announces the state.",
+          "default": "true"
         },
         {
           "name": "Pattern",
