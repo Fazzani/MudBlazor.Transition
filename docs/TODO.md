@@ -1,43 +1,43 @@
-# Pistes pour MudMotion
+# MudMotion ideas
 
-## Nouveaux composants à évaluer
+## Component candidates
 
-Les noms sont provisoires. Chaque exemple doit fonctionner dans les deux thèmes, au clavier et au toucher, y compris sans animation.
+Names are provisional. Test each example in both themes, with keyboard and touch input, and with reduced motion enabled.
 
-### Premiers prototypes
+### First prototypes
 
-- [ ] **MotionMascot** — Donner un visage à une opération à côté de `ThinkingStates`. Tester les trois silhouettes ci-dessous sur la même séquence de travail. [Bot Avatars](https://libraries.dev/bots)
-- [ ] **MotionCompare** — Superposer deux images avant/après. Déplacer la séparation avec un `MudSlider`, au doigt ou aux flèches. Garder les deux légendes visibles et vérifier les extrêmes à 0 et 100 %. [beUI](https://beui.dev/components/motion/before-after-slider)
-- [ ] **MotionUploadQueue** — Afficher une vignette par fichier avec sa progression réelle. Transformer la zone de dépôt en aperçu et permettre de relancer uniquement le fichier en échec. Réutiliser `MotionProgress` et laisser le transfert à l’hôte. [BoardUI](https://www.boardui.com/) · [Transitions.dev](https://transitions.dev/)
+- [ ] **MotionMascot** — Show a character alongside `ThinkingStates`. Test all three silhouettes below with the same sequence of states. [Bot Avatars](https://libraries.dev/bots)
+- [ ] **MotionCompare** — Overlay before and after images. Move the divider with a `MudSlider` using touch or arrow keys. Keep both captions visible and test the 0% and 100% positions. [beUI](https://beui.dev/components/motion/before-after-slider)
+- [ ] **MotionUploadQueue** — Turn the drop zone into a preview with a thumbnail and actual progress for each file. Let users retry a failed file independently. Reuse `MotionProgress` and let the host handle uploads. [BoardUI](https://www.boardui.com/) · [Transitions.dev](https://transitions.dev/)
 
-### À explorer ensuite
+### Further ideas
 
-- [ ] **MotionDelta** — Afficher la valeur précédente, la valeur actuelle et l’écart signé. Réutiliser `SpinningCounter` pour le nombre. Vérifier le passage par zéro et le cas où une baisse est favorable, par exemple la latence. [Change Summary d’affectUI](https://www.affectui.com/)
-- [ ] **MotionRangePreview** — Sur une miniature de série temporelle, déplacer une plage ou ajuster ses deux bornes. Transmettre la sélection au graphique hôte et conserver la vue d’ensemble. Tester une sélection au clavier sur une série courte. [Brush d’Evil Charts](https://evilcharts.com/docs/echarts/ui/brush) · [Repères de Bencho](https://bencho.dev/blocks/scrubber)
-- [ ] **MotionNotificationStack** — Regrouper les notifications récentes et les déplier au focus, au survol ou à l’appui. Après fermeture d’un élément, garder le focus dans la pile. Vérifier d’abord si un exemple avec les snackbars natives suffit. [Arc UI](https://uiarc.dev/components/toast-stack) · [beUI](https://beui.dev/)
+- [ ] **MotionDelta** — Show the previous value, current value and signed difference. Reuse `SpinningCounter`. Test crossing zero and metrics where a decrease is good, such as latency. [Change Summary by affectUI](https://www.affectui.com/)
+- [ ] **MotionRangePreview** — Let users move or resize a range on a time series thumbnail. Send the selection to the host chart while keeping the overview visible. Test keyboard selection on a short series. [Evil Charts brush](https://evilcharts.com/docs/echarts/ui/brush) · [Bencho scrubber](https://bencho.dev/blocks/scrubber)
+- [ ] **MotionNotificationStack** — Group recent notifications and expand them on focus, hover or press. Keep focus in the stack after dismissal. First check whether native snackbars cover the use case. [Arc UI](https://uiarc.dev/components/toast-stack) · [beUI](https://beui.dev/)
 
-### Références sans ajout au catalogue
+### References outside the catalog
 
-- [Kobra](https://kobra.systems/) propose des icônes qui changent de forme. Comparer les transitions avec `MorphIconButton` avant d’envisager une variante.
-- [HorizonX](https://horizonx.so/) propose notamment des textures, des shaders et des kits visuels. Aucun besoin d’interaction distinct retenu pour cette sélection.
+- [Kobra](https://kobra.systems/) offers morphing icons. Compare them with `MorphIconButton` before adding a variant.
+- [HorizonX](https://horizonx.so/) offers textures, shaders and visual kits. None of the examples reviewed requires a distinct interaction.
 
-## Mascottes vivantes
+## Animated mascots
 
-### Trois personnages originaux
+### Three original characters
 
-Garder deux yeux en forme de graines, un volume doux et une petite couture en M. La silhouette doit suffire à reconnaître le personnage à 32 px, même en monochrome.
+Use seed-shaped eyes, soft shapes and a small M-shaped seam. Each silhouette should be recognizable at 32 px, even in monochrome.
 
-| Personnage | Silhouette et rôle | Geste lié à l’opération |
+| Character | Shape and role | Response to the operation |
 | --- | --- | --- |
-| **Motte** | Petit galet de terre avec une pousse, pour les tâches de fond | La pousse se déroule au démarrage et ouvre ses deux feuilles à la réussite. |
-| **Plis** | Enveloppe en feutre aux coins arrondis, pour les fichiers | Le rabat suit la progression, se ferme à la livraison et reste entrouvert en cas d’échec. |
-| **Virgule** | Boucle de laine avec une queue courbe, pour les conversations | Le regard se tourne vers le dernier message, la queue se déroule pendant la réponse puis retrouve sa courbe. |
+| **Motte** | A small clump of soil with a sprout for background tasks | The sprout unfurls at startup and opens both leaves on success. |
+| **Plis** | A rounded felt envelope for files | The flap tracks progress, closes on delivery and stays ajar on failure. |
+| **Virgule** | A wool loop with a curved tail for conversations | The eyes follow the latest message. The tail uncoils during the reply and curls back afterward. |
 
-### Essayer Motte dans le playbook
+### Try Motte in the playground
 
-Dans **Interactions → États de la mascotte**, choisir l’état, la forme, la texture, la couleur, la taille et l’animation. L’aperçu et le code à copier se mettent à jour ensemble. `transition.js` charge le moteur lorsque la première mascotte devient visible.
+Open the mascot example in **Interactions**. Change the state, shape, texture, color, size or animation. The preview and copyable code update together. `transition.js` loads the renderer when the first mascot becomes visible.
 
-Pour régénérer `src/Synker.MudMotion/wwwroot/bot-avatars.min.js` uniquement, exécuter ces commandes PowerShell à la racine.
+To rebuild only `src/Synker.MudMotion/wwwroot/bot-avatars.min.js`, run these PowerShell commands from the repository root.
 
 ```powershell
 npm install --prefix .local/canvas --no-audit --no-fund --ignore-scripts esbuild@0.25.12
@@ -45,15 +45,15 @@ $env:NODE_PATH = (Resolve-Path .local/canvas/node_modules).Path
 node tools/build-motte.cjs
 ```
 
-Le script télécharge les huit modules Canvas de [Bot Avatars 0.2.2](https://github.com/Jakubantalik/Libraries.dev/tree/d06640864eb4adc2fe240f899a44ee6210779782/packages/bot-avatars/src) et leur licence MIT. Conserver le fichier généré et la notice dans le dépôt et le paquet NuGet. Aucun paquet npm ne doit entrer dans le rendu. Seul esbuild sert à la compilation.
+The script downloads eight Canvas modules from [Bot Avatars 0.2.2](https://github.com/Jakubantalik/Libraries.dev/tree/d06640864eb4adc2fe240f899a44ee6210779782/packages/bot-avatars/src) and their MIT license. Keep the generated file and license notice in the repository and NuGet package. Rendering requires no npm packages. Only the build uses esbuild.
 
-### Comment les intégrer
+### Integration
 
-- [x] **Comparer le rendu peluche sur la même silhouette.** [Bot Avatars](https://libraries.dev/bots) accepte un tracé SVG dans un carré de 100 × 100 et le matériau `fabric`. Le playbook utilise directement le moteur Canvas 2D sans React. L’animation s’arrête hors écran et quand le composant disparaît.
-- [x] **Distinguer les cinq états.** Aux trois poses du moteur s’ajoutent le sourire de réussite et la tête inclinée en cas d’erreur. Le texte accompagne chaque pose.
+- [x] **Compare plush textures on the same silhouette.** [Bot Avatars](https://libraries.dev/bots) accepts an SVG path in a 100 × 100 square and the `fabric` material. The playground uses Canvas 2D directly without React. Animation stops when the mascot leaves the viewport or the component is removed.
+- [x] **Distinguish five states.** A smile on success and a tilted head on error complement the three built-in poses. Each pose has a text label.
 
-### Critères de choix
+### Evaluation criteria
 
-- [ ] Simuler travail, erreur, relance immédiate et réussite. La pose doit toujours refléter le dernier état. Garder le texte d’état accessible et masquer la mascotte décorative aux lecteurs d’écran.
-- [ ] Avec `MotionScope Effects="false"` ou `prefers-reduced-motion`, montrer une pose fixe par état. Au repos, éviter les boucles continues. Suspendre les animations hors écran et décaler les clignements dans une liste.
-- [ ] Comparer la lisibilité en clair et sombre, le poids chargé et la fluidité avec une mascotte puis vingt. Retenir le moteur externe uniquement si le gain de texture reste visible aux tailles utilisées.
+- [ ] Simulate work, failure, immediate retry and success. The pose must reflect the latest state. Keep status text accessible and hide the decorative mascot from screen readers.
+- [ ] With `MotionScope Effects="false"` or `prefers-reduced-motion`, show a static pose for each state. Avoid continuous idle loops. Pause offscreen animations and stagger blinks in lists.
+- [ ] Compare readability in both themes, download size and frame rate with one mascot and then twenty. Keep the external renderer only if the texture improvement is visible at the sizes used.
