@@ -1,0 +1,73 @@
+@namespace Synker.MudMotion.Playground
+
+@{
+    var selected = Daily[_start..(_end + 1)];
+    var totals = Trips.Select(station => station[_start..(_end + 1)].Sum()).ToArray();
+    var electric = Electric[_start..(_end + 1)].Sum();
+}
+<MotionReveal Transition="RevealTransition.Fade" Effects="Effects">
+    <section class="bike-dashboard" aria-labelledby="bike-title">
+        <header>
+            <div>
+                <h3 id="bike-title">@T("June trips", "Trajets en juin")</h3>
+                <output aria-live="polite">@selected.Sum().ToString("N0")</output>
+                <span>@Days[_start] – @Days[_end]</span>
+            </div>
+            <div role="group" aria-label="@T("Period", "Période")">
+                <MudButton Color="Color.Primary" Ripple="false" Variant="@(_start == 0 && _end == 6 ? Variant.Outlined : Variant.Text)"
+                           aria-pressed="@(_start == 0 && _end == 6 ? "true" : "false")" OnClick="() => SelectWeek(0)">@T("Week 1", "Semaine 1")</MudButton>
+                <MudButton Color="Color.Primary" Ripple="false" Variant="@(_start == 7 && _end == 13 ? Variant.Outlined : Variant.Text)"
+                           aria-pressed="@(_start == 7 && _end == 13 ? "true" : "false")" OnClick="() => SelectWeek(7)">@T("Week 2", "Semaine 2")</MudButton>
+            </div>
+        </header>
+        <div class="bike-series">
+            <div class="bike-views" role="group" aria-label="@T("Chart type", "Type de graphique")">
+                @foreach (var view in new[] { T("Area", "Aire"), T("Line", "Courbe"), T("Bars", "Barres") })
+                {
+                    <MudButton Color="Color.Primary" Ripple="false" Size="Size.Small" Variant="@(_view == view ? Variant.Outlined : Variant.Text)"
+                               aria-pressed="@(_view == view ? "true" : "false")" OnClick="() => _view = view">@view</MudButton>
+                }
+            </div>
+            @if (_view == T("Line", "Courbe"))
+            {
+                <MotionLineChart Label="@T("Daily trips", "Trajets par jour")" Values="selected" Labels="Days[_start..(_end + 1)]" Effects="Effects" />
+            }
+            else if (_view == T("Bars", "Barres"))
+            {
+                <MotionBarChart Label="@T("Daily trips", "Trajets par jour")" Values="selected" Labels="Days[_start..(_end + 1)]" Effects="Effects" />
+            }
+            else
+            {
+                <MotionAreaChart Label="@T("Daily trips", "Trajets par jour")" Values="selected" Labels="Days[_start..(_end + 1)]" Effects="Effects" />
+            }
+            <MotionRangePreview Label="@T("Drag the handles to select days", "Glissez les poignées pour choisir les jours")" Values="Daily" Labels="Days" Effects="Effects"
+                                @bind-Start="_start" @bind-End="_end" />
+        </div>
+        <div class="bike-ranking">
+            <MotionRankingChart Label="@T("Departures by station", "Départs par station")" Values="totals" Color="Color.Info" Effects="Effects"
+                                Labels='@(["Bastille", "Marais", "Nation", "Canal"])' />
+            <h3>@T("Bike types", "Types de vélos")</h3>
+            <MotionDonutChart Label="@T("Bike types", "Types de vélos")" Effects="Effects"
+                              Values="@([electric, selected.Sum() - electric])" Labels='@([T("Electric", "Électrique"), T("Classic", "Classique")])' />
+        </div>
+    </section>
+</MotionReveal>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private static readonly double[][] Trips = [
+        [73, 91, 80, 120, 97, 143, 125, 60, 75, 43, 74, 48, 70, 53],
+        [51, 49, 35, 57, 57, 74, 57, 88, 124, 95, 155, 140, 180, 130],
+        [22, 38, 29, 42, 34, 65, 36, 68, 87, 67, 110, 75, 90, 81],
+        [33, 68, 63, 94, 64, 101, 69, 34, 62, 31, 45, 50, 59, 38]
+    ];
+    private static readonly double[] Electric = [41, 90, 62, 92, 83, 132, 118, 130, 210, 148, 230, 154, 198, 185];
+    private static readonly double[] Daily = Enumerable.Range(0, 14).Select(day => Trips.Sum(row => row[day])).ToArray();
+    private static readonly string[] Days = Enumerable.Range(1, 14).Select(day => $"{day:00}/06").ToArray();
+    private string _view = T("Area", "Aire");
+    private int _start;
+    private int _end = 6;
+
+    private void SelectWeek(int start) => (_start, _end) = (start, start + 6);
+}

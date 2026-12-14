@@ -320,6 +320,7 @@ async function checkReducedMotion(browser) {
     await page.getByRole('heading', { name: 'Interactions', exact: true, level: 1 }).waitFor();
     await require('./actions.cjs')(page, true);
     await require('./native-motion.cjs')(page, true);
+    await require('./charts.cjs')(page, true);
     await page.getByRole('button', { name: 'Vérifier l’adresse', exact: true }).tap();
     await page.getByText('Adresse vérifiée', { exact: true }).waitFor();
     assert.equal(await page.locator(effectBeam).evaluate(el => getComputedStyle(el).animationName), 'none');
@@ -355,6 +356,7 @@ async function checkReducedMotion(browser) {
         await checkNativeTabs(page);
         await require('./surfaces.cjs')(browser);
         await checkEffects(page);
+        await require('./charts.cjs')(page);
         await require('./interactions.cjs')(page);
         await checkReducedMotion(browser);
         assert.deepEqual(errors, []);

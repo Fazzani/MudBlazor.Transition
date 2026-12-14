@@ -1,0 +1,81 @@
+@namespace Synker.MudMotion.Playground
+
+<section id="charts" aria-labelledby="charts-title">
+    <header class="chart-heading">
+        <h2 id="charts-title">@T("Charts", "Graphiques")</h2>
+        <span>@T("Bike share · Sample data", "Vélos en libre-service · Données fictives")</span>
+    </header>
+    <BikeDashboard Effects="Effects" />
+    <div class="effect-grid chart-samples">
+        <InteractionExample Anchor="chart-line" Title="@T("Trips by hour", "Trajets par heure")" Effects="Effects" Source="@Line"
+                            Description="@T("Hover over the curve or use the arrow keys to inspect each hour.", "Survolez la courbe ou utilisez les flèches pour lire chaque heure.")" />
+        <InteractionExample Anchor="chart-area" Title="@T("Active passes", "Abonnements actifs")" Effects="Effects" Source="@Area"
+                            Description="@T("Edit the monthly totals to see the filled area follow the curve.", "Modifiez les totaux mensuels pour voir la surface suivre la courbe.")" />
+        <InteractionExample Anchor="chart-bar" Title="@T("Station returns", "Retours en station")" Effects="Effects" Source="@Bar"
+                            Description="@T("Compare returns across five stations. Change the values to resize the bars.", "Comparez cinq stations et modifiez le nombre de retours pour ajuster les barres.")" />
+        <InteractionExample Anchor="chart-donut" Title="@T("Pass types", "Types de forfaits")" Effects="Effects" Source="@Donut"
+                            Description="@T("Hover over a segment or its label to see its share and count.", "Survolez une part ou sa légende pour voir son pourcentage et son effectif.")" />
+        <InteractionExample Anchor="chart-ranking" Title="@T("Busiest routes", "Itinéraires les plus fréquentés")" Effects="Effects" Source="@Ranking"
+                            Description="@T("Change the trip counts to reorder the routes.", "Modifiez le nombre de trajets pour reclasser les itinéraires.")" />
+        <InteractionExample Anchor="chart-range" Title="@T("Time window", "Plage horaire")" Effects="Effects" Source="@Range"
+                            Description="@T("Drag either handle or use the arrow keys to select the rush hour.", "Déplacez les poignées à la souris ou avec les flèches pour isoler l’heure de pointe.")" />
+        <InteractionExample Anchor="chart-reveal" Title="@T("Reveal on scroll", "Apparition au défilement")" Effects="Effects" Source="@Reveal"
+                            Description="@T("Scroll away and back to replay the sequence. Adjust StaggerMs to change the gap.", "Quittez cette zone puis revenez pour rejouer la séquence. Ajustez le délai avec StaggerMs.")" />
+    </div>
+</section>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private static string Line => $"""
+        <MotionReveal Effects="@Effects" Once="false">
+            <MotionLineChart Label="{T("Trips", "Trajets")}" Effects="@Effects"
+                Labels='@(["6h", "8h", "10h", "12h", "14h", "16h", "18h", "20h"])'
+                Values="@([18, 83, 39, 54, 41, 58, 96, 33])" />
+        </MotionReveal>
+        """;
+
+    private static string Area => $"""
+        <MotionReveal Effects="@Effects" Once="false">
+            <MotionAreaChart Label="{T("Passes", "Abonnements")}" Color="Color.Success" Effects="@Effects"
+                Labels='@([{T("\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\"", "\"Jan\", \"Fév\", \"Mar\", \"Avr\", \"Mai\", \"Juin\"")}])'
+                Values="@([260, 410, 370, 580, 535, 720])" />
+        </MotionReveal>
+        """;
+
+    private static string Bar => $"""
+        <MotionReveal Effects="@Effects" Once="false">
+            <MotionBarChart Label="{T("Returns", "Retours")}" Color="Color.Info" Effects="@Effects"
+                Labels='@(["Canal", "Opéra", "Invalides", "Odéon", "Bastille"])'
+                Values="@([92, 154, 118, 73, 132])" />
+        </MotionReveal>
+        """;
+
+    private static string Donut => $"""
+        <MotionReveal Effects="@Effects" Once="false">
+            <MotionDonutChart Label="{T("Passes", "Forfaits")}" Effects="@Effects"
+                Labels='@(["{T("Day", "Journée")}", "{T("Month", "Mois")}", "{T("Year", "Année")}"])'
+                Values="@([245, 384, 171])" />
+        </MotionReveal>
+        """;
+
+    private static string Ranking => $"""
+        <MotionRankingChart Label="{T("Trips", "Trajets")}" Effects="@Effects"
+            Labels='@(["Canal", "Bastille", "Marais", "Nation"])'
+            Values="@([181, 228, 129, 165])" />
+        """;
+
+    private static string Range => $"""
+        <MotionRangePreview Label="{T("Hours", "Heures")}" Effects="@Effects" Start="2" End="6"
+            Labels='@(["6h", "7h", "8h", "9h", "10h", "11h", "12h", "13h", "14h", "15h"])'
+            Values="@([18, 42, 83, 79, 39, 32, 54, 59, 41, 46])" />
+        """;
+
+    private static string Reveal => $"""
+        <MotionReveal Transition="RevealTransition.SlideUp" StaggerMs="130" Once="false" Effects="@Effects">
+            <MudText Typo="Typo.subtitle2">{T("Bikes available", "Vélos disponibles")}</MudText>
+            <MudText Typo="Typo.h3">42</MudText>
+            <MudText Color="Color.Success">{T("8 more than yesterday", "8 de plus qu’hier")}</MudText>
+        </MotionReveal>
+        """;
+}

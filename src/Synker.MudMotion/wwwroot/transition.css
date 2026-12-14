@@ -14,6 +14,12 @@
 @import './native-controls.css';
 @import './presence.css';
 @import './mascot.css';
+@import './charts.css';
+@import './chart-controls.css';
+
+.mt-reveal {
+    display: block;
+}
 
 snippet-copy {
     display: inline-flex;

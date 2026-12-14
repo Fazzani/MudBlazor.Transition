@@ -140,6 +140,66 @@ body:has(.preview-shell)::after {
     border-radius: var(--mud-default-borderradius);
 }
 .interaction-sample > p { font-size: .94rem; min-height: 3em; }
+#charts {
+    --mud-palette-primary: #527697;
+    --mud-palette-secondary: #bd8292;
+    --mud-palette-info: #528273;
+    --mud-palette-success: #8276a2;
+    margin-block: 3rem 1rem;
+    scroll-margin-top: 1rem;
+}
+.preview-shell[data-theme="dark"] #charts {
+    --mud-palette-primary: #a1bfdc;
+    --mud-palette-secondary: #dfb2bc;
+    --mud-palette-info: #92beaf;
+    --mud-palette-success: #b6add5;
+}
+#charts .mud-button-root { text-transform: none; letter-spacing: normal; }
+#charts .mud-button-root[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--mud-palette-primary) 38%, transparent);
+    background: color-mix(in srgb, var(--mud-palette-primary) 10%, transparent);
+    color: var(--mud-palette-text-primary);
+    font-weight: 600;
+}
+.chart-heading, .bike-dashboard header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.chart-heading { margin-bottom: 1rem; }
+.chart-heading span, .bike-dashboard header span {
+    color: var(--mud-palette-text-secondary);
+    font-size: .9rem;
+}
+.bike-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: var(--panel);
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: var(--mud-default-borderradius);
+}
+.bike-dashboard header { grid-column: 1 / -1; }
+.bike-dashboard h3 { font-size: 1rem; font-weight: 600; }
+.bike-dashboard output { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-inline-end: .75rem; }
+.bike-ranking, .bike-series { display: grid; align-content: start; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.bike-dashboard [role="group"] { display: flex; flex-wrap: wrap; gap: .25rem; }
+.bike-ranking h3 { margin-top: .5rem; }
+.chart-samples .mt-reveal { width: 100%; }
+.chart-samples .interaction-sample { align-self: stretch; grid-template-rows: auto auto 1fr auto; }
+.chart-samples:has(.snippet-panel [aria-expanded="true"]) .interaction-sample { align-self: start; }
+.bike-dashboard .motion-chart-caption { font-size: 1rem; }
+.bike-dashboard .bike-ranking { align-content: space-between; }
+#chart-reveal { grid-column: 1 / -1; }
+#chart-reveal .interaction-stage { text-align: center; min-height: 10rem; }
+#chart-reveal > p { min-height: 0; }
+@media (min-width: 55rem) {
+    .bike-dashboard { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .bike-ranking { padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--mud-palette-divider); }
+}
 #mascot-states-title { grid-column: 1 / -1; }
 #mascot-states-title > p { min-height: 0; margin-bottom: .5rem; }
 @media (min-width: 48rem) {

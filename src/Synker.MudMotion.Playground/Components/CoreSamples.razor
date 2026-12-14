@@ -4,7 +4,7 @@
 <InteractionExample Title="@T("Notification badge", "Badge de notification")" Effects="Effects" Source="@Notification"
                     Description="@T("Activate the bell to receive a notification.", "Activez la cloche pour recevoir une notification.")" />
 <InteractionExample Title="@T("Spinning counter", "Compteur rotatif")" Effects="Effects" Source="@Counter"
-                    Description="@T("Draw another number even while the digits are spinning.", "Relancez le tirage, même pendant la rotation.")" />
+                    Description="@T("Draw a number to see five reels shrink to three.", "Lancez le tirage pour passer de cinq rouleaux à trois.")" />
 <InteractionExample Title="@T("Icon morph", "Transformation d’icône")" Effects="Effects" Source="@Morph"
                     Description="@T("The two menu lines turn into a cross.", "Les deux traits du menu se transforment en croix.")" />
 <InteractionExample Title="@T("Like button", "Bouton J’aime")" Effects="Effects" Source="@Like"
@@ -24,7 +24,7 @@
 
     private static string Counter => $"""
         <SpinningCounter ButtonText="{T("Draw a number", "Tirer un nombre")}" Label="{T("Drawn number", "Numéro tiré")}"
-                         InitialValue="278" Variant="Variant.Outlined" Effects="@Effects" />
+                         InitialValue="12500" MinDigits="3" Variant="Variant.Outlined" Effects="@Effects" />
         """;
 
     private static string Morph => $"""

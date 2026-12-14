@@ -1,0 +1,33 @@
+@namespace Synker.MudMotion
+@using System.Globalization
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Show how items move through a ranking.", "The values or rank order change.", Section = "charts")]
+
+<figure @ref="_element" class="motion-ranking-chart" data-effects="@(EffectsEnabled ? "on" : "off")"
+        data-locale="@CultureInfo.CurrentCulture.Name" style="@ChartStyle">
+    <figcaption class="motion-chart-caption">@Label</figcaption>
+    @if (_rows.Length == 0)
+    {
+        <p class="motion-chart-empty">@T("No data", "Aucune donnée")</p>
+    }
+    else
+    {
+        <ol class="motion-ranking-chart__list" role="list" aria-label="@Label" style="--rank-count: @_rows.Length">
+            @foreach (var row in _rows)
+            {
+                <li @key="row.Key" class="motion-ranking-chart__row" value="@row.Rank" data-rank="@row.Rank"
+                    aria-posinset="@row.Rank" aria-setsize="@_rows.Length" style="@RowStyle(row, row.Rank - 1)">
+                    <span class="motion-ranking-chart__position">@row.Rank</span>
+                    <span class="motion-ranking-chart__label" title="@row.Label">@row.Label</span>
+                    <span class="motion-ranking-chart__value motion-chart-number" data-value="@Invariant(row.Value)">
+                        <span class="motion-chart-number__exact">@row.Value.ToString("G", CultureInfo.CurrentCulture)</span>
+                        <span class="motion-chart-number__animated" aria-hidden="true"></span>
+                    </span>
+                    <span class="motion-ranking-chart__track" aria-hidden="true">
+                        <span class="motion-ranking-chart__bar"></span>
+                    </span>
+                </li>
+            }
+        </ol>
+    }
+</figure>

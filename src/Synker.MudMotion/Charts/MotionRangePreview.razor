@@ -1,0 +1,39 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Select part of a time series while keeping the full trend in view.", "A range handle moves or the selected range changes.", Section = "charts")]
+
+<figure class="motion-range-preview" data-effects="@(EffectsEnabled ? "on" : "off")"
+        data-start="@_start" data-end="@_end" style="@SelectionStyle">
+    <figcaption class="motion-chart-caption">@Label</figcaption>
+    @if (_last < 0)
+    {
+        <p class="motion-chart-empty">@T("No data", "Aucune donnée")</p>
+    }
+    else
+    {
+        <div class="motion-range-preview__plot" aria-hidden="true" dir="ltr">
+            <span class="motion-range-preview__selection"></span>
+            <svg viewBox="0 0 100 48" preserveAspectRatio="none" focusable="false">
+                <path d="@_path" fill="none" vector-effect="non-scaling-stroke" />
+            </svg>
+            <motion-chart-tip hidden data-samples="@System.Text.Json.JsonSerializer.Serialize(_samples.Select((value, i) => $"{PointLabel(i)} · {(double.IsFinite(value) ? value.ToString() : "—")}"))"></motion-chart-tip>
+        </div>
+        @if (_last > 0)
+        {
+            <motion-range-controls class="motion-range-preview__controls" role="group" aria-label="@Label" dir="ltr"
+                                   style="--start-max: @(Number(Position(_end)))%; --end-min: @(Number(Position(_start)))%"
+                                   data-labels="@System.Text.Json.JsonSerializer.Serialize(Enumerable.Range(0, _last + 1).Select(PointLabel))">
+                <input class="motion-range-preview__start" type="range" min="0" max="@_end" step="1"
+                       aria-label="@T("Start of range", "Début de la plage")" aria-valuetext="@PointDescription(_start)"
+                       @bind:get="_start" @bind:set="SetStartAsync" />
+                <input class="motion-range-preview__end" type="range" min="@_start" max="@_last" step="1"
+                       aria-label="@T("End of range", "Fin de la plage")" aria-valuetext="@PointDescription(_end)"
+                       @bind:get="_end" @bind:set="SetEndAsync" />
+            </motion-range-controls>
+        }
+        <div class="motion-range-preview__bounds">
+            <span>@T("Start", "Début") <strong>@PointLabel(_start)</strong></span>
+            <span>@T("End", "Fin") <strong>@PointLabel(_end)</strong></span>
+        </div>
+    }
+</figure>

@@ -526,6 +526,78 @@
       ]
     },
     {
+      "name": "MotionAreaChart",
+      "section": "charts",
+      "need": "Show how a quantity varies relative to zero.",
+      "trigger": "The area fills on entry and follows value changes.",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#charts",
+      "parameters": [
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the series, followed by its category labels and values."
+        },
+        {
+          "name": "Values",
+          "type": "double[]",
+          "description": "Ordered observations. Non-finite values and negative donut weights are treated as zero."
+        },
+        {
+          "name": "Labels",
+          "type": "string[]",
+          "description": "Category names in value order. Missing names fall back to one-based positions."
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the series or first donut segment.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "MotionBarChart",
+      "section": "charts",
+      "need": "Compare values across categories.",
+      "trigger": "Columns rise in sequence and resize when values change.",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#charts",
+      "parameters": [
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the series, followed by its category labels and values."
+        },
+        {
+          "name": "Values",
+          "type": "double[]",
+          "description": "Ordered observations. Non-finite values and negative donut weights are treated as zero."
+        },
+        {
+          "name": "Labels",
+          "type": "string[]",
+          "description": "Category names in value order. Missing names fall back to one-based positions."
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the series or first donut segment.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
       "name": "MotionButton",
       "section": "controls",
       "need": "Show press feedback and the pending, success or failure state of an action on a standard MudBlazor button.",
@@ -619,6 +691,42 @@
           "name": "UserAttributes",
           "type": "Dictionary<string, object>",
           "description": "Additional HTML attributes passed to the underlying MudBlazor element."
+        }
+      ]
+    },
+    {
+      "name": "MotionDonutChart",
+      "section": "charts",
+      "need": "Compare category shares of a total.",
+      "trigger": "Segments sweep around the ring and resize when weights change.",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#charts",
+      "parameters": [
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the series, followed by its category labels and values."
+        },
+        {
+          "name": "Values",
+          "type": "double[]",
+          "description": "Ordered observations. Non-finite values and negative donut weights are treated as zero."
+        },
+        {
+          "name": "Labels",
+          "type": "string[]",
+          "description": "Category names in value order. Missing names fall back to one-based positions."
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the series or first donut segment.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
         }
       ]
     },
@@ -744,6 +852,42 @@
           "name": "UserAttributes",
           "type": "Dictionary<string, object>",
           "description": "Additional HTML attributes passed to the underlying MudBlazor element."
+        }
+      ]
+    },
+    {
+      "name": "MotionLineChart",
+      "section": "charts",
+      "need": "Trace a trend across successive observations.",
+      "trigger": "The line draws on entry and follows value changes.",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#charts",
+      "parameters": [
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Accessible name of the series, followed by its category labels and values."
+        },
+        {
+          "name": "Values",
+          "type": "double[]",
+          "description": "Ordered observations. Non-finite values and negative donut weights are treated as zero."
+        },
+        {
+          "name": "Labels",
+          "type": "string[]",
+          "description": "Category names in value order. Missing names fall back to one-based positions."
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the series or first donut segment.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
         }
       ]
     },
@@ -964,6 +1108,140 @@
           "name": "UserAttributes",
           "type": "Dictionary<string, object>",
           "description": "Additional HTML attributes passed to the underlying MudBlazor element."
+        }
+      ]
+    },
+    {
+      "name": "MotionRangePreview",
+      "section": "charts",
+      "need": "Select part of a time series while keeping the full trend in view.",
+      "trigger": "A range handle moves or the selected range changes.",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#charts",
+      "parameters": [
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Visible and accessible name of the time-series preview.",
+          "default": "Time range"
+        },
+        {
+          "name": "Values",
+          "type": "double[]",
+          "description": "Values in time order. Non-finite samples leave gaps in the plot."
+        },
+        {
+          "name": "Labels",
+          "type": "string[]",
+          "description": "Optional point labels in time order. Missing labels use the one-based point number."
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the preview line and range handles.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Start",
+          "type": "int",
+          "description": "Inclusive, zero-based position of the first selected point.",
+          "default": "0"
+        },
+        {
+          "name": "End",
+          "type": "int",
+          "description": "Inclusive, zero-based position of the last selected point. Defaults to the last sample.",
+          "default": "2147483647"
+        },
+        {
+          "name": "StartChanged",
+          "type": "EventCallback<int>",
+          "description": "Raised when the first selected position changes. Supports `@bind-Start`."
+        },
+        {
+          "name": "EndChanged",
+          "type": "EventCallback<int>",
+          "description": "Raised when the last selected position changes. Supports `@bind-End`."
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "MotionRankingChart",
+      "section": "charts",
+      "need": "Show how items move through a ranking.",
+      "trigger": "The values or rank order change.",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#charts",
+      "parameters": [
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Visible and accessible name of the ranking.",
+          "default": "Ranking"
+        },
+        {
+          "name": "Values",
+          "type": "double[]",
+          "description": "Values to rank in descending order. Non-finite values are omitted."
+        },
+        {
+          "name": "Labels",
+          "type": "string[]",
+          "description": "Item names aligned with the values. Use unique names to preserve row identity across reorders."
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "MudBlazor theme color of the ranking bars.",
+          "default": "Color.Primary"
+        },
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "name": "MotionReveal",
+      "section": "charts",
+      "need": "Draw attention to content as it enters the viewport.",
+      "trigger": "The content enters the viewport",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#charts",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "ChildContent",
+          "type": "RenderFragment",
+          "description": "Content to reveal."
+        },
+        {
+          "name": "Transition",
+          "type": "RevealTransition",
+          "description": "How the content enters the viewport.",
+          "default": "RevealTransition.SlideUp"
+        },
+        {
+          "name": "Once",
+          "type": "bool",
+          "description": "Reveals only on the first entrance when enabled. Otherwise the effect repeats after leaving the viewport.",
+          "default": "true"
+        },
+        {
+          "name": "StaggerMs",
+          "type": "int",
+          "description": "Delay between direct child elements in milliseconds. Use zero to animate the group. The total delay is capped at 1000 milliseconds.",
+          "default": "0"
         }
       ]
     },
@@ -1433,7 +1711,7 @@
         {
           "name": "ButtonText",
           "type": "string",
-          "description": "Label of the button that draws a random number. Without it, no button is shown.",
+          "description": "Label of the button that draws a number from 0 to 999. Leave empty to hide the button.",
           "default": "Draw a number"
         },
         {
@@ -1457,13 +1735,19 @@
         {
           "name": "InitialValue",
           "type": "int",
-          "description": "Value shown on the first render when `Value` is not set, from 0 to 999.",
+          "description": "Starting number when `Value` is unset. Negative values display as zero.",
           "default": "0"
+        },
+        {
+          "name": "MinDigits",
+          "type": "int",
+          "description": "Minimum number of digits, clamped to 1–10. Adds leading zeros without truncating larger numbers.",
+          "default": "3"
         },
         {
           "name": "Value",
           "type": "int?",
-          "description": "Displayed value from 0 to 999. Changing it spins the reels to the new number. Use `@bind-Value`."
+          "description": "Number to display. The reels expand as needed and spin on changes. Negative values display as zero. Use `@bind-Value`."
         },
         {
           "name": "ValueChanged",

@@ -5,7 +5,8 @@ async function checkSnippets(page, gallery) {
     assert.equal(await gallery.locator('.transitions-panel').count(), 0);
     const allSamples = gallery.locator('.interaction-sample');
     const samples = gallery.locator('.core-samples .interaction-sample');
-    assert.equal(await allSamples.count(), 25);
+    assert.equal(await allSamples.count(), 32);
+    assert.equal(await gallery.locator('.chart-samples .interaction-sample').count(), 7);
     assert.equal(await gallery.locator('.action-samples .interaction-sample').count(), 7);
     assert.equal(await samples.count(), 6);
     assert.equal(await gallery.locator('.catalog-samples .interaction-sample').count(), 10);
@@ -94,7 +95,7 @@ async function checkSnippets(page, gallery) {
     await like.getByRole('button', { name: 'J’aime', exact: true }).waitFor();
     assert.equal(await like.locator('.snippet-error').textContent(), '');
     assert.ok(await samples.nth(5).getByText('Sommet', { exact: true }).isVisible());
-    console.log('Vingt-cinq exemples éditables. Texte, paramètres, balise, événements, copie, erreur et réinitialisation vérifiés.');
+    console.log('Trente-deux exemples éditables. Texte, paramètres, balise, événements, copie, erreur et réinitialisation vérifiés.');
 }
 
 module.exports = async function checkInteractions(page) {
@@ -119,6 +120,13 @@ module.exports = async function checkInteractions(page) {
 
     const spin = gallery.getByRole('button', { name: 'Tirer un nombre' });
     const drum = gallery.locator('.counter-drum');
+    const counter = core.locator('.interaction-sample').filter({ has: page.locator('.counter-sample') });
+    const checkNumber = async expected => {
+        await counter.locator('output .mud-sr-only').filter({ hasText: new RegExp(`^${expected}$`) }).waitFor();
+        const digits = await drum.evaluateAll(elements => elements.map(el => Number(el.style.getPropertyValue('--step')) % 10).join(''));
+        assert.equal(digits, expected);
+    };
+    await checkNumber('12500');
     const draw = async () => {
         const previous = await drum.first().getAttribute('style');
         await spin.press('Enter');
@@ -129,8 +137,27 @@ module.exports = async function checkInteractions(page) {
     await draw();
     await page.waitForFunction(() => Array.from(document.querySelectorAll('.counter-drum'))
         .every(el => el.getAnimations().every(animation => animation.playState === 'finished')));
-    const digits = await drum.evaluateAll(elements => elements.map(el => Number(el.style.getPropertyValue('--step')) % 10).join(''));
-    await gallery.locator('output[aria-label="Numéro tiré"]').getByText(digits, { exact: true }).waitFor();
+    const drawn = await gallery.locator('output[aria-label="Numéro tiré"] .mud-sr-only').textContent();
+    assert.match(drawn, /^\d{3}$/);
+    await checkNumber(drawn);
+
+    await counter.getByRole('button', { name: 'Code', exact: true }).click();
+    const editor = counter.locator('textarea');
+    for (const [parameters, expected] of [
+        ['Value="2147483647"', '2147483647'],
+        ['Value="42"', '042'],
+        ['Value="42" MinDigits="5"', '00042'],
+        ['Value="42" MinDigits="1"', '42'],
+        ['Value="-1" MinDigits="0"', '0'],
+        ['Value="0" MinDigits="100"', '0000000000']
+    ]) {
+        await editor.fill(`<SpinningCounter ${parameters} ButtonText="" />`);
+        await checkNumber(expected);
+        assert.ok(await counter.locator('output').evaluate(el => el.offsetWidth > 0 && el.offsetWidth <= el.parentElement.clientWidth));
+    }
+    await counter.getByRole('button', { name: 'Réinitialiser le code' }).click();
+    await checkNumber('12500');
+    await counter.getByRole('button', { name: 'Masquer', exact: true }).click();
 
     const morph = gallery.locator('#icon-morph-button');
     const shape = gallery.locator('.icon-morph-path');

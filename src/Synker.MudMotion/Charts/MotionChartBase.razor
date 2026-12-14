@@ -1,0 +1,146 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+
+@{
+    var data = Values.Select(Observation).ToArray();
+    var count = data.Length;
+    var title = string.IsNullOrWhiteSpace(Label) ? T("Chart", "Graphique") : Label;
+    var description = count == 0 ? T("No data", "Aucune donnée") : string.Join(", ", data.Select((v, i) => $"{Name(i)} {v}"));
+    var scale = count == 0 ? 0 : data.Max(v => Math.Abs(v));
+    var ratios = data.Select(v => scale == 0 ? 0 : v / scale).ToArray();
+    var palette = Kind == "donut" ? Palette.Prepend(Color).Distinct().Select(Shade).ToArray() : [];
+    var total = Kind == "donut" ? ratios.Sum() : 0;
+}
+<div @ref="ChartElement" class="motion-chart" data-motion-chart="@Kind" data-motion-effects="@(EffectsEnabled ? "on" : "off")"
+     data-effects="@(Kind == "donut" ? (EffectsEnabled ? "on" : "off") : null)"
+     data-locale="@(Kind == "donut" ? System.Globalization.CultureInfo.CurrentCulture.Name : null)"
+     role="img" aria-label="@title, @description" style="--mt-series: @Shade(Color)">
+    @if (count == 0)
+    {
+        <span>@description</span>
+    }
+    else if (Kind == "donut")
+    {
+        var offset = 0d;
+        <div class="motion-chart-ring" aria-hidden="true">
+            <svg @key="count" viewBox="0 0 120 120" fill="none" stroke-width="15">
+                <g transform="rotate(-90 60 60)">
+                    <circle cx="60" cy="60" r="50" stroke="var(--mud-palette-divider)" />
+                    @for (var i = 0; i < count; i++)
+                    {
+                        var share = total == 0 ? 0 : 100 * ratios[i] / total;
+                        var gap = share < 100 ? Math.Min(.8, share / 4) : 0;
+                        <circle class="motion-chart-segment" data-chart-index="@i" cx="60" cy="60" r="50" pathLength="100"
+                                stroke="@palette[i % palette.Length]" stroke-dasharray="@Number(share - gap) 100"
+                                stroke-dashoffset="@Number(-offset)" style="--mt-delay: @(Math.Min(i, 8) * 55)ms" />
+                        offset += share;
+                    }
+                </g>
+            </svg>
+            @{ var sum = data.Sum(); }
+            @if (double.IsFinite(sum))
+            {
+                <strong>
+                    <small>Total</small>
+                    <span class="motion-chart-number" data-value="@sum.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                        <span class="motion-chart-number__exact">@sum.ToString("G6")</span>
+                        <span class="motion-chart-number__animated" aria-hidden="true"></span>
+                    </span>
+                </strong>
+            }
+        </div>
+    }
+    else
+    {
+        var low = Math.Min(0, ratios.Min());
+        var high = scale == 0 ? 1 : Math.Max(0, ratios.Max());
+        double Y(double value) => 8 + 120 * (high - value) / (high - low);
+        var baseline = Y(0);
+        var step = 360d / count;
+        var heights = ratios.Select(Y).Select(Number).ToArray();
+        <svg @key="count" viewBox="0 0 360 136" fill="none" aria-hidden="true">
+            <path d="M0 8H360 M0 48H360 M0 88H360 M0 128H360" stroke="var(--mud-palette-divider)" stroke-dasharray="3 4" />
+            <path d="M0 @Number(baseline)H360" stroke="var(--mud-palette-divider)" />
+            @if (Kind != "bar")
+            {
+                // Horizontal tangents keep each segment within its two observations.
+                var path = new System.Text.StringBuilder($"M{Number(step / 2)} {heights[0]}");
+                for (var i = 1; i < count; i++)
+                {
+                    var mid = Number(i * step);
+                    path.Append($" C{mid} {heights[i - 1]} {mid} {heights[i]} {Number((i + .5) * step)} {heights[i]}");
+                }
+                var line = path.ToString();
+                @if (Kind == "area")
+                {
+                    <defs>
+                        <linearGradient id="@_gradientId" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                            @if (high > 0)
+                            {
+                                <stop offset="0" stop-color="var(--mt-series)" stop-opacity=".38" />
+                            }
+                            <stop offset="@Number(high / (high - low))" stop-color="var(--mt-series)" stop-opacity=".03" />
+                            @if (low < 0)
+                            {
+                                <stop offset="1" stop-color="var(--mt-series)" stop-opacity=".38" />
+                            }
+                        </linearGradient>
+                    </defs>
+                    <path class="motion-chart-area" d="@line V @Number(baseline) H @Number(step / 2) Z" fill="url(#@_gradientId)" />
+                }
+                <path class="motion-chart-line" d="@line" stroke="var(--mt-series)" stroke-width="2.4" stroke-linecap="round" pathLength="1" />
+            }
+            else
+            {
+                <defs>
+                    <linearGradient id="@_gradientId" x1="0" y1="0" x2="0" y2="1">
+                        <stop stop-color="var(--mt-series)" />
+                        <stop offset="1" stop-color="var(--mt-series)" stop-opacity=".6" />
+                    </linearGradient>
+                </defs>
+            }
+            @for (var i = 0; i < count; i++)
+            {
+                var x = (i + .5) * step;
+                var y = Y(ratios[i]);
+                @if (Kind == "bar")
+                {
+                    var width = Math.Min(48, step * .56);
+                    <rect class="motion-chart-bar" x="@Number(x - width / 2)" width="@Number(width)" rx="5"
+                          y="@Number(Math.Min(baseline, y))" height="@Number(Math.Abs(baseline - y))" fill="url(#@_gradientId)"
+                          style="transform-origin: center @Number(baseline)px; --mt-delay: @(Math.Min(i, 8) * 45)ms" />
+                }
+                else
+                {
+                    <g class="motion-chart-observation">
+                        <rect x="@Number(i * step)" width="@Number(step)" height="136" fill="transparent" />
+                        <path d="M @Number(x) 0 V136" stroke="var(--mt-series)" stroke-dasharray="2 3" />
+                        <circle class="motion-chart-point" cx="@Number(x)" cy="@heights[i]" r="@Number(Math.Min(3, step / 3))"
+                                stroke="var(--mt-series)" stroke-width="1.75" fill="var(--mud-palette-surface)" />
+                    </g>
+                }
+            }
+        </svg>
+    }
+    @if (count > 0)
+    {
+        <div class="motion-chart-labels" aria-hidden="true">
+            @for (var i = 0; i < count; i++)
+            {
+                <div data-chart-index="@i">
+                    @if (Kind == "donut")
+                    {
+                        <i style="background: @palette[i % palette.Length]"></i>
+                    }
+                    <span>@Name(i)</span>
+                    @if (Kind == "donut" && total > 0)
+                    {
+                        <small>@((ratios[i] / total).ToString("P0"))</small>
+                    }
+                    <strong>@data[i]</strong>
+                </div>
+            }
+        </div>
+        <motion-chart-tip hidden aria-hidden="true"></motion-chart-tip>
+    }
+</div>

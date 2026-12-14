@@ -13,7 +13,7 @@ Names are provisional. Test each example in both themes, with keyboard and touch
 ### Further ideas
 
 - [ ] **MotionDelta** — Show the previous value, current value and signed difference. Reuse `SpinningCounter`. Test crossing zero and metrics where a decrease is good, such as latency. [Change Summary by affectUI](https://www.affectui.com/)
-- [ ] **MotionRangePreview** — Let users move or resize a range on a time series thumbnail. Send the selection to the host chart while keeping the overview visible. Test keyboard selection on a short series. [Evil Charts brush](https://evilcharts.com/docs/echarts/ui/brush) · [Bencho scrubber](https://bencho.dev/blocks/scrubber)
+- [x] **MotionRangePreview** — Let users move or resize a range on a time series thumbnail. Send the selection to the host chart while keeping the overview visible. Test keyboard selection on a short series. [Evil Charts brush](https://evilcharts.com/docs/echarts/ui/brush) · [Bencho scrubber](https://bencho.dev/blocks/scrubber)
 - [ ] **MotionNotificationStack** — Group recent notifications and expand them on focus, hover or press. Keep focus in the stack after dismissal. First check whether native snackbars cover the use case. [Arc UI](https://uiarc.dev/components/toast-stack) · [beUI](https://beui.dev/)
 
 ### References outside the catalog

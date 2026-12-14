@@ -1,0 +1,300 @@
+:is(.motion-ranking-chart, .motion-range-preview) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--mud-palette-text-primary);
+}
+
+.motion-chart-caption {
+    margin-block-end: 0.75rem;
+    font-weight: 600;
+}
+
+.motion-chart-empty {
+    color: var(--mud-palette-text-secondary);
+}
+
+.motion-ranking-chart__list {
+    --rank-row-height: 3rem;
+    position: relative;
+    block-size: calc(var(--rank-row-height) * var(--rank-count));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.motion-ranking-chart__row {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(1.5rem, auto) minmax(0, 1fr) minmax(0, auto);
+    align-content: start;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+    line-height: 1.4;
+    transform: translateY(calc(var(--rank-row-height) * var(--rank-index)));
+}
+
+.motion-ranking-chart__position,
+.motion-ranking-chart__value {
+    font-variant-numeric: tabular-nums;
+}
+
+.motion-ranking-chart__position {
+    color: var(--mud-palette-text-secondary);
+}
+
+.motion-ranking-chart__label,
+.motion-ranking-chart__value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.motion-ranking-chart__value {
+    max-inline-size: min(45vw, 11rem);
+    text-align: end;
+}
+
+.motion-chart-number__animated {
+    display: none;
+}
+
+.motion-ranking-chart__track {
+    position: relative;
+    grid-column: 2 / -1;
+    block-size: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--mud-default-borderradius);
+    background: color-mix(in srgb, var(--mud-palette-text-primary) 9%, transparent);
+}
+
+.motion-ranking-chart__track::before {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-start: var(--rank-zero);
+    border-inline-start: 1px solid var(--mud-palette-text-secondary);
+    content: '';
+}
+
+.motion-ranking-chart__bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--rank-start);
+    inline-size: var(--rank-width);
+    border-radius: inherit;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--chart-accent) 70%, transparent), var(--chart-accent));
+}
+
+.motion-ranking-chart__row:hover .motion-ranking-chart__label,
+.motion-ranking-chart__row:hover .motion-ranking-chart__value {
+    font-weight: 700;
+}
+
+.motion-ranking-chart__row:hover .motion-ranking-chart__bar { background: var(--chart-accent); }
+.motion-ranking-chart__row:hover .motion-ranking-chart__track { transform: scaleY(1.35); }
+.motion-ranking-chart__row[data-rank="1"] .motion-ranking-chart__position { font-weight: 700; }
+
+.motion-range-preview {
+    --range-thumb-size: 44px;
+    --range-plot-height: 80px;
+    --grip-inset: 12px;
+    --range-thumb-offset: calc(var(--range-thumb-size) / 2);
+}
+
+.motion-range-preview__plot {
+    position: relative;
+    block-size: var(--range-plot-height);
+    margin-inline: calc(var(--range-thumb-offset) + var(--grip-inset));
+    border-radius: var(--mud-default-borderradius);
+    background: color-mix(in srgb, var(--mud-palette-text-primary) 5%, transparent);
+}
+
+.motion-range-preview__plot:has(motion-chart-tip:not([hidden]))::after {
+    position: absolute;
+    inset-block: 0;
+    left: var(--inspect-x);
+    border-left: 1px dashed var(--mud-palette-text-primary);
+    content: '';
+    pointer-events: none;
+}
+
+.motion-range-preview__plot svg {
+    display: block;
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+}
+
+.motion-range-preview__plot path {
+    stroke: var(--chart-accent);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.motion-range-preview__selection {
+    position: absolute;
+    inset-block: 0;
+    left: var(--range-start);
+    right: calc(100% - var(--range-end));
+    box-sizing: border-box;
+    min-inline-size: 2px;
+    border-inline: 1px solid var(--chart-accent);
+    background-color: color-mix(in srgb, var(--chart-accent) 15%, transparent);
+}
+
+.motion-range-preview__controls {
+    position: relative;
+    display: block;
+    block-size: var(--range-thumb-size);
+    margin-inline: calc(var(--range-thumb-offset) + var(--grip-inset));
+}
+
+.motion-range-preview__controls::before,
+.motion-range-preview__controls::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 1px);
+    height: 2px;
+    border-radius: var(--mud-default-borderradius);
+    inset-inline: calc(-1 * var(--grip-inset));
+    background: var(--mud-palette-divider);
+}
+
+.motion-range-preview__controls::after {
+    left: calc(var(--range-start) - var(--grip-inset));
+    right: calc(100% - var(--range-end) - var(--grip-inset));
+    background: var(--chart-accent);
+    pointer-events: none;
+}
+
+.motion-range-preview__controls input {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    appearance: none;
+    box-sizing: border-box;
+    block-size: var(--range-thumb-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+    touch-action: pan-y;
+    outline: none;
+}
+
+.motion-range-preview__controls input:is(:hover, :focus-visible, :active) {
+    filter: drop-shadow(0 0 2px var(--chart-accent));
+    --thumb-fill: var(--mud-palette-text-primary);
+}
+
+/* Native input tracks must follow their min/max, even while the preview moves. */
+.motion-range-preview__start {
+    left: calc(-1 * var(--range-thumb-offset) - var(--grip-inset));
+    width: calc(var(--start-max) + var(--range-thumb-size));
+}
+
+.motion-range-preview__end {
+    left: calc(var(--end-min) - var(--range-thumb-offset) + var(--grip-inset));
+    width: calc(100% - var(--end-min) + var(--range-thumb-size));
+}
+
+.motion-range-preview__controls input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--range-thumb-size);
+    height: var(--range-thumb-size);
+    box-sizing: border-box;
+    pointer-events: auto;
+    cursor: ew-resize;
+    border: solid transparent;
+    border-width: 13px 20px;
+    border-radius: 22px / 15px;
+    background: var(--thumb-fill, var(--chart-accent)) padding-box;
+}
+
+.motion-range-preview__controls input::-moz-range-thumb {
+    width: var(--range-thumb-size);
+    height: var(--range-thumb-size);
+    box-sizing: border-box;
+    pointer-events: auto;
+    cursor: ew-resize;
+    border: solid transparent;
+    border-width: 13px 20px;
+    border-radius: 22px / 15px;
+    background: var(--thumb-fill, var(--chart-accent)) padding-box;
+}
+
+.motion-range-preview__bounds {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.motion-range-preview__bounds span:last-child {
+    text-align: end;
+}
+
+.motion-range-preview__bounds strong {
+    color: var(--mud-palette-text-primary);
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-ranking-chart[data-effects="on"] .motion-ranking-chart__track { transition: transform 150ms ease-out; }
+
+    .motion-ranking-chart[data-effects="on"] .motion-ranking-chart__row {
+        transition: transform 360ms cubic-bezier(0.2, 0.75, 0.3, 1);
+    }
+
+    .motion-ranking-chart[data-effects="on"] .motion-ranking-chart__bar {
+        transition: inline-size 360ms ease-out, inset-inline-start 360ms ease-out;
+    }
+
+    [data-effects="on"][data-chart-numbers-ready] .motion-chart-number__exact {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    [data-effects="on"][data-chart-numbers-ready] .motion-chart-number__animated {
+        display: inline;
+    }
+
+}
+
+@media (forced-colors: active) {
+    .motion-ranking-chart__bar {
+        background-color: Highlight;
+        forced-color-adjust: none;
+    }
+
+    .motion-range-preview__plot path {
+        stroke: CanvasText;
+    }
+
+    .motion-range-preview__selection {
+        border-color: Highlight;
+    }
+
+    .motion-range-preview__controls input::-webkit-slider-thumb {
+        background: Highlight content-box;
+        forced-color-adjust: none;
+    }
+
+    .motion-range-preview__controls input::-moz-range-thumb {
+        background: Highlight content-box;
+        forced-color-adjust: none;
+    }
+}

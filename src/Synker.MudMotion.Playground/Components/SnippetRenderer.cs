@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Components;
@@ -9,7 +10,7 @@ namespace Synker.MudMotion.Playground;
 internal static class SnippetRenderer
 {
     private static readonly Dictionary<string, Type> Components = typeof(LikeButton).Assembly.GetExportedTypes()
-        .Where(type => type.IsSubclassOf(typeof(ComponentBase)) && type != typeof(CopyCodeButton))
+        .Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(ComponentBase)) && type != typeof(CopyCodeButton))
         .Concat([typeof(MudButton), typeof(MudIconButton), typeof(MudIcon), typeof(MudBadge),
                  typeof(MudPaper), typeof(MudText), typeof(MudAlert), typeof(MudStack), typeof(MudTabPanel),
                  typeof(MudRating), typeof(MudForm), typeof(MudSkeleton)])
@@ -97,6 +98,23 @@ internal static class SnippetRenderer
     {
         type = Nullable.GetUnderlyingType(type) ?? type;
         if (type == typeof(string)) return value;
+        // Accept literal Razor collections only. Never compile an editor expression.
+        if ((type == typeof(double[]) || type == typeof(string[])) &&
+            value.StartsWith("@([", StringComparison.Ordinal) && value.EndsWith("])", StringComparison.Ordinal))
+        {
+            try
+            {
+                var json = value[2..^1];
+                if (type == typeof(double[]) && JsonSerializer.Deserialize<double[]>(json) is { Length: <= 128 } numbers && numbers.All(double.IsFinite))
+                    return numbers;
+                if (type == typeof(string[]) && JsonSerializer.Deserialize<string[]>(json) is { Length: <= 128 } labels && labels.All(label => label is not null))
+                    return labels;
+            }
+            catch (JsonException)
+            {
+                throw new FormatException(T("Check the chart values and labels.", "Vérifiez les valeurs et les libellés du graphique."));
+            }
+        }
         if (type == typeof(bool) && bool.TryParse(value, out var flag)) return flag;
         if (type == typeof(int) && int.TryParse(value, out var number)) return number;
         if (type == typeof(double) && double.TryParse(value, System.Globalization.NumberStyles.Float,

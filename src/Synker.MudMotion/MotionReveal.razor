@@ -1,0 +1,32 @@
+@namespace Synker.MudMotion
+@inherits MotionComponentBase
+@attribute [MotionCatalog("Draw attention to content as it enters the viewport.", "The content enters the viewport", Section = "charts")]
+
+<motion-reveal class="mt-reveal" data-effects="@(EffectsEnabled ? "on" : "off")"
+               data-transition="@TransitionName" data-once="@(Once ? "true" : "false")"
+               data-stagger-ms="@Math.Max(0, StaggerMs)">
+    @ChildContent
+</motion-reveal>
+
+@code {
+    /// <summary>Content to reveal.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>How the content enters the viewport.</summary>
+    [Parameter] public RevealTransition Transition { get; set; } = RevealTransition.SlideUp;
+
+    /// <summary>Reveals only on the first entrance when enabled. Otherwise the effect repeats after leaving the viewport.</summary>
+    [Parameter] public bool Once { get; set; } = true;
+
+    /// <summary>Delay between direct child elements in milliseconds. Use zero to animate the group. The total delay is capped at 1000 milliseconds.</summary>
+    [Parameter] public int StaggerMs { get; set; }
+
+    private string TransitionName => Transition switch
+    {
+        RevealTransition.Fade => "fade",
+        RevealTransition.SlideLeft => "slide-left",
+        RevealTransition.Scale => "scale",
+        RevealTransition.BlurIn => "blur-in",
+        _ => "slide-up"
+    };
+}

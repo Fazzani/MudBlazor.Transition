@@ -19,6 +19,7 @@ internal static partial class ComponentCatalog
     {
         ["actions"] = "#actions",
         ["gestures"] = "#gestes",
+        ["charts"] = "#charts",
         ["controls"] = "#controles",
         ["surfaces"] = "#surfaces",
     };
@@ -292,6 +293,8 @@ internal static partial class ComponentCatalog
 
     private static string TypeName(Type type)
     {
+        if (type.IsArray)
+            return TypeName(type.GetElementType()!) + "[]";
         if (Nullable.GetUnderlyingType(type) is { } inner)
             return TypeName(inner) + "?";
         if (type.IsGenericType)

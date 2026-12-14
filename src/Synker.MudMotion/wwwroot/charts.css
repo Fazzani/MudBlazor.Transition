@@ -1,0 +1,164 @@
+.motion-chart {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    color: var(--mud-palette-text-primary);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+.motion-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.motion-chart-labels {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    font-size: .8125rem;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.motion-chart-labels span {
+    display: block;
+    color: var(--mud-palette-text-secondary);
+}
+
+.motion-chart[data-motion-chart="donut"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
+.motion-chart-ring {
+    position: relative;
+    flex: 0 1 11rem;
+    min-width: 0;
+}
+
+.motion-chart-ring strong {
+    position: absolute;
+    inset: 20%;
+    display: grid;
+    place-content: center;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.motion-chart-ring + .motion-chart-labels {
+    flex: 1 1 8rem;
+    grid-auto-flow: row;
+    gap: .5rem;
+    text-align: start;
+}
+
+.motion-chart-ring + .motion-chart-labels > div {
+    display: grid;
+    grid-template-columns: .625rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: .625rem;
+}
+
+.motion-chart-labels i {
+    height: .625rem;
+    border-radius: var(--mud-default-borderradius);
+}
+
+.motion-chart:focus-visible {
+    outline: 2px solid var(--mt-series);
+    outline-offset: .25rem;
+}
+
+.motion-chart-ring strong { text-align: center; }
+.motion-chart small {
+    color: var(--mud-palette-text-secondary);
+    font-weight: 500;
+    font-size: .75rem;
+}
+.motion-chart-ring + .motion-chart-labels strong { grid-column: 4; }
+.motion-chart-labels > div { padding-block: .2rem; border-radius: var(--mud-default-borderradius); }
+.motion-chart-labels > [data-inspected] { background: color-mix(in srgb, var(--mt-series) 14%, transparent); }
+.motion-chart-observation > path { opacity: 0; }
+.motion-chart-observation:has([data-inspected]) > path { opacity: .7; }
+.motion-chart-point[data-inspected] { fill: var(--mt-series); stroke-width: 4; }
+.motion-chart-segment[data-inspected] { stroke-width: 19; }
+.motion-chart:has([data-inspected]) :is(.motion-chart-bar, .motion-chart-segment):not([data-inspected]) { opacity: .52; }
+.motion-chart svg, .motion-range-preview__plot { cursor: crosshair; }
+.motion-chart-ring strong { pointer-events: none; }
+.motion-chart-ring svg { overflow: visible; }
+.motion-chart-segment { pointer-events: visiblePainted; }
+
+motion-chart-tip:not([hidden]) {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    max-width: 100%;
+    padding: .38rem .7rem;
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    border: 1px solid color-mix(in srgb, var(--mud-palette-text-primary) 12%, transparent);
+    border-radius: var(--mud-default-borderradius);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.4;
+    pointer-events: none;
+    overflow-wrap: anywhere;
+    box-shadow: 0 3px 12px rgb(0 0 0 / 8%);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+        motion-chart-tip:not([hidden]) {
+            background: color-mix(in srgb, var(--mud-palette-surface) 42%, transparent);
+            -webkit-backdrop-filter: blur(14px) saturate(120%);
+            backdrop-filter: blur(14px) saturate(120%);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-chart[data-motion-effects="on"] .motion-chart-labels > div { transition: background-color 140ms; }
+    .motion-chart[data-motion-effects="on"] :is(.motion-chart-line, .motion-chart-area) {
+        transition: d 380ms ease-out;
+    }
+
+    .motion-chart[data-motion-effects="on"] .motion-chart-line {
+        stroke-dasharray: 1;
+        animation: mt-chart-draw 600ms ease-out backwards;
+    }
+
+    .motion-chart[data-motion-effects="on"] .motion-chart-area {
+        animation: mt-chart-fill 480ms ease-out 120ms backwards;
+    }
+
+    .motion-chart[data-motion-effects="on"] .motion-chart-point {
+        transition: cy 380ms ease-out, stroke-width 130ms, fill 130ms;
+        animation: mt-chart-fill 180ms ease-out 430ms backwards;
+    }
+
+    .motion-chart[data-motion-effects="on"] .motion-chart-bar {
+        transition: y 380ms ease-out, height 380ms ease-out, opacity 130ms;
+        animation: mt-chart-grow 420ms ease-out var(--mt-delay) backwards;
+    }
+
+    .motion-chart[data-motion-effects="on"] .motion-chart-segment {
+        transition: stroke-dasharray 380ms ease-out, stroke-dashoffset 380ms ease-out, stroke-width 130ms, opacity 130ms;
+        animation: mt-chart-sweep 480ms ease-out var(--mt-delay) backwards;
+    }
+
+    .mt-reveal[data-reveal-ready]:not([data-revealed]) .motion-chart[data-motion-effects="on"] svg * {
+        animation: none;
+    }
+}
+
+@keyframes mt-chart-draw { from { stroke-dashoffset: 1; } }
+@keyframes mt-chart-fill { from { opacity: 0; } }
+@keyframes mt-chart-grow { from { transform: scaleY(0); } }
+@keyframes mt-chart-sweep { from { stroke-dasharray: 0 100; } }

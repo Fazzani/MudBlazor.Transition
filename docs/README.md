@@ -102,12 +102,41 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 | `ConfettiBurst` | Confetti arcs over the button as it bounces | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
 | `MatrixDotLoader` | A 4 × 4 dot matrix cycles through four patterns; `Failed` stops it in the error color | `Pattern`, `CycleDurationMs`, `Loading`, `Failed`, `ShowControls`, `ShowStatus` |
 
+### [Charts and scroll reveals](https://mudblazor-transition.onrender.com/interactions#charts)
+
+The bike share example connects a date range to daily trips, station rankings and bike types. The figures are fictional. All charts use `double[] Values`, `string[] Labels`, `Label`, `Color` and `Effects`. The playbook sets a local palette. Applications inherit their own MudBlazor theme.
+
+| Component | Interaction |
+| --- | --- |
+| `MotionReveal` | Animate `ChildContent` on viewport entry. `Transition` accepts `Fade`, `SlideUp`, `SlideLeft`, `Scale` or `BlurIn`. Set `Once="false"` to replay on re-entry and `StaggerMs` to delay successive direct children. |
+| `MotionLineChart`, `MotionAreaChart` | Trace a series and highlight its points. The area fades toward zero. |
+| `MotionBarChart` | Grow bars from zero and compare positive or negative values. |
+| `MotionDonutChart` | Show the total and the share of each category. Negative weights count as zero. |
+| `MotionRankingChart` | Animate rank changes. Keep each category at a stable input position when updating its value. |
+| `MotionRangePreview` | Drag the handles on the rail below the plot. The preview follows the pointer locally and commits on release. Keyboard changes commit immediately. `@bind-Start` and `@bind-End` select inclusive, zero-based indices through `StartChanged` and `EndChanged`. |
+
+```razor
+<MotionReveal Transition="RevealTransition.SlideUp">
+    <MotionAreaChart Label="Daily trips" Values="trips[start..(end + 1)]" Labels="days[start..(end + 1)]" />
+</MotionReveal>
+<MotionRangePreview Label="Days" Values="trips" Labels="days" @bind-Start="start" @bind-End="end" />
+
+@code {
+    private readonly double[] trips = [179, 246, 207, 313, 252, 383, 287];
+    private readonly string[] days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    private int start;
+    private int end = 4;
+}
+```
+
+Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and use Left, Right, Home or End to move between observations. Escape dismisses the tooltip. Load `transition.js` for tooltips and viewport entry. Without JavaScript, the chart and its labels remain visible. `MotionScope`, `Effects="false"` and reduced motion keep values visible without the entrance animation.
+
 ### [Gestures and counters](https://mudblazor-transition.onrender.com/interactions#gestes)
 
 | Component | Effect | Useful parameters |
 | --- | --- | --- |
 | `NotificationBell` | The bell rings on arrival and the badge updates or fades out at zero | `Count`, `OnClick`, `ArrivalVersion`, `Compact`, `Label`, `MaxBadgeCount` |
-| `SpinningCounter` | Three reels spin to a random or specified number | `Value`, `InitialValue`, `ButtonText` |
+| `SpinningCounter` | Reels expand to fit any nonnegative `int`. `MinDigits` pads with zeros (default 3, range 1–10). The optional button draws from 0 to 999. | `Value`, `InitialValue`, `MinDigits`, `ButtonText` |
 | `MorphIconButton` | The menu lines rotate into a cross | `Open`, `Color`, `Label` |
 | `LikeButton` | The heart fills and releases particles | `Liked`, `Variant`, `Color`, `ChildContent` |
 | `PhysicsDragDrop` | A tile moves between two zones and springs back on release | `ChildContent`, zone labels |
