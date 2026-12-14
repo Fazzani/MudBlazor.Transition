@@ -1,10 +1,10 @@
 # MudMotion
 
-[English](README.md) · **Français**
+[English](../README.md) · **Français**
 
 [![CI et release](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/Synker.MudMotion?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Synker.MudMotion/)
-[![Licence MIT](https://img.shields.io/badge/licence-MIT-218739)](LICENSE)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-218739)](../LICENSE)
 [![Dernière version](https://img.shields.io/github/v/release/Fazzani/Synker.MudMotion?logo=github&color=2563eb)](https://github.com/Fazzani/Synker.MudMotion/releases/latest)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![MudBlazor 9.15.0](https://img.shields.io/badge/MudBlazor-9.15.0-594AE2)](https://www.nuget.org/packages/MudBlazor/9.15.0)
@@ -46,7 +46,7 @@ dotnet add package Synker.MudMotion
 Si vous développez la bibliothèque avec votre application, remplacez la référence au paquet par une référence au projet. Adaptez ce chemin à votre arborescence.
 
 ```powershell
-dotnet add reference ../Synker.MudMotion/Synker.MudMotion/Synker.MudMotion.csproj
+dotnet add reference ../Synker.MudMotion/src/Synker.MudMotion/Synker.MudMotion.csproj
 ```
 
 </details>
@@ -225,10 +225,12 @@ Ces deux fichiers sont générés à partir des composants, de leur attribut `[M
 
 ## Développement local
 
+La bibliothèque et le playbook se trouvent dans `src/`, la documentation dans `docs/`, les tests navigateur dans `tests/` et les générateurs de ressources dans `tools/`.
+
 Depuis la racine du dépôt, lancez le [storybook local](http://127.0.0.1:5189/) avec le SDK .NET 10.
 
 ```powershell
-dotnet watch --project Synker.MudMotion.Playground.csproj --no-hot-reload run --urls http://127.0.0.1:5189
+dotnet watch --project src/Synker.MudMotion.Playground/Synker.MudMotion.Playground.csproj --no-hot-reload run --urls http://127.0.0.1:5189
 ```
 
 Pour tester une release sans compiler les sources, décompressez l’archive `Synker.MudMotion.Playground-*.zip` et lancez `dotnet Synker.MudMotion.Playground.dll --urls http://127.0.0.1:5189` depuis son dossier avec le runtime ASP.NET Core 10 à jour.
@@ -250,7 +252,7 @@ Les tests couvrent tous les exemples éditables, l’édition, la copie, les th�
 
 [GitHub Actions](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml) teste le viewer publié avec Playwright et vérifie le démarrage du conteneur Docker ainsi que la disponibilité du script Blazor. Un tag `vX.Y.Z` publie le paquet NuGet, l’archive du viewer et les empreintes `SHA256SUMS` sur GitHub Releases après validation. Le job `nuget` vérifie ensuite les empreintes et publie le même paquet sur NuGet.org. Avant de créer un tag de release, configurez Trusted Publishing sur NuGet.org avec le propriétaire `Fazzani`, le dépôt `Synker.MudMotion`, le fichier de workflow `ci.yml` et l’environnement `nuget`. Réservez cet environnement GitHub aux tags `v*`. [Configuration de Trusted Publishing sur NuGet.org](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
 
-Le viewer utilise Blazor Server et WebSockets. Pour le déployer sur [Render](https://render.com/docs/web-services), créez un **Web Service** basé sur `master`, avec le [Dockerfile](Dockerfile) à la racine, le port `10000` et le contrôle HTTP `/`. Pour les déploiements automatiques, connectez le fournisseur Git et choisissez **After CI Checks Pass**. Les [filtres Render](https://render.com/docs/monorepo-support#build-filters) du site ciblent le code, les ressources web et les fichiers de compilation. Les changements de documentation ou de tests seuls ne déclenchent pas de déploiement.
+Le viewer utilise Blazor Server et WebSockets. Pour le déployer sur [Render](https://render.com/docs/web-services), créez un **Web Service** basé sur `master`, avec le [Dockerfile](../Dockerfile) à la racine, le port `10000` et le contrôle HTTP `/`. Pour les déploiements automatiques, connectez le fournisseur Git et choisissez **After CI Checks Pass**. Les [filtres Render](https://render.com/docs/monorepo-support#build-filters) du site ciblent le code, les ressources web et les fichiers de compilation. Les changements de documentation ou de tests seuls ne déclenchent pas de déploiement.
 
 <details>
 <summary>Charger un thème BackOffice local</summary>
@@ -258,8 +260,8 @@ Le viewer utilise Blazor Server et WebSockets. Pour le déployer sur [Render](ht
 Le thème reste dans l’hôte de démonstration. Indiquez le dossier contenant le projet Blazor du BackOffice.
 
 ```powershell
-$backOffice = '../BackOffice'
-dotnet run --project Synker.MudMotion.Playground.csproj -p:StoreLocatorBackOffice="$backOffice" --urls http://127.0.0.1:5189
+$backOffice = (Resolve-Path '../BackOffice').Path
+dotnet run --project src/Synker.MudMotion.Playground/Synker.MudMotion.Playground.csproj -p:StoreLocatorBackOffice="$backOffice" --urls http://127.0.0.1:5189
 ```
 
 </details>
@@ -267,7 +269,7 @@ dotnet run --project Synker.MudMotion.Playground.csproj -p:StoreLocatorBackOffic
 <details>
 <summary>Régénérer les ressources des effets</summary>
 
-Les ressources de [Border Beam](https://libraries.dev/beam) et [Liquid Glass](https://github.com/DevSam7t3/liquid-glass) sont livrées avec leurs licences MIT dans `Synker.MudMotion/wwwroot`. React sert uniquement à extraire la feuille de style de Border Beam. Le navigateur charge les ressources localement.
+Les ressources de [Border Beam](https://libraries.dev/beam) et [Liquid Glass](https://github.com/DevSam7t3/liquid-glass) sont livrées avec leurs licences MIT dans `src/Synker.MudMotion/wwwroot`. React sert uniquement à extraire la feuille de style de Border Beam. Le navigateur charge les ressources localement.
 
 ```powershell
 $deps = Join-Path $env:TEMP 'motion-lab-deps'

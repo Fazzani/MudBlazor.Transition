@@ -1,11 +1,8 @@
 *
-!*.cs
-!*.csproj
-!*.razor
+!src/
+!src/**
 !README.md
-!Components/
-!Synker.MudMotion/
-!wwwroot/
+!LICENSE
 **/bin/
 **/obj/
 **/node_modules/

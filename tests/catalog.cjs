@@ -1,11 +1,11 @@
 // Checks the machine-readable catalog served for AI agents.
 // The server answers 500 when a public component lacks [MotionCatalog] or a parameter lacks an XML summary.
-// Run with CATALOG_WRITE=1 to refresh Synker.MudMotion/components.json, which ships in the NuGet package.
+// Run with CATALOG_WRITE=1 to refresh src/Synker.MudMotion/components.json, which ships in the NuGet package.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const committedPath = path.join(__dirname, '../Synker.MudMotion/components.json');
+const committedPath = path.join(__dirname, '../src/Synker.MudMotion/components.json');
 
 async function fetchText(origin, route) {
     const response = await fetch(origin + route);
@@ -30,7 +30,7 @@ module.exports = async function checkCatalog(origin) {
         console.log(`components.json rewritten with ${catalog.components.length} components.`);
     } else {
         const committed = fs.readFileSync(committedPath, 'utf8').replaceAll('\r\n', '\n');
-        assert.equal(committed, json, 'Synker.MudMotion/components.json is stale: run the tests with CATALOG_WRITE=1 and commit the file.');
+        assert.equal(committed, json, 'src/Synker.MudMotion/components.json is stale: run the tests with CATALOG_WRITE=1 and commit the file.');
     }
 
     const llms = await fetchText(origin, '/llms.txt');

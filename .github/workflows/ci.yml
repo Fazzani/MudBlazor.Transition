@@ -37,8 +37,8 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Compiler et publier le viewer
         run: |
-          dotnet publish Synker.MudMotion.Playground.csproj -c Release -p:Version="$VERSION" -o "$RUNNER_TEMP/viewer"
-          dotnet pack Synker.MudMotion/Synker.MudMotion.csproj -c Release --no-build -p:Version="$VERSION" -o "$RUNNER_TEMP/dist"
+          dotnet publish src/Synker.MudMotion.Playground/Synker.MudMotion.Playground.csproj -c Release -p:Version="$VERSION" -o "$RUNNER_TEMP/viewer"
+          dotnet pack src/Synker.MudMotion/Synker.MudMotion.csproj -c Release --no-build -p:Version="$VERSION" -o "$RUNNER_TEMP/dist"
       - name: Tester le viewer publié avec Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.62.1

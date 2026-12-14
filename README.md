@@ -1,6 +1,6 @@
 # MudMotion
 
-**English** · [Français](https://github.com/Fazzani/Synker.MudMotion/blob/master/README.fr.md)
+**English** · [Français](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/README.fr.md)
 
 [![CI and releases](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/Synker.MudMotion?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Synker.MudMotion/)
@@ -28,7 +28,7 @@ dotnet add package Synker.MudMotion
 If you’re working on the library alongside your app, use a project reference instead of the package. Adjust the path to your checkout.
 
 ```shell
-dotnet add reference ../Synker.MudMotion/Synker.MudMotion/Synker.MudMotion.csproj
+dotnet add reference ../Synker.MudMotion/src/Synker.MudMotion/Synker.MudMotion.csproj
 ```
 
 </details>
@@ -224,10 +224,12 @@ Both files are generated from the components, their `[MotionCatalog]` attribute 
 
 ## Local development
 
+The library and playground live in `src/`, documentation in `docs/`, browser checks in `tests/`, and asset generators in `tools/`.
+
 From the repository root, use the .NET 10 SDK to start the [local storybook](http://127.0.0.1:5189/).
 
 ```shell
-dotnet watch --project Synker.MudMotion.Playground.csproj --no-hot-reload run --urls http://127.0.0.1:5189
+dotnet watch --project src/Synker.MudMotion.Playground/Synker.MudMotion.Playground.csproj --no-hot-reload run --urls http://127.0.0.1:5189
 ```
 
 To try a release without building it, extract `Synker.MudMotion.Playground-*.zip` and run `dotnet Synker.MudMotion.Playground.dll --urls http://127.0.0.1:5189` from the extracted directory with the ASP.NET Core 10 runtime installed.
@@ -257,8 +259,8 @@ The viewer uses Blazor Server and WebSockets. On [Render](https://render.com/doc
 The theme stays in the demo host. Set the path to the Blazor BackOffice project directory.
 
 ```powershell
-$backOffice = '../BackOffice'
-dotnet run --project Synker.MudMotion.Playground.csproj -p:StoreLocatorBackOffice="$backOffice" --urls http://127.0.0.1:5189
+$backOffice = (Resolve-Path '../BackOffice').Path
+dotnet run --project src/Synker.MudMotion.Playground/Synker.MudMotion.Playground.csproj -p:StoreLocatorBackOffice="$backOffice" --urls http://127.0.0.1:5189
 ```
 
 </details>
@@ -266,7 +268,7 @@ dotnet run --project Synker.MudMotion.Playground.csproj -p:StoreLocatorBackOffic
 <details>
 <summary>Regenerate effect assets</summary>
 
-The [Border Beam](https://libraries.dev/beam) and [Liquid Glass](https://github.com/DevSam7t3/liquid-glass) assets ship with their MIT licenses in `Synker.MudMotion/wwwroot`. React is only needed to extract the Border Beam stylesheet. Browsers load the resulting assets locally.
+The [Border Beam](https://libraries.dev/beam) and [Liquid Glass](https://github.com/DevSam7t3/liquid-glass) assets ship with their MIT licenses in `src/Synker.MudMotion/wwwroot`. React is only needed to extract the Border Beam stylesheet. Browsers load the resulting assets locally.
 
 ```powershell
 $deps = Join-Path $env:TEMP 'motion-lab-deps'

@@ -5,10 +5,10 @@
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DefaultItemExcludes>$(DefaultItemExcludes);.local/**;Synker.MudMotion/**;**/bin/**;**/obj/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/bin/**;**/obj/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="Synker.MudMotion/Synker.MudMotion.csproj" />
+    <ProjectReference Include="../Synker.MudMotion/Synker.MudMotion.csproj" />
     <Using Include="MudBlazor" />
   </ItemGroup>
   <PropertyGroup Condition="'$(StoreLocatorBackOffice)' != ''">

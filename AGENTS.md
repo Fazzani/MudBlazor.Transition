@@ -26,7 +26,7 @@ try { node tests/playbook.cjs } finally { Remove-Item Env:CATALOG_WRITE }
 node tests/playbook.cjs
 ```
 
-Inclure `Synker.MudMotion/components.json` dans le changement. Sans `CATALOG_WRITE`, `tests/catalog.cjs` compare le JSON versionné au JSON servi. Dans les deux modes, il vérifie l’en-tête de `/llms.txt` et la présence de chaque composant.
+Inclure `src/Synker.MudMotion/components.json` dans le changement. Sans `CATALOG_WRITE`, `tests/catalog.cjs` compare le JSON versionné au JSON servi. Dans les deux modes, il vérifie l’en-tête de `/llms.txt` et la présence de chaque composant.
 
 ## Effets et validation
 
