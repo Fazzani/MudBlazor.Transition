@@ -1,7 +1,7 @@
 @namespace StoreLocator.MotionLab
 @using System.Xml
 
-<section class="interaction-sample" aria-labelledby="@(_id + "-title")">
+<section id="@Anchor" class="interaction-sample" aria-labelledby="@(_id + "-title")">
     <h2 id="@(_id + "-title")">@Title</h2>
     <p>@Description</p>
     <div class="interaction-stage">
@@ -10,6 +10,7 @@
             <ErrorContent>@T("Check the example parameters.", "Vérifiez les paramètres de l’exemple.")</ErrorContent>
         </ErrorBoundary>
     </div>
+    @Controls
     <div class="snippet-panel">
         <header>
             <MotionButton Variant="Variant.Text" Color="Color.Inherit" Effects="Effects" StartIcon="@Icons.Material.Outlined.Code" OnClick="() => _open = !_open"
@@ -35,6 +36,10 @@
     [Parameter, EditorRequired] public string Source { get; set; } = "";
     [Parameter] public bool Effects { get; set; }
 
+    [Parameter] public string? Anchor { get; set; }
+    [Parameter] public RenderFragment? Controls { get; set; }
+
+    private string? _previousSource;
     private readonly string _id = $"snippet-{Guid.NewGuid():N}";
     private bool _open;
     private bool? _previousEffects;
@@ -46,12 +51,13 @@
 
     protected override void OnParametersSet()
     {
-        if (_previousEffects is null) Reset();
+        if (_previousSource != Source) Reset();
         else if (_previousEffects != Effects)
         {
             _code = _code.Replace(Effects ? "Effects=\"false\"" : "Effects=\"true\"", $"Effects=\"{Flag}\"");
             UpdatePreview();
         }
+        _previousSource = Source;
         _previousEffects = Effects;
     }
 

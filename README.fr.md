@@ -96,6 +96,7 @@ Les noms correspondent aux balises Razor à copier. Les durées sont exprimées 
 | `GetProButton` | Halo sur la bordure et impulsion à l’appui | `Size`, `OrbitDurationMs`, `OnClick` |
 | `GooeyPlusMenu` | Trois actions se déploient en éventail | `Color`, `OnAction`, icônes et libellés |
 | `SpinnerToCheck` | L’anneau devient une pastille verte avec une coche, ou rouge avec une croix en cas d’échec | `Busy`, `Succeeded`, `OnRun`, `OnCancel`, `ErrorLabel`, `DurationMs` |
+| `MotionMascot` | Motte utilise le moteur Canvas de [Bot Avatars](https://libraries.dev/bots) (MIT). Charger `transition.js` et prévoir un libellé d’état accessible séparé. | `State` (`MascotState.Idle`, `Working`, `Sleeping`, `Success`, `Error`), `Shape` (18 formes, `MascotShape.Pebble` par défaut), `Texture` (`MascotTexture.Fabric`, `Plastic`, `Smooth`, `Crisp`, `Flat`), `Color` (`Color.Default` conserve la couleur de la forme), `Size` (96 px par défaut), `Effects` |
 | `ThinkingStates` | Reflet et enchaînement de trois états | `Busy`, `Step`, `Succeeded`, `OnRun`, `OnCancel`, `StateDurationMs` |
 | `ConfettiBurst` | Confettis en arc et rebond du bouton | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
 | `MatrixDotLoader` | Matrice 4 × 4 avec quatre motifs ; `Failed` l’arrête dans la couleur d’erreur | `Pattern`, `CycleDurationMs`, `Loading`, `Failed`, `ShowControls`, `ShowStatus` |

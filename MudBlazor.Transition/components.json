@@ -748,6 +748,51 @@
       ]
     },
     {
+      "name": "MotionMascot",
+      "section": "actions",
+      "need": "Give operation feedback a small, expressive companion.",
+      "trigger": "The host changes State",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#actions",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "State",
+          "type": "MascotState",
+          "description": "The pose to show for the host's current operation.",
+          "default": "MascotState.Idle"
+        },
+        {
+          "name": "Shape",
+          "type": "MascotShape",
+          "description": "The silhouette and placement of the face.",
+          "default": "MascotShape.Pebble"
+        },
+        {
+          "name": "Texture",
+          "type": "MascotTexture",
+          "description": "The material used to shade the body.",
+          "default": "MascotTexture.Fabric"
+        },
+        {
+          "name": "Color",
+          "type": "Color",
+          "description": "The MudBlazor palette color. Default keeps the character's own color.",
+          "default": "Color.Default"
+        },
+        {
+          "name": "Size",
+          "type": "int",
+          "description": "Width and height of the decorative character in CSS pixels.",
+          "default": "96"
+        }
+      ]
+    },
+    {
       "name": "MotionPresence",
       "section": "foundation",
       "need": "Animate content out before Blazor removes it, for example a dismissed alert or a conditional panel.",

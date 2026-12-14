@@ -1,0 +1,15 @@
+.motion-mascot {
+    display: inline-block;
+    position: relative;
+    width: var(--mascot-size);
+    height: var(--mascot-size);
+    vertical-align: middle;
+    pointer-events: none;
+}
+
+.motion-mascot canvas {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: none;
+}

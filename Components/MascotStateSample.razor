@@ -1,0 +1,92 @@
+@namespace StoreLocator.MotionLab
+
+<InteractionExample Anchor="mascot-states-title" Title="@T("Mascot states", "États de la mascotte")" Source="@Source" Effects="@(Effects && _animate)"
+                    Description="@T("Choose the mascot’s appearance and see how it responds to each state.", "Personnalisez la mascotte et observez sa réaction à chaque état.")">
+    <Controls>
+        <MudStack AlignItems="AlignItems.Center" Class="mud-width-full mx-auto" Style="max-width: 26rem">
+            <p role="status">@StateLabel(_state)</p>
+            <div class="mud-width-full" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .5rem .75rem">
+                <MudSelect T="MascotState" @bind-Value="_state" ToStringFunc="StateLabel" Label="@T("Mascot state", "État de la mascotte")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    @foreach (var state in Enum.GetValues<MascotState>())
+                    {
+                        <MudSelectItem Value="@state">@StateLabel(state)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="MascotShape" @bind-Value="_shape" ToStringFunc="ShapeLabel" Label="@T("Shape", "Forme")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    @foreach (var shape in Enum.GetValues<MascotShape>())
+                    {
+                        <MudSelectItem Value="@shape">@ShapeLabel(shape)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="MascotTexture" @bind-Value="_texture" ToStringFunc="TextureLabel" Label="Texture" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    @foreach (var texture in Enum.GetValues<MascotTexture>())
+                    {
+                        <MudSelectItem Value="@texture">@TextureLabel(texture)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="Color" @bind-Value="_color" ToStringFunc="ColorLabel" Label="@T("Color", "Couleur")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    @foreach (var color in Colors)
+                    {
+                        <MudSelectItem Value="@color">@ColorLabel(color)</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+            <MudSlider T="int" @bind-Value="_size" Min="32" Max="160" Class="mud-width-full" aria-label="@T("Mascot size", "Taille de la mascotte")">
+                @T($"Size · {_size} px", $"Taille · {_size} px")
+            </MudSlider>
+            <MotionSwitch @bind-Value="_animate" Label="@T("Animate mascot", "Animer la mascotte")" />
+        </MudStack>
+    </Controls>
+</InteractionExample>
+
+@code {
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private static readonly Color[] Colors = [Color.Default, Color.Primary, Color.Secondary, Color.Success, Color.Info, Color.Warning, Color.Error];
+    private MascotState _state = MascotState.Working;
+    private MascotShape _shape = MascotShape.Pebble;
+    private MascotTexture _texture = MascotTexture.Fabric;
+    private Color _color = Color.Default;
+    private int _size = 96;
+    private bool _animate = true;
+
+    private string Source => $"""
+        <MotionMascot State="MascotState.{_state}" Shape="MascotShape.{_shape}" Texture="MascotTexture.{_texture}"
+                      Color="Color.{_color}" Size="{_size}" Effects="@Effects" />
+        """;
+
+    private static string StateLabel(MascotState state) => state switch
+    {
+        MascotState.Idle => T("Idle", "En attente"),
+        MascotState.Working => T("Working", "Au travail"),
+        MascotState.Sleeping => T("Sleeping", "Endormie"),
+        MascotState.Success => T("Success", "Réussite"),
+        MascotState.Error => T("Error", "Erreur"),
+        _ => state.ToString()
+    };
+
+    private static string ShapeLabel(MascotShape shape) => T(shape.ToString(), shape switch
+    {
+        MascotShape.Pebble => "Galet", MascotShape.Cloud => "Nuage", MascotShape.Drop => "Goutte",
+        MascotShape.Star => "Étoile", MascotShape.Clover => "Trèfle", MascotShape.Flower => "Fleur",
+        MascotShape.Triangle => "Triangle", MascotShape.Square => "Carré", MascotShape.Blob => "Masse souple",
+        MascotShape.Ghost => "Fantôme", MascotShape.Circle => "Cercle", MascotShape.Droid => "Droïde",
+        MascotShape.Mech => "Robot", MascotShape.Alien => "Extraterrestre", MascotShape.Hexagon => "Hexagone",
+        MascotShape.Cat => "Chat", MascotShape.Pill => "Gélule", MascotShape.Puddle => "Flaque",
+        _ => shape.ToString()
+    });
+
+    private static string TextureLabel(MascotTexture texture) => T(texture.ToString(), texture switch
+    {
+        MascotTexture.Fabric => "Tissu", MascotTexture.Plastic => "Plastique", MascotTexture.Smooth => "Lisse",
+        MascotTexture.Crisp => "Nette", MascotTexture.Flat => "Aplat", _ => texture.ToString()
+    });
+
+    private static string ColorLabel(Color color) => color switch
+    {
+        Color.Default => T("Original", "D’origine"), Color.Primary => T("Primary", "Principale"),
+        Color.Secondary => T("Secondary", "Secondaire"), Color.Success => T("Success", "Réussite"),
+        Color.Info => "Information", Color.Warning => T("Warning", "Avertissement"),
+        Color.Error => T("Error", "Erreur"), _ => color.ToString()
+    };
+}

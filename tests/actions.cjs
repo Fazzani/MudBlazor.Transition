@@ -34,6 +34,55 @@ module.exports = async function checkActions(page, reduced = false) {
         assert.equal(await area.locator('.confetti-piece').count(), 28);
         assert.equal(await area.locator('.confetti-piece').first().evaluate(el => getComputedStyle(el).animationName), 'motion-confetti');
     }
+    const poses = area.getByRole('region', { name: 'États de la mascotte' });
+    assert.equal(await area.locator('.motion-mascot').count(), 1);
+    const mascot = poses.locator('.motion-mascot');
+    await mascot.scrollIntoViewIfNeeded();
+    await mascot.locator('canvas').waitFor();
+    assert.equal(await mascot.getAttribute('aria-hidden'), 'true');
+    await mascot.and(page.locator(`[data-motion-effects=on][data-animating=${!reduced}]`)).waitFor();
+    const selectState = poses.getByRole('combobox', { name: 'État de la mascotte' });
+    assert.ok(Math.abs((await poses.boundingBox()).width - (await area.boundingBox()).width) < 2);
+    const preview = await mascot.boundingBox();
+    const control = await selectState.boundingBox();
+    assert.ok(page.viewportSize().width < 768 ? preview.y < control.y : preview.x + preview.width < control.x);
+    await selectState.press('Enter');
+    await page.locator('.mud-popover-open').getByText('En attente', { exact: true }).waitFor();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Enter');
+    await poses.locator('[data-mascot-state=idle]').waitFor();
+    for (const [label, state] of [['Endormie', 'sleeping'], ['Erreur', 'error'], ['Au travail', 'working'], ['Réussite', 'success']]) {
+        await selectState.click();
+        await page.locator('.mud-popover-open').getByText(label, { exact: true }).click();
+        await poses.locator(`[data-mascot-state=${state}]`).waitFor();
+    }
+    await poses.getByRole('status').filter({ hasText: 'Réussite' }).waitFor();
+    for (const [label, option] of [['Forme', 'Étoile'], ['Texture', 'Plastique'], ['Couleur', 'Principale']]) {
+        await poses.getByRole('combobox', { name: label, exact: true }).click();
+        await page.locator('.mud-popover-open').getByText(option, { exact: true }).click();
+    }
+    await mascot.and(page.locator('[data-shape=star][data-texture=plastic][data-color=primary]')).waitFor();
+    await poses.getByRole('slider').press('End');
+    await poses.getByText('Taille · 160 px').waitFor();
+    await poses.getByRole('button', { name: 'Code', exact: true }).click();
+    const code = await poses.locator('textarea').inputValue();
+    for (const value of ['MascotState.Success', 'MascotShape.Star', 'MascotTexture.Plastic', 'Color.Primary', 'Size="160"']) {
+        assert.ok(code.includes(value));
+    }
+    await poses.getByRole('button', { name: 'Masquer', exact: true }).click();
+    await selectState.click();
+    await page.locator('.mud-popover-open').getByText('Au travail', { exact: true }).click();
+    await poses.locator('[data-mascot-state=working]').waitFor();
+    const animate = poses.getByRole('switch', { name: 'Animer la mascotte' });
+    const effects = page.locator('.page-heading').getByRole('switch');
+    for (const toggle of [animate, effects]) {
+        await toggle.click();
+        await mascot.scrollIntoViewIfNeeded();
+        await mascot.and(page.locator('[data-motion-effects=off][data-animating=false]')).waitFor();
+        await toggle.click();
+        await mascot.scrollIntoViewIfNeeded();
+        await mascot.and(page.locator(`[data-motion-effects=on][data-animating=${!reduced}]`)).waitFor();
+    }
     const matrix = area.locator('.matrix-dot-loader');
     const dots = matrix.locator('.matrix-dot');
     assert.equal(await dots.count(), 16);
@@ -86,5 +135,5 @@ module.exports = async function checkActions(page, reduced = false) {
         await sample.getByRole('button', { name: 'Réinitialiser le code' }).click();
         await sample.getByRole('button', { name: 'Masquer', exact: true }).click();
     }
-    console.log(`Six interactions et quatre motifs vérifiés, mouvement ${reduced ? 'réduit' : 'actif'}.`);
+    console.log(`Motte, six autres interactions et quatre motifs vérifiés, mouvement ${reduced ? 'réduit' : 'actif'}.`);
 };

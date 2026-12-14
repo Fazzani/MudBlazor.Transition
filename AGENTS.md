@@ -15,6 +15,8 @@
 
 ## Composants suivis
 
+- `MotionMascot` : `State` pilote la posture de Motte. Contrôle : passer de `Working` à `Error`, relancer puis sélectionner `Success`. Vérifier le rendu peluche sur Canvas, les yeux souriants et le texte d’état, y compris sans mouvement. Modifier `Shape`, `Texture`, `Color` et `Size` et vérifier que le code à copier suit l’aperçu unique.
+
 - `MotionScope` : la valeur `Effects="false"` coupe le mouvement des composants descendants et ramène les variables `--mt-*` à `0s`. Contrôle : basculer « Effets activés » sur « Contrôles natifs » et vérifier `data-motion-effects="off"` et l’absence de rebond de la case.
 - Contrôles natifs dans `motion-surfaces` : changement de valeur de `MudCheckBox` et `MudRadio` (souris, toucher, clavier), sélection d’une note `MudRating` au pointeur, appui sur le curseur `MudSlider`, échec de validation de `MudTextField`. Contrôle : cocher au clavier avec Espace, puis vider le champ requis et le quitter.
 - `MotionPresence` : passage de `Visible` à `false` puis `true`, y compris pendant la sortie. Contrôle : le contenu reste `inert` pendant `ExitDurationMs`, quitte le DOM ensuite et revient sans saut si on le réaffiche pendant la sortie.

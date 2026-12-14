@@ -95,6 +95,7 @@ Use the names below as Razor tags. Durations are in milliseconds. Each section l
 | `GetProButton` | A gradient glows along the edge and pulses inward on press | `Size`, `OrbitDurationMs`, `OnClick` |
 | `GooeyPlusMenu` | Three actions fan out from the plus button | `Color`, `OnAction`, icons and labels |
 | `SpinnerToCheck` | A spinning ring turns into a green checkmark, or a red cross on failure | `Busy`, `Succeeded`, `OnRun`, `OnCancel`, `ErrorLabel`, `DurationMs` |
+| `MotionMascot` | Motte uses the [Bot Avatars](https://libraries.dev/bots) Canvas renderer (MIT). Load `transition.js` and provide a separate accessible status label. | `State` (`MascotState.Idle`, `Working`, `Sleeping`, `Success`, `Error`), `Shape` (18 silhouettes, `MascotShape.Pebble` by default), `Texture` (`MascotTexture.Fabric`, `Plastic`, `Smooth`, `Crisp`, `Flat`), `Color` (`Color.Default` preserves the shape’s color), `Size` (96 px by default), `Effects` |
 | `ThinkingStates` | A shimmer follows three stages of progress | `Busy`, `Step`, `Succeeded`, `OnRun`, `OnCancel`, `StateDurationMs` |
 | `ConfettiBurst` | Confetti arcs over the button as it bounces | `ParticleCount`, `BurstDurationMs`, `OnBurst` |
 | `MatrixDotLoader` | A 4 × 4 dot matrix cycles through four patterns; `Failed` stops it in the error color | `Pattern`, `CycleDurationMs`, `Loading`, `Failed`, `ShowControls`, `ShowStatus` |

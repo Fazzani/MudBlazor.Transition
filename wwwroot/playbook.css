@@ -140,6 +140,12 @@ body:has(.preview-shell)::after {
     border-radius: var(--mud-default-borderradius);
 }
 .interaction-sample > p { font-size: .94rem; min-height: 3em; }
+#mascot-states-title { grid-column: 1 / -1; }
+#mascot-states-title > p { min-height: 0; margin-bottom: .5rem; }
+@media (min-width: 48rem) {
+    #mascot-states-title { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+    #mascot-states-title > :is(h2, p, .snippet-panel) { grid-column: 1 / -1; }
+}
 .interaction-stage, .setup-preview {
     position: relative;
     display: grid;
