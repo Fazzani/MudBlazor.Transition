@@ -3,7 +3,9 @@ class MotionChartTip extends HTMLElement {
     #events;
     #host;
     #range;
-    #changes = new MutationObserver(() => {
+    #changes = new MutationObserver(records => {
+        // Animated label numbers rewrite their text every frame; only real data changes reset the tip.
+        if (records.every(record => (record.target.parentElement ?? record.target).closest('.motion-chart-number__animated'))) return;
         if (this.hasAttribute('data-samples')) this.#range = JSON.parse(this.dataset.samples);
         this.#clear();
     });
@@ -89,7 +91,9 @@ class MotionChartTip extends HTMLElement {
             const box = mark.getBoundingClientRect();
             x = box.left + box.width / 2 - host.left;
             y = box.top - host.top;
-            this.textContent = [...label.children].filter(el => el.textContent).map(el => el.textContent).join(' · ');
+            this.textContent = [...label.children]
+                .map(el => (el.querySelector('.motion-chart-number__exact') ?? el).textContent.trim())
+                .filter(Boolean).join(' · ');
         }
         this.hidden = false;
         this.style.left = `${Math.max(0, Math.min(host.width - this.offsetWidth, x - this.offsetWidth / 2))}px`;

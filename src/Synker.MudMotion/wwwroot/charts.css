@@ -131,7 +131,7 @@ motion-chart-tip:not([hidden]) {
 
     .motion-chart[data-motion-effects="on"] .motion-chart-line {
         stroke-dasharray: 1;
-        animation: mt-chart-draw 600ms ease-out backwards;
+        animation: mt-chart-draw 600ms cubic-bezier(.33, 1, .68, 1) backwards;
     }
 
     .motion-chart[data-motion-effects="on"] .motion-chart-area {
@@ -139,8 +139,10 @@ motion-chart-tip:not([hidden]) {
     }
 
     .motion-chart[data-motion-effects="on"] .motion-chart-point {
+        transform-box: fill-box;
+        transform-origin: center;
         transition: cy 380ms ease-out, stroke-width 130ms, fill 130ms;
-        animation: mt-chart-fill 180ms ease-out 430ms backwards;
+        animation: mt-chart-pop 220ms cubic-bezier(.34, 1.4, .64, 1) var(--mt-delay) backwards;
     }
 
     .motion-chart[data-motion-effects="on"] .motion-chart-bar {
@@ -153,6 +155,16 @@ motion-chart-tip:not([hidden]) {
         animation: mt-chart-sweep 480ms ease-out var(--mt-delay) backwards;
     }
 
+    /* The tip glides between observations; it appears with a short fade and leaves at once. */
+    :is([data-motion-effects="on"], [data-effects="on"]) motion-chart-tip:not([hidden]) {
+        transition: left 120ms ease-out, top 120ms ease-out;
+        animation: mt-chart-tip 140ms ease-out;
+    }
+
+    .motion-range-preview[data-effects="on"] .motion-range-preview__plot:has(motion-chart-tip:not([hidden]))::after {
+        transition: left 120ms ease-out;
+    }
+
     .mt-reveal[data-reveal-ready]:not([data-revealed]) .motion-chart[data-motion-effects="on"] svg * {
         animation: none;
     }
@@ -162,3 +174,5 @@ motion-chart-tip:not([hidden]) {
 @keyframes mt-chart-fill { from { opacity: 0; } }
 @keyframes mt-chart-grow { from { transform: scaleY(0); } }
 @keyframes mt-chart-sweep { from { stroke-dasharray: 0 100; } }
+@keyframes mt-chart-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes mt-chart-tip { from { opacity: 0; translate: 0 3px; } }

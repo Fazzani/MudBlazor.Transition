@@ -1,11 +1,12 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using MudBlazor;
 
 namespace Synker.MudMotion;
 
 /// <summary>Shared data and presentation parameters for a single series.</summary>
-public abstract partial class MotionChartBase
+public abstract partial class MotionChartBase : IAsyncDisposable
 {
     /// <summary>Accessible name of the series, followed by its category labels and values.</summary>
     [Parameter] public string Label { get; set; } = string.Empty;
@@ -21,6 +22,15 @@ public abstract partial class MotionChartBase
 
     internal abstract string Kind { get; }
     private protected ElementReference ChartElement { get; set; }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    private readonly ChartNumbers _numbers = new();
+
+    /// <inheritdoc />
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? _numbers.ConnectAsync(JS, ChartElement) : Task.CompletedTask;
+
+    ValueTask IAsyncDisposable.DisposeAsync() => _numbers.DisposeAsync();
 
     private readonly string _gradientId = $"mt-area-{Guid.NewGuid():N}";
 

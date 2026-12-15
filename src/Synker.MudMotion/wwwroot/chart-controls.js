@@ -41,8 +41,9 @@ export function enhanceChartNumbers(element) {
     function sync() {
         if (locale !== element.dataset.locale) {
             locale = element.dataset.locale;
-            formatter = new Intl.NumberFormat(locale || undefined, { maximumSignificantDigits: 4 });
-            integerFormatter = new Intl.NumberFormat(locale || undefined, { maximumFractionDigits: 0 });
+            // .NET "G" formatting has no group separators; matching it keeps the final frame from jumping.
+            formatter = new Intl.NumberFormat(locale || undefined, { maximumSignificantDigits: 4, useGrouping: false });
+            integerFormatter = new Intl.NumberFormat(locale || undefined, { maximumFractionDigits: 0, useGrouping: false });
             scientificFormatter = new Intl.NumberFormat(locale || undefined, { notation: 'scientific', maximumSignificantDigits: 4 });
         }
 

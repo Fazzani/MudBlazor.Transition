@@ -254,6 +254,8 @@
         transition: transform 360ms cubic-bezier(0.2, 0.75, 0.3, 1);
     }
 
+    .motion-range-preview[data-effects="on"] .motion-range-preview__plot path { transition: d 380ms ease-out; }
+
     .motion-ranking-chart[data-effects="on"] .motion-ranking-chart__bar {
         transition: inline-size 360ms ease-out, inset-inline-start 360ms ease-out;
     }
