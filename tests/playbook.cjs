@@ -321,6 +321,7 @@ async function checkReducedMotion(browser) {
     await require('./actions.cjs')(page, true);
     await require('./native-motion.cjs')(page, true);
     await require('./charts.cjs')(page, true);
+    await require('./combobox.cjs')(page, true);
     await page.getByRole('button', { name: 'Vérifier l’adresse', exact: true }).tap();
     await page.getByText('Adresse vérifiée', { exact: true }).waitFor();
     assert.equal(await page.locator(effectBeam).evaluate(el => getComputedStyle(el).animationName), 'none');
@@ -352,6 +353,7 @@ async function checkReducedMotion(browser) {
         await require('./actions.cjs')(page);
         await checkCatalog(page);
         await require('./control-states.cjs')(page);
+        await require('./combobox.cjs')(page);
         await require('./native-motion.cjs')(page);
         await checkNativeTabs(page);
         await require('./surfaces.cjs')(browser);

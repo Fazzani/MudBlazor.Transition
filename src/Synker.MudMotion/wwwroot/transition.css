@@ -16,6 +16,7 @@
 @import './mascot.css';
 @import './charts.css';
 @import './chart-controls.css';
+@import './combobox.css';
 
 .mt-reveal {
     display: block;

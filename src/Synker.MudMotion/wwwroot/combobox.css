@@ -1,0 +1,108 @@
+/* MotionCombobox. The list renders in MudBlazor's popover provider, outside the component markup,
+   so these rules live in the global stylesheet and target classes the component sets on the popover. */
+.motion-combobox {
+    position: relative;
+    min-width: 0;
+}
+
+/* 16 px or more keeps iOS from zooming into the field on focus. */
+.motion-combobox .mud-input-slot {
+    font-size: max(1rem, 16px);
+}
+
+.motion-combobox .mud-input-control {
+    min-height: 44px;
+}
+
+.motion-combobox-progress {
+    height: 3px;
+    margin-top: -3px;
+    border-radius: var(--mud-default-borderradius);
+}
+
+.motion-combobox-progress.motion-combobox-idle {
+    visibility: hidden;
+}
+
+.motion-combobox-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.motion-combobox-popover {
+    /* Opaque surface: the list stays readable without blur or transparency. */
+    background-color: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    max-height: min(300px, 45vh, 45dvh) !important;
+    max-width: calc(100vw - 16px);
+}
+
+.motion-combobox-popover .motion-combobox-option {
+    min-height: 44px;
+    align-items: center;
+}
+
+.motion-combobox-option-text {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--mud-typography-body1-family);
+}
+
+.motion-combobox-match {
+    padding: 0;
+    border-radius: 2px;
+    background-color: color-mix(in srgb, var(--mud-palette-primary) 18%, transparent);
+    color: inherit;
+    font-weight: 600;
+}
+
+.motion-combobox-empty {
+    padding: .75rem 1rem;
+    color: var(--mud-palette-text-secondary);
+    font-family: var(--mud-typography-body1-family);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Open and close: a fade with a short drop, on the translate property so MudBlazor's transform stays intact. */
+    .mud-popover.motion-combobox-animated {
+        transition: opacity var(--mt-duration-exit) var(--mt-ease-in), translate var(--mt-duration-exit) var(--mt-ease-in) !important;
+    }
+
+    .mud-popover.motion-combobox-animated:not(.mud-popover-open) {
+        translate: 0 calc(-1 * var(--mt-shift));
+    }
+
+    .mud-popover.motion-combobox-animated.mud-popover-open {
+        transition: opacity var(--mt-duration-enter) var(--mt-ease-out), translate var(--mt-duration-enter) var(--mt-ease-out) !important;
+    }
+
+    /* Options enter one after another while the list opens. Later keystrokes replace them without motion. */
+    .motion-combobox-opening .motion-combobox-option {
+        animation: motion-combobox-option-in var(--mt-duration-enter) var(--mt-ease-out) both;
+    }
+
+    .motion-combobox-opening .motion-combobox-option:nth-child(2) { animation-delay: 20ms; }
+    .motion-combobox-opening .motion-combobox-option:nth-child(3) { animation-delay: 40ms; }
+    .motion-combobox-opening .motion-combobox-option:nth-child(4) { animation-delay: 60ms; }
+    .motion-combobox-opening .motion-combobox-option:nth-child(5) { animation-delay: 80ms; }
+    .motion-combobox-opening .motion-combobox-option:nth-child(6) { animation-delay: 100ms; }
+    .motion-combobox-opening .motion-combobox-option:nth-child(n + 7) { animation-delay: 120ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* A short fade, no movement and no staggered options. */
+    .mud-popover.motion-combobox-animated {
+        transition: opacity 80ms linear !important;
+        translate: none;
+    }
+}
+
+@keyframes motion-combobox-option-in {
+    from { opacity: 0; translate: 0 calc(var(--mt-shift) / 2); }
+    to { opacity: 1; translate: none; }
+}

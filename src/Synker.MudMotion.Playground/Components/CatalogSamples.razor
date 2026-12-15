@@ -13,6 +13,8 @@
                     Description="@T("Press the button to sweep a highlight across the label.", "Activez le bouton pour faire passer un reflet sur le libellé.")" />
 <InteractionExample Title="@T("Form fields", "Saisie")" Effects="Effects" Source="@Fields"
                     Description="@T("Enter a name and choose a city, then show or hide the city in the preview.", "Saisissez un nom, choisissez une ville, puis affichez-la ou masquez-la dans l’aperçu.")" />
+<InteractionExample Anchor="combobox" Title="@T("Searchable list", "Liste avec recherche")" Effects="Effects" Source="@Combobox"
+                    Description="@T("Choose a project, then a repository. Type a few letters, with or without accents, to filter each list.", "Choisissez un projet, puis un dépôt. Tapez quelques lettres, avec ou sans accents, pour filtrer chaque liste.")" />
 <InteractionExample Title="@T("Tabs", "Onglets")" Effects="Effects" Source="@Tabs"
                     Description="@T("Switch tabs to see the highlight slide under the active label.", "Changez d’onglet pour voir la capsule glisser sous le libellé actif.")" />
 <InteractionExample Title="@T("Progress", "Progression")" Effects="Effects" Source="@Progress"
@@ -54,6 +56,12 @@
     private static string Fields => $"""
         <MotionFields TextLabel="{T("Store name", "Nom du point de vente")}" SelectLabel="{T("City", "Ville")}" Options="Lyon|Nantes|Lille"
                       InitialSelection="Lyon" EmptyText="{T("Store", "Point de vente")}" CheckLabel="{T("Show city in preview", "Afficher la ville dans l’aperçu")}" Effects="@Effects" />
+        """;
+
+    private static string Combobox => $"""
+        <RepositoryPicker ProjectLabel="{T("Azure DevOps project", "Projet Azure DevOps")}" RepositoryLabel="{T("Repository", "Dépôt")}"
+                          ProjectPlaceholder="{T("Search projects", "Rechercher un projet")}" RepositoryPlaceholder="{T("Search repositories", "Rechercher un dépôt")}"
+                          EmptyText="{T("No results", "Aucun résultat")}" AllowFreeText="true" Effects="@Effects" />
         """;
 
     private static string Tabs => $"""

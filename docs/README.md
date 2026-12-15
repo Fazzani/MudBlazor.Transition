@@ -151,6 +151,7 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 | `MotionButton` · `Filled` | A wave of light crosses the button | `Size`, `Color`, `OnClick`, `ShowControls` |
 | `MotionButton` · `Outlined` | A beam travels around the outline | `Size`, `Color`, `Disabled`, `OnClick` |
 | `MotionButton` · `Text` | A highlight sweeps across the label | `Size`, `Color`, `OnClick`, `ChildContent` |
+| `MotionCombobox<TItem>` | The list fades in under the field and its options enter one after another. Typing filters the list without replaying the entrance. | `@bind-Value`, `@bind-Text`, `Items`, `ToStringFunc`, `SearchFunc`, `DebounceMs`, `AllowFreeText`, `Loading`, `EmptyText`, `MaxItems` |
 | `MotionFields` | Outlined fields gain a focus ring. Underlined inputs in `.catalog-inputs` keep their native bottom line. | `Options`, `InitialSelection`, labels |
 | `MotionTabs` | The slider follows the active tab and the panel enters in the direction of navigation | `MudTabPanel`, `@bind-ActivePanelIndex`, `KeepPanelsAlive`, `Effects` |
 | `MotionProgress` | Display live progress or advance the demo in steps | `Value`, `Indeterminate`, `Step`, `ProgressChanged` |
@@ -169,6 +170,32 @@ Hover or tap a value to inspect it. Focus a line, area, bar or donut chart and u
 ```
 
 With `OnClick`, your application controls `Count`. Increment `ArrivalVersion` only for incoming notifications. Omit it to ring on count increases. Without a click handler, the demo increments the count. `MotionTabs` supports any number of native panels. Two- and three-label examples still support `FirstTab`, `SecondTab`, `ThirdTab` and `@bind-ActiveIndex`.
+
+`MotionCombobox` builds on `MudAutocomplete`. Opening the field shows every option, and typing keeps the options that contain the text, ignoring case and accents. The matching part is highlighted. Use the arrow keys, **Home** and **End** to move, **Enter** to pick and **Tab** to leave without picking. The first **Escape** closes the list and the second clears the field. A polite live region announces the number of results, `LoadingText` while `Loading` is set, or `EmptyText`.
+
+Replace `Items` to refresh an open list: focus stays in the field. When the parent sets `Value`, including `null`, the text follows. `ValueChanged` doesn't delay the text, so it can load the next list. With `AllowFreeText`, a name typed by hand is kept: string items receive it in `Value`, other types read it through `@bind-Text`. For a server source, set `SearchFunc`: the component waits `DebounceMs` after the last keystroke and cancels the previous search token. The list renders in `MudPopoverProvider`, so style it with `PopoverClass`.
+
+```razor
+<MotionCombobox T="string" Label="Azure DevOps project" Items="projects" Value="project" ValueChanged="SelectProject" />
+<MotionCombobox T="string" Label="Repository" Items="repositories" Loading="loading" AllowFreeText="true"
+                @bind-Value="repository" />
+
+@code {
+    private string[] projects = [];
+    private string[] repositories = [];
+    private string? project, repository;
+    private bool loading;
+
+    private async Task SelectProject(string? value)
+    {
+        (project, repository, repositories, loading) = (value, null, [], value is not null);
+        if (value is null) return;
+        try { repositories = await devOps.GetRepositoriesAsync(value); }
+        catch (HttpRequestException) { } // AllowFreeText lets the user type the name.
+        finally { loading = false; }
+    }
+}
+```
 
 Bind `Busy` on `MotionButton` or `MotionIconButton` to pending work. Set `MotionButton.Succeeded` to `true`, `false` or `null` for success, failure or no result. Use `Class` and `Style` to customize the controls.
 

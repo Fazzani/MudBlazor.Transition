@@ -108,7 +108,7 @@ internal static partial class ComponentCatalog
         try
         {
             foreach (
-                var type in assembly
+                var definition in assembly
                     .GetExportedTypes()
                     .Where(t =>
                         t.IsClass && !t.IsAbstract && typeof(IComponent).IsAssignableFrom(t)
@@ -116,16 +116,24 @@ internal static partial class ComponentCatalog
                     .OrderBy(t => t.Name, StringComparer.Ordinal)
             )
             {
-                var meta = type.GetCustomAttribute<MotionCatalogAttribute>();
+                // Generic components are documented from their definition and instantiated with string items.
+                var type = definition.IsGenericTypeDefinition
+                    ? definition.MakeGenericType(typeof(string))
+                    : definition;
+                var name = definition.IsGenericTypeDefinition
+                    ? definition.Name[..definition.Name.IndexOf('`')]
+                    : definition.Name;
+                var meta = definition.GetCustomAttribute<MotionCatalogAttribute>();
                 if (meta is null)
                 {
-                    problems.Add($"{type.Name} has no [MotionCatalog] attribute.");
+                    problems.Add($"{name} has no [MotionCatalog] attribute.");
                     continue;
                 }
                 var instance = Activator.CreateInstance(type);
                 var parameters = new List<Parameter>();
                 foreach (
-                    var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                    var property in definition
+                        .GetProperties(BindingFlags.Public | BindingFlags.Instance)
                         .Where(p =>
                             p.IsDefined(typeof(ParameterAttribute), true)
                             && p.DeclaringType?.Assembly == assembly
@@ -136,7 +144,7 @@ internal static partial class ComponentCatalog
                     var key = $"P:{property.DeclaringType!.FullName}.{property.Name}";
                     if (!docs.TryGetValue(key, out var description))
                     {
-                        problems.Add($"{type.Name}.{property.Name} has no XML summary.");
+                        problems.Add($"{name}.{property.Name} has no XML summary.");
                         continue;
                     }
                     parameters.Add(
@@ -144,14 +152,14 @@ internal static partial class ComponentCatalog
                             property.Name,
                             TypeName(property.PropertyType),
                             description,
-                            DefaultValue(property, instance),
+                            DefaultValue(type.GetProperty(property.Name)!, instance),
                             property.IsDefined(typeof(EditorRequiredAttribute), true) ? true : null
                         )
                     );
                 }
                 components.Add(
                     new(
-                        type.Name,
+                        name,
                         meta.Section,
                         meta.Need,
                         meta.Trigger,

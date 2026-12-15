@@ -695,6 +695,145 @@
       ]
     },
     {
+      "name": "MotionCombobox",
+      "section": "controls",
+      "need": "Pick one value from a long list by typing to filter it.",
+      "trigger": "Typing or opening the field",
+      "demo": "https://mudblazor-transition.onrender.com/interactions#controles",
+      "parameters": [
+        {
+          "name": "Effects",
+          "type": "bool",
+          "description": "Plays the component's motion. An enclosing `MotionScope` with effects off overrides `true`.",
+          "default": "true"
+        },
+        {
+          "name": "Value",
+          "type": "TItem",
+          "description": "Selected item. Use `@bind-Value`."
+        },
+        {
+          "name": "ValueChanged",
+          "type": "EventCallback<TItem>",
+          "description": "Raised when the user picks an item, or types free text when `AllowFreeText` is on and the items are strings."
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "description": "Text in the field. Use `@bind-Text` to read free text when the items are not strings."
+        },
+        {
+          "name": "TextChanged",
+          "type": "EventCallback<string>",
+          "description": "Raised on each change of the text in the field."
+        },
+        {
+          "name": "Items",
+          "type": "IReadOnlyCollection<TItem>",
+          "description": "Options filtered locally while the user types. Ignored when `SearchFunc` is set. Replace the collection to update an open list without moving focus."
+        },
+        {
+          "name": "ToStringFunc",
+          "type": "Func<TItem, string>",
+          "description": "Display text of an item. Defaults to `ToString()`."
+        },
+        {
+          "name": "SearchFunc",
+          "type": "Func<string, CancellationToken, Task<IEnumerable<TItem>>>",
+          "description": "Server search. Receives the typed text and a token that is canceled when the user types again or picks an item."
+        },
+        {
+          "name": "DebounceMs",
+          "type": "int",
+          "description": "Delay in milliseconds between the last keystroke and the call to `SearchFunc`. Local filtering is immediate.",
+          "default": "250"
+        },
+        {
+          "name": "AllowFreeText",
+          "type": "bool",
+          "description": "Keeps text typed by hand when it matches no option, for example when the list could not be loaded.",
+          "default": "false"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "description": "Visible label and accessible name of the field."
+        },
+        {
+          "name": "Placeholder",
+          "type": "string",
+          "description": "Hint shown in the empty field."
+        },
+        {
+          "name": "Required",
+          "type": "bool",
+          "description": "Requires a value before the form validates.",
+          "default": "false"
+        },
+        {
+          "name": "RequiredError",
+          "type": "string",
+          "description": "Message shown when `Required` is set and the field is empty.",
+          "default": "Required"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "description": "Disables the field.",
+          "default": "false"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "description": "Maximum number of characters typed in the field.",
+          "default": "524288"
+        },
+        {
+          "name": "Loading",
+          "type": "bool",
+          "description": "Shows that the options are loading: a progress bar under the field, `LoadingText` in the list and in the live region.",
+          "default": "false"
+        },
+        {
+          "name": "LoadingText",
+          "type": "string",
+          "description": "Text shown and announced while `Loading` is set.",
+          "default": "Loading…"
+        },
+        {
+          "name": "EmptyText",
+          "type": "string",
+          "description": "Text shown and announced when no option matches.",
+          "default": "No results"
+        },
+        {
+          "name": "MaxItems",
+          "type": "int?",
+          "description": "Maximum number of options shown. `null` shows them all."
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "CSS classes added to the root element."
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Inline styles added to the root element."
+        },
+        {
+          "name": "PopoverClass",
+          "type": "string",
+          "description": "CSS classes added to the list popover, which MudBlazor renders in its popover provider."
+        },
+        {
+          "name": "UserAttributes",
+          "type": "Dictionary<string, object>",
+          "description": "Additional HTML attributes passed to the underlying MudAutocomplete."
+        }
+      ]
+    },
+    {
       "name": "MotionDonutChart",
       "section": "charts",
       "need": "Compare category shares of a total.",

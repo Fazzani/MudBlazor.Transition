@@ -1,0 +1,291 @@
+@namespace Synker.MudMotion
+@typeparam TItem
+@inherits MotionComponentBase
+@implements IDisposable
+@using System.Globalization
+@using System.Text
+@attribute [MotionCatalog("Pick one value from a long list by typing to filter it.", "Typing or opening the field", Section = "controls")]
+
+<div class="@RootClass" style="@Style" aria-busy="@(Loading ? "true" : null)">
+    <MudAutocomplete @ref="_autocomplete" T="TItem" Variant="Variant.Outlined"
+                     Label="@Label" Placeholder="@Placeholder" Required="Required" RequiredError="@RequiredError"
+                     Disabled="Disabled" MaxLength="MaxLength"
+                     Value="_value" ValueChanged="OnValueChanged" Text="@_text" TextChanged="OnTextChanged"
+                     SearchFunc="SearchAsync" ToStringFunc="ToStringFunc" MaxItems="MaxItems"
+                     DebounceInterval="@(SearchFunc is null ? 0 : Math.Max(0, DebounceMs))"
+                     CoerceText="!AllowFreeText" CoerceValue="@(AllowFreeText && typeof(TItem) == typeof(string))"
+                     ResetValueOnEmptyText="true" OpenOnFocus="true" SelectOnActivation="false" Strict="false"
+                     ShowProgressIndicator="@(SearchFunc is not null)" Modal="false"
+                     AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
+                     PopoverClass="@PopoverClasses" ListItemClass="motion-combobox-option"
+                     OpenChanged="OnOpenChanged" ReturnedItemsCountChanged="OnCountChanged" OnKeyDown="OnKeyDown"
+                     @attributes="UserAttributes">
+        <ItemTemplate Context="item"><span class="motion-combobox-option-text">@Highlight(item)</span></ItemTemplate>
+        <NoItemsTemplate><div class="motion-combobox-empty">@(Loading ? LoadingText : EmptyText)</div></NoItemsTemplate>
+    </MudAutocomplete>
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Size="Size.Small" aria-hidden="true"
+                       Class="@(Loading ? "motion-combobox-progress" : "motion-combobox-progress motion-combobox-idle")" />
+    <span class="motion-combobox-status" role="status" aria-live="polite" aria-atomic="true">@_status</span>
+</div>
+
+@code {
+    /// <summary>Selected item. Use <c>@bind-Value</c>.</summary>
+    [Parameter] public TItem? Value { get; set; }
+    /// <summary>Raised when the user picks an item, or types free text when <see cref="AllowFreeText"/> is on and the items are strings.</summary>
+    [Parameter] public EventCallback<TItem?> ValueChanged { get; set; }
+    /// <summary>Text in the field. Use <c>@bind-Text</c> to read free text when the items are not strings.</summary>
+    [Parameter] public string? Text { get; set; }
+    /// <summary>Raised on each change of the text in the field.</summary>
+    [Parameter] public EventCallback<string?> TextChanged { get; set; }
+    /// <summary>Options filtered locally while the user types. Ignored when <see cref="SearchFunc"/> is set. Replace the collection to update an open list without moving focus.</summary>
+    [Parameter] public IReadOnlyCollection<TItem>? Items { get; set; }
+    /// <summary>Display text of an item. Defaults to <c>ToString()</c>.</summary>
+    [Parameter] public Func<TItem?, string?>? ToStringFunc { get; set; }
+    /// <summary>Server search. Receives the typed text and a token that is canceled when the user types again or picks an item.</summary>
+    [Parameter] public Func<string, CancellationToken, Task<IEnumerable<TItem>>>? SearchFunc { get; set; }
+    /// <summary>Delay in milliseconds between the last keystroke and the call to <see cref="SearchFunc"/>. Local filtering is immediate.</summary>
+    [Parameter] public int DebounceMs { get; set; } = 250;
+    /// <summary>Keeps text typed by hand when it matches no option, for example when the list could not be loaded.</summary>
+    [Parameter] public bool AllowFreeText { get; set; }
+    /// <summary>Visible label and accessible name of the field.</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>Hint shown in the empty field.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+    /// <summary>Requires a value before the form validates.</summary>
+    [Parameter] public bool Required { get; set; }
+    /// <summary>Message shown when <see cref="Required"/> is set and the field is empty.</summary>
+    [Parameter] public string RequiredError { get; set; } = T("Required", "Obligatoire");
+    /// <summary>Disables the field.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Maximum number of characters typed in the field.</summary>
+    [Parameter] public int MaxLength { get; set; } = 524288;
+    /// <summary>Shows that the options are loading: a progress bar under the field, <see cref="LoadingText"/> in the list and in the live region.</summary>
+    [Parameter] public bool Loading { get; set; }
+    /// <summary>Text shown and announced while <see cref="Loading"/> is set.</summary>
+    [Parameter] public string LoadingText { get; set; } = T("Loading…", "Chargement…");
+    /// <summary>Text shown and announced when no option matches.</summary>
+    [Parameter] public string EmptyText { get; set; } = T("No results", "Aucun résultat");
+    /// <summary>Maximum number of options shown. <c>null</c> shows them all.</summary>
+    [Parameter] public int? MaxItems { get; set; }
+    /// <summary>CSS classes added to the root element.</summary>
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Inline styles added to the root element.</summary>
+    [Parameter] public string? Style { get; set; }
+    /// <summary>CSS classes added to the list popover, which MudBlazor renders in its popover provider.</summary>
+    [Parameter] public string? PopoverClass { get; set; }
+    /// <summary>Additional HTML attributes passed to the underlying MudAutocomplete.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? UserAttributes { get; set; }
+
+    private MudAutocomplete<TItem>? _autocomplete;
+    private TItem? _value;
+    private TItem? _previousValue;
+    private string? _text;
+    private string? _previousText;
+    private IReadOnlyCollection<TItem>? _items;
+    private bool _previousLoading;
+    private bool _open;
+    private bool _opening;
+    private bool _refresh;
+    private bool _escapeClears;
+    private int _count;
+    private string _query = "";
+    private string? _status;
+    private CancellationTokenSource? _openingTimer;
+
+    private string RootClass => $"motion-combobox {(EffectsEnabled ? "motion-combobox-effects" : null)} {Class}".Trim();
+
+    private string PopoverClasses => string.Join(' ', new[]
+    {
+        "motion-combobox-popover",
+        EffectsEnabled ? "motion-combobox-animated" : null,
+        EffectsEnabled && _opening ? "motion-combobox-opening" : null,
+        PopoverClass,
+    }.Where(c => !string.IsNullOrWhiteSpace(c)));
+
+    protected override void OnParametersSet()
+    {
+        if (!EqualityComparer<TItem>.Default.Equals(_previousValue, Value))
+        {
+            _value = Value;
+            _previousValue = Value;
+            // A value set by the parent, including a reset to null, also replaces the text in the field.
+            _text = Value is null ? null : Display(Value);
+        }
+        if (_previousText != Text)
+        {
+            _text = Text;
+            _previousText = Text;
+        }
+        // A new list or the end of a load refreshes the open list in place, so focus stays in the field.
+        if (!ReferenceEquals(_items, Items) || _previousLoading != Loading)
+        {
+            _items = Items;
+            _previousLoading = Loading;
+            _refresh = _open;
+            if (_open && !Loading) StartEntrance();
+            if (_open && Loading) _status = LoadingText;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_refresh && _autocomplete is not null)
+        {
+            _refresh = false;
+            await _autocomplete.OpenMenuAsync();
+        }
+    }
+
+    private Task<IEnumerable<TItem>> SearchAsync(string? text, CancellationToken token)
+    {
+        _query = text ?? "";
+        if (SearchFunc is not null) return SearchFunc(_query, token);
+        var needle = Fold(_query).Folded;
+        IEnumerable<TItem> items = Items ?? [];
+        if (needle.Length > 0)
+            items = items.Where(item => Fold(Display(item)).Folded.Contains(needle, StringComparison.Ordinal)).ToArray();
+        return Task.FromResult(items);
+    }
+
+    private Task OnValueChanged(TItem? value)
+    {
+        _value = value;
+        // MudAutocomplete updates the text only after this callback. A parent that loads data on change
+        // (the repositories of a new project) must not delay the text, so its work runs without blocking it.
+        _ = NotifyValueAsync(value);
+        return Task.CompletedTask;
+    }
+
+    private async Task NotifyValueAsync(TItem? value)
+    {
+        try
+        {
+            await ValueChanged.InvokeAsync(value);
+        }
+        catch (Exception exception)
+        {
+            await DispatchExceptionAsync(exception);
+        }
+    }
+
+    private async Task OnTextChanged(string? text)
+    {
+        _text = text;
+        await TextChanged.InvokeAsync(text);
+    }
+
+    private void OnOpenChanged(bool open)
+    {
+        _open = open;
+        if (!open)
+        {
+            _openingTimer?.Cancel();
+            _opening = false;
+            _status = null;
+            return;
+        }
+        _escapeClears = false;
+        StartEntrance();
+        Announce();
+    }
+
+    // Options enter one after another when the list opens or receives new Items, never on each keystroke.
+    private void StartEntrance()
+    {
+        _openingTimer?.Cancel();
+        _opening = true;
+        var timer = _openingTimer = new CancellationTokenSource();
+        _ = Task.Delay(450, timer.Token).ContinueWith(_ => InvokeAsync(() =>
+        {
+            _opening = false;
+            StateHasChanged();
+        }), timer.Token, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+    }
+
+    private void OnCountChanged(int count)
+    {
+        _count = MaxItems is { } max ? Math.Min(count, max) : count;
+        if (_open) Announce();
+    }
+
+    private void Announce() => _status = Loading ? LoadingText : _count switch
+    {
+        0 => EmptyText,
+        1 => T("1 result", "1 résultat"),
+        var n => T($"{n} results", $"{n} résultats"),
+    };
+
+    private async Task OnKeyDown(KeyboardEventArgs args)
+    {
+        if (_autocomplete is null) return;
+        switch (args.Key)
+        {
+            case "Home" when _open && _count > 0:
+                await HighlightAsync(0);
+                break;
+            case "End" when _open && _count > 0:
+                await HighlightAsync(_count - 1);
+                break;
+            case "Escape" when _open:
+                // The first Escape closes the list, the next one clears the field.
+                _escapeClears = true;
+                await _autocomplete.CloseMenuAsync();
+                break;
+            case "Escape" when _escapeClears || !string.IsNullOrEmpty(_text):
+                _escapeClears = false;
+                await _autocomplete.ClearAsync();
+                break;
+        }
+    }
+
+    // MudAutocomplete 9.15 handles the arrow keys but keeps its index-based navigation private.
+    // Home and End reuse it; if a later version renames it, the keys fall back to moving the caret.
+    private static readonly System.Reflection.MethodInfo? SelectItem = typeof(MudAutocomplete<TItem>).GetMethod(
+        "SelectItemAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, [typeof(int)]);
+
+    private Task HighlightAsync(int index) =>
+        SelectItem?.Invoke(_autocomplete, [index]) as Task ?? Task.CompletedTask;
+
+    private string Display(TItem? item) => ToStringFunc?.Invoke(item) ?? item?.ToString() ?? "";
+
+    private RenderFragment Highlight(TItem item) => builder =>
+    {
+        var text = Display(item);
+        var needle = Fold(_query).Folded;
+        var (folded, map) = Fold(text);
+        var index = needle.Length == 0 ? -1 : folded.IndexOf(needle, StringComparison.Ordinal);
+        if (index < 0)
+        {
+            builder.AddContent(0, text);
+            return;
+        }
+        var start = map[index];
+        var end = map[index + needle.Length - 1] + 1;
+        while (end < text.Length && CharUnicodeInfo.GetUnicodeCategory(text[end]) == UnicodeCategory.NonSpacingMark) end++;
+        builder.AddContent(1, text[..start]);
+        builder.OpenElement(2, "mark");
+        builder.AddAttribute(3, "class", "motion-combobox-match");
+        builder.AddContent(4, text[start..end]);
+        builder.CloseElement();
+        builder.AddContent(5, text[end..]);
+    };
+
+    /// Lowercases and strips accents, and maps each folded character back to its index in the source text.
+    private static (string Folded, int[] Map) Fold(string value)
+    {
+        var folded = new StringBuilder(value.Length);
+        var map = new List<int>(value.Length);
+        for (var i = 0; i < value.Length; i++)
+        {
+            foreach (var c in value[i].ToString().Normalize(NormalizationForm.FormD))
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
+                folded.Append(char.ToLowerInvariant(c));
+                map.Add(i);
+            }
+        }
+        return (folded.ToString(), map.ToArray());
+    }
+
+    public void Dispose() => _openingTimer?.Cancel();
+}

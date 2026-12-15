@@ -1,0 +1,83 @@
+@namespace Synker.MudMotion.Playground
+@implements IDisposable
+
+@* Demo only: links a project combobox to a repository combobox, with fictional data and a simulated load. *@
+<div class="repository-picker">
+    <MotionCombobox T="string" Label="@ProjectLabel" Placeholder="@ProjectPlaceholder" EmptyText="@EmptyText"
+                    Items="Projects" MaxItems="MaxItems" Required="true" Effects="Effects"
+                    Value="@_project" ValueChanged="@((string? project) => SelectProject(project))" />
+    <MotionCombobox T="string" Label="@RepositoryLabel" Placeholder="@RepositoryPlaceholder" EmptyText="@EmptyText"
+                    Items="_repositories" MaxItems="MaxItems" AllowFreeText="AllowFreeText" Loading="_loading"
+                    Effects="Effects" @bind-Value="_repository" />
+    <p class="repository-picker-summary">
+        @(_project is null ? T("No project selected", "Aucun projet choisi")
+            : $"{_project} · {(string.IsNullOrWhiteSpace(_repository) ? T("no repository", "aucun dépôt") : _repository)}")
+    </p>
+</div>
+
+@code {
+    /// <summary>Label of the project field.</summary>
+    [Parameter] public string ProjectLabel { get; set; } = T("Project", "Projet");
+    /// <summary>Label of the repository field.</summary>
+    [Parameter] public string RepositoryLabel { get; set; } = T("Repository", "Dépôt");
+    /// <summary>Hint in the empty project field.</summary>
+    [Parameter] public string? ProjectPlaceholder { get; set; }
+    /// <summary>Hint in the empty repository field.</summary>
+    [Parameter] public string? RepositoryPlaceholder { get; set; }
+    /// <summary>Text shown when no option matches.</summary>
+    [Parameter] public string EmptyText { get; set; } = T("No results", "Aucun résultat");
+    /// <summary>Accepts a repository name typed by hand.</summary>
+    [Parameter] public bool AllowFreeText { get; set; }
+    /// <summary>Maximum number of options shown.</summary>
+    [Parameter] public int? MaxItems { get; set; }
+    /// <summary>Simulated loading time of the repositories, in milliseconds.</summary>
+    [Parameter] public int LoadDelayMs { get; set; } = 700;
+    /// <summary>Plays the combobox motion.</summary>
+    [Parameter] public bool Effects { get; set; } = true;
+
+    private static readonly Dictionary<string, string[]> Repositories = new()
+    {
+        ["Atlas Commerce"] = ["api-commandes", "front-boutique", "paiements-sécurisés", "catalogue-produits",
+            "outils-déploiement-continu-intégration-plateforme-commerce"],
+        ["Boréal Logistique"] = ["entrepôts", "suivi-expédition", "planification-tournées", "étiquettes-transport",
+            "connecteur-transporteurs-européens-historique"],
+        ["Céleste Données"] = ["ingestion-événements", "modèles-prévision", "tableaux-de-bord", "qualité-données",
+            "référentiel-clients-unifié-multi-région-archivage-long-terme"],
+    };
+
+    private static readonly string[] Projects = [.. Repositories.Keys];
+    private string? _project;
+    private string? _repository;
+    private string[] _repositories = [];
+    private bool _loading;
+    private CancellationTokenSource? _load;
+
+    private async Task SelectProject(string? project)
+    {
+        if (project == _project) return;
+        _project = project;
+        // The parent decides: a new project clears the repository.
+        _repository = null;
+        _repositories = [];
+        _load?.Cancel();
+        if (project is null || !Repositories.TryGetValue(project, out var repositories))
+        {
+            _loading = false;
+            return;
+        }
+        var load = _load = new CancellationTokenSource();
+        _loading = true;
+        StateHasChanged();
+        try
+        {
+            await Task.Delay(Math.Clamp(LoadDelayMs, 0, 5000), load.Token);
+            _repositories = repositories;
+            _loading = false;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    public void Dispose() => _load?.Cancel();
+}
