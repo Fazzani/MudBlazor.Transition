@@ -5,7 +5,7 @@ Le playbook local compare les mêmes contrôles MudBlazor avec et sans effets. C
 ## Avant de modifier le dépôt
 
 - Commencer la session par le nom du dépôt et le sujet. Vérifier les skills applicables. Pour l’interface, utiliser `antislop` en mode `during`.
-- Préserver les changements locaux. Ne créer ni branche, ni worktree, ni commit, ni PR sans demande explicite.
+- Préserver les changements locaux.
 
 ## Ajouter ou modifier un composant
 
