@@ -5,7 +5,9 @@ class MotionChartTip extends HTMLElement {
     #range;
     #changes = new MutationObserver(records => {
         // Animated label numbers rewrite their text every frame; only real data changes reset the tip.
-        if (records.every(record => (record.target.parentElement ?? record.target).closest('.motion-chart-number__animated'))) return;
+        // Text writes report either the text node (characterData) or the animated span itself (childList).
+        if (records.every(record => (record.target.nodeType === Node.TEXT_NODE ? record.target.parentElement : record.target)
+            ?.closest('.motion-chart-number__animated'))) return;
         if (this.hasAttribute('data-samples')) this.#range = JSON.parse(this.dataset.samples);
         this.#clear();
     });

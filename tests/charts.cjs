@@ -77,6 +77,11 @@ module.exports = async function checkCharts(page, reduced = false) {
     if (!reduced) {
         await dashboard.locator('.motion-chart-ring + .motion-chart-labels > div').first().hover();
         await dashboard.locator('.motion-chart-segment[data-inspected]').waitFor();
+        // A legend number animating under the pointer must not dismiss the tip.
+        await dashboard.locator('.bike-ranking .motion-chart-labels .motion-chart-number__animated').first()
+            .evaluate(el => { el.textContent = el.textContent; });
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+        assert.equal(await dashboard.locator('.motion-chart-segment[data-inspected]').count(), 1);
         assert.match(await dashboard.locator('.bike-ranking motion-chart-tip').textContent(), /Électrique.*33.*618/);
         await range.locator('.motion-range-preview__plot').hover();
         await range.locator('motion-chart-tip').waitFor();
