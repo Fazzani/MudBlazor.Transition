@@ -7,7 +7,7 @@
 [![MIT License](https://img.shields.io/badge/license-MIT-218739)](https://github.com/Fazzani/Synker.MudMotion/blob/master/LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Fazzani/Synker.MudMotion?logo=github&color=2563eb)](https://github.com/Fazzani/Synker.MudMotion/releases/latest)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![MudBlazor 9.15.0](https://img.shields.io/badge/MudBlazor-9.15.0-594AE2)](https://www.nuget.org/packages/MudBlazor/9.15.0)
+[![MudBlazor 9.16.0](https://img.shields.io/badge/MudBlazor-9.16.0-594AE2)](https://www.nuget.org/packages/MudBlazor/9.16.0)
 [![Live demo on Render](https://img.shields.io/badge/Demo-Render-17634b?logo=render&logoColor=white)](https://mudblazor-transition.onrender.com/interactions)
 
 Animated Razor components for MudBlazor. Slide a highlight between tabs, turn a spinner into a checkmark, or tilt a card as the pointer moves. Components use your MudBlazor theme and respect reduced motion preferences.

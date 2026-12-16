@@ -36,6 +36,8 @@ module.exports = async function checkCombobox(page, mobile = false) {
 
     // Keyboard only: filter, Enter to pick, Tab to the dependent field while its list loads.
     await project.fill('');
+    await status.filter({ hasText: '3 résultats' }).waitFor({ state: 'attached' });
+    assert.ok(await focused(project));
     await project.pressSequentially('bor');
     await options.filter({ hasText: 'Boréal Logistique' }).waitFor();
     await project.press('Enter');
@@ -111,7 +113,10 @@ module.exports = async function checkCombobox(page, mobile = false) {
     await open(repository);
     await options.first().waitFor();
     assert.ok(await list.evaluate(el => el.classList.contains('motion-combobox-animated')));
-    assert.equal(await options.first().evaluate(el => getComputedStyle(el).animationName), 'motion-combobox-option-in');
+    await page.waitForFunction(() => {
+        const option = document.querySelector('.motion-combobox-popover.mud-popover-open [role=option]');
+        return option && getComputedStyle(option).animationName === 'motion-combobox-option-in';
+    }, null, { timeout: 3000 });
     await repository.press('Escape');
     await list.waitFor({ state: 'detached' });
     const savedMotion = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);

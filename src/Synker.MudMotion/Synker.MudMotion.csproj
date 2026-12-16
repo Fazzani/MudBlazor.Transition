@@ -30,6 +30,6 @@
     <Content Remove="components.json" />
     <None Include="components.json" Pack="true" PackagePath="/" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
-    <PackageReference Include="MudBlazor" Version="9.15.0" />
+    <PackageReference Include="MudBlazor" Version="9.16.0" />
   </ItemGroup>
 </Project>
