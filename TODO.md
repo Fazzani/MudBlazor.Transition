@@ -37,7 +37,7 @@ Le [guide développeur](docs/generative.md) décrit les contrats et la configura
 - [x] Commit et push GitHub sur master (a23fbd1 et 88e263d).
 - [x] Tag GitHub [v-generative-0.1.0-preview](https://github.com/Fazzani/Synker.MudMotion/tree/v-generative-0.1.0-preview). Le paquet principal conserve sa version 1.3.2.
 - [x] Publication NuGet de [Synker.MudMotion.Generative 0.1.0-preview](https://www.nuget.org/packages/Synker.MudMotion.Generative/0.1.0-preview). La [deuxième tentative du workflow](https://github.com/Fazzani/Synker.MudMotion/actions/runs/50476483702/attempts/2) a réussi.
-- [ ] Déploiement permanent de la démo publique sur [Render](https://mudblazor-transition.onrender.com/generative). Le code est sur master. Le service distant renvoie encore HTTP 404 pour le schéma. Relancer le déploiement du service existant depuis master avec un compte Render autorisé. Conserver le mode Production sans clé IA.
+- [x] [Démo publique Generative UI](https://mudblazor-transition.onrender.com/generative) déployée sur Render depuis [69b1901](https://github.com/Fazzani/Synker.MudMotion/commit/69b190178113667d34cf522f0543ef25f636927f). La page et le [schéma JSON](https://mudblazor-transition.onrender.com/generative/schema.json) sont accessibles.
 
 ## Vérifications réservées au mainteneur
 
