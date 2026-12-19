@@ -48,3 +48,15 @@ Inclure `src/Synker.MudMotion/components.json` dans le changement. Sans `CATALOG
 | `MotionPresence` | Passer `Visible` à `false`, puis à `true` pendant ou après la sortie. | Contenu `inert` pendant `ExitDurationMs`, puis retiré du DOM. Retour sans saut si la sortie est interrompue. |
 | `MatrixDotLoader` | Combiner `Loading="true" Failed="true" ShowControls="false"`. Sans circuit, basculer `data-loading` et `data-failed`. | Aucun bouton, pulsation ou minimum de hauteur. Erreur en `--matrix-error-color`. La variable `--matrix-color` de l’hôte prime sur `Color`. |
 | `SpinnerToCheck`, `ThinkingStates` | Piloter `Busy`, `Step` et `Succeeded` selon l’opération. | `Succeeded="false"` affiche la croix et `ErrorLabel`. `Busy="true"` sans `OnCancel` désactive le bouton. |
+
+## Generative UI
+
+Les composants du paquet compagnon ont leur propre schéma explicite. Le catalogue des animations reste celui du paquet principal.
+
+| Composant | Geste ou état à vérifier | Résultat attendu |
+| --- | --- | --- |
+| `GenerativeView` | Appliquer une modification JSON, puis comparer deux périodes. | Les identifiants stables conservent les composants. La comparaison apparaît et disparaît. Un document invalide conserve le dernier rendu valide. |
+| `TextBlock` | Afficher du Markdown, une balise littérale et une action. | Le gras est rendu, la balise reste du texte et seule une action autorisée répond au clic. |
+| `SummaryMetrics` | Passer de l’API aux ventes puis aux pipelines. | Les trois indicateurs suivent le scénario choisi et proviennent des données de l’hôte. |
+| `BlockList` | Imbriquer une grille et deux colonnes puis inverser leur ordre. | Les identifiants conservent les champs dans leur conteneur. |
+| `BoundControl` | Changer la plage, saisir un champ obligatoire et lancer une action. | Le tableau suit la sélection. Le premier champ invalide reçoit le focus et bloque l’action. |

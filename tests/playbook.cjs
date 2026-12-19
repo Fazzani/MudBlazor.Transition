@@ -26,7 +26,7 @@ async function checkNavigation(page) {
     const language = page.locator('.language-picker');
     await page.locator('html[lang=en]').waitFor();
     await language.getByRole('tab', { name: 'EN', selected: true }).waitFor();
-    assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Home', 'Interactions']);
+    assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Home', 'Interactions', 'Generative UI']);
     await page.getByRole('tab', { name: 'NuGet package', selected: true }).waitFor();
     const install = page.locator('#Terminal');
     assert.equal((await install.textContent()).trim(), 'dotnet add package Synker.MudMotion');
@@ -60,7 +60,7 @@ async function checkNavigation(page) {
     assert.equal(await repository.getAttribute('href'), 'https://github.com/Fazzani/Synker.MudMotion');
     assert.equal(await repository.getAttribute('target'), '_blank');
     await repository.locator('svg').waitFor();
-    assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Accueil', 'Interactions']);
+    assert.deepEqual(await nav.getByRole('tab').allTextContents(), ['Accueil', 'Interactions', 'Generative UI']);
     assert.equal(await page.locator('.interaction-sample').count(), 0);
     const nuget = page.getByRole('tab', { name: 'Paquet NuGet' });
     await page.getByRole('tab', { name: 'Paquet NuGet', selected: true }).waitFor();
@@ -342,7 +342,7 @@ async function checkReducedMotion(browser) {
 }
 
 (async () => {
-    const browser = await chromium.launch({ channel: 'chrome' });
+    const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' });
     try {
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
         page.setDefaultTimeout(8000);
@@ -361,6 +361,7 @@ async function checkReducedMotion(browser) {
         await require('./charts.cjs')(page);
         await require('./interactions.cjs')(page);
         await checkReducedMotion(browser);
+        await require('./generative.cjs')(browser, origin);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

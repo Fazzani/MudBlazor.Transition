@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageVersion>0.1.0-preview</PackageVersion>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <InformationalVersion>0.1.0-preview</InformationalVersion>
+    <Authors>Fazzani</Authors>
+    <PackageTags>blazor;mudblazor;generative-ui;a2ui;ag-ui</PackageTags>
+    <Description>Validated, streaming declarative interfaces for MudMotion and Blazor.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Fazzani/Synker.MudMotion</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Synker.MudMotion/Synker.MudMotion.csproj" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.5.2" />
+    <PackageReference Include="Markdig" Version="0.44.0" />
+    <None Include="../../docs/generative.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

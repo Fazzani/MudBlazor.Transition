@@ -1,0 +1,39 @@
+@using Markdig
+@namespace Synker.MudMotion.Generative
+@using MudBlazor
+
+@switch (Kind)
+{
+    case "Heading":
+        <MudText Typo="Typo.h5" HtmlTag="h2">@Text</MudText>
+        break;
+    case "ActionButton":
+        <MudButton Color="Color.Primary" Variant="Variant.Outlined" OnClick="OnClick">@Text</MudButton>
+        break;
+    case "Markdown":
+        <div class="generative-markdown">@((MarkupString)Markdown.ToHtml(Text, Pipeline))</div>
+        break;
+    default:
+        <MudText>@Text</MudText>
+        break;
+}
+
+@code {
+    /// <summary>Registered presentation for this text.</summary>
+    [Parameter] public string Kind { get; set; } = "Text";
+    /// <summary>Plain text, optionally containing bold spans.</summary>
+    [Parameter] public string Text { get; set; } = "";
+    /// <summary>Host-provided button callback.</summary>
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    // Raw HTML, automatic links, images and arbitrary URLs never enter the rendered document.
+    private static readonly Markdig.MarkdownPipeline Pipeline = CreatePipeline();
+
+    private static Markdig.MarkdownPipeline CreatePipeline()
+    {
+        var builder = new Markdig.MarkdownPipelineBuilder().DisableHtml();
+        builder.InlineParsers.TryRemove<Markdig.Parsers.Inlines.LinkInlineParser>();
+        builder.InlineParsers.TryRemove<Markdig.Parsers.Inlines.AutolinkInlineParser>();
+        return builder.Build();
+    }
+}

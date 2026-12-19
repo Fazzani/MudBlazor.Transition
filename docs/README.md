@@ -1,5 +1,7 @@
 # MudMotion documentation
 
+[Generative UI preview](generative.md) · Local scenarios, JSON contract, AI configuration and protocol adapters.
+
 [Back to MudMotion](../README.md)
 
 [![CI and releases](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Fazzani/Synker.MudMotion/actions/workflows/ci.yml)

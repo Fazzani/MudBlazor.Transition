@@ -18,7 +18,7 @@
 <div class="preview-shell" data-theme="@(_dark ? "dark" : "light")">
     <div class="motion-preview-controls">
         <nav aria-label="@T("Main navigation", "Navigation principale")">
-            <MotionTabs FirstTab="@T("Home", "Accueil")" SecondTab="Interactions" ActiveIndex="PageIndex" ActiveIndexChanged="Navigate" />
+            <MotionTabs FirstTab="@T("Home", "Accueil")" SecondTab="Interactions" ThirdTab="Generative UI" ActiveIndex="PageIndex" ActiveIndexChanged="Navigate" />
         </nav>
         <div class="preview-actions">
             <div class="language-picker" role="group" aria-label="@T("Language", "Langue")" title="English / Français">
@@ -40,7 +40,7 @@
 </div>
 
 @code {
-    private int PageIndex => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath == "/" ? 0 : 1;
+    private int PageIndex => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath switch { "/" => 0, "/generative" => 2, _ => 1 };
 
     protected override async Task OnInitializedAsync() =>
         _dark = await JS.InvokeAsync<bool>("previewPreferences.isDark");
@@ -60,6 +60,6 @@
 
     private void Navigate(int? index)
     {
-        if (index != PageIndex) Navigation.NavigateTo(index == 0 ? "/" : "/interactions");
+        if (index != PageIndex) Navigation.NavigateTo(index switch { 0 => "/", 2 => "/generative", _ => "/interactions" });
     }
 }

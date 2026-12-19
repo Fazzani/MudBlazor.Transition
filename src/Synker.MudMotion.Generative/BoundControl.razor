@@ -1,0 +1,72 @@
+@namespace Synker.MudMotion.Generative
+@using MudBlazor
+
+@if (Document.Blocks.FirstOrDefault(b => b.Id == Id) is { } block)
+{
+    var props = Host.Parameters(block);
+    var label = (string)props["Label"];
+    var state = Host.Read(Id);
+    var required = props.GetValueOrDefault("Required") is true;
+    <div @ref="_field" tabindex="-1" aria-invalid="@(Host.Invalid == Id ? "true" : null)" aria-label="@label" role="group">
+        @switch (block.Kind)
+        {
+            case "MudTextField":
+                <MudTextField T="string" Label="@label" Required="required" MaxLength="1024" Immediate="true"
+                              Value="@state.Text" ValueChanged="SetText" Error="@(Host.Invalid == Id)" />
+                break;
+            case "MudSelect":
+                <MudSelect T="string" Label="@label" Required="required" Value="@state.Text" ValueChanged="SetText" Error="@(Host.Invalid == Id)">
+                    @foreach (var item in (string[])props["Items"])
+                    {
+                        <MudSelectItem T="string" Value="@item">@item</MudSelectItem>
+                    }
+                </MudSelect>
+                break;
+            case "MotionCombobox":
+                <MotionCombobox TItem="string" Items="@((string[])props["Items"])" Label="@label" Required="required"
+                                Value="@state.Text" ValueChanged="SetText" />
+                break;
+            case "MotionRangePreview":
+                <MotionRangePreview Label="@label" Values="@((double[])props["Values"])" Labels="@((string[])props["Labels"])"
+                    Start="state.Start" End="@(state.End ?? int.MaxValue)"
+                    StartChanged="value => Host.Edit(Id, Host.Read(Id) with { Start = value })"
+                    EndChanged="value => Host.Edit(Id, Host.Read(Id) with { End = value })" />
+                break;
+            case "MudDataGrid":
+                var labels = (string[])props["Labels"];
+                var rows = ((double[])props["Values"]).Select((v, i) => new Row(labels[i], v)).ToArray();
+                <MudDataGrid T="Row" Items="rows" Dense="true" Hover="true">
+                    <Columns>
+                        <PropertyColumn Property="x => x.Label" Title="@MotionLanguage.T("Category", "Catégorie")" />
+                        <PropertyColumn Property="x => x.Value" Title="@label" />
+                    </Columns>
+                </MudDataGrid>
+                break;
+        }
+    </div>
+}
+
+@code {
+    /// <summary>Owner of the input state.</summary>
+    [CascadingParameter] public GenerativeView Host { get; set; } = default!;
+    /// <summary>Validated document.</summary>
+    [Parameter] public GenerativeDocument Document { get; set; } = default!;
+    /// <summary>Bound block identifier.</summary>
+    [Parameter] public string Id { get; set; } = "";
+    /// <summary>Input state revision.</summary>
+    [Parameter] public int Revision { get; set; }
+
+    private record Row(string Label, double Value);
+    private ElementReference _field;
+    private int _focused = -1;
+    private Task SetText(string? value) => Host.Edit(Id, new(value));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Host.Invalid == Id && _focused != Revision)
+        {
+            _focused = Revision;
+            await _field.FocusAsync();
+        }
+    }
+}

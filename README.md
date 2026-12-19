@@ -10,6 +10,8 @@ Animated Razor components for **MudBlazor 9** on **.NET 10**. Slide a highlight 
 
 **[Try the live examples](https://mudblazor-transition.onrender.com/interactions)** · [Documentation](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/README.md)
 
+**[Generative UI preview](https://github.com/Fazzani/Synker.MudMotion/blob/master/docs/generative.md)** · Compose validated dashboards with streaming updates, named data series and host actions. Try the three scenarios at `/generative` in the local Playground.
+
 ## Quick start
 
 In an [interactive MudBlazor app](https://mudblazor-transition.onrender.com/), install the package and add `@using Synker.MudMotion` to `_Imports.razor`.

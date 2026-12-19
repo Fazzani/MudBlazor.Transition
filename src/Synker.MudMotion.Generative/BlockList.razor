@@ -1,0 +1,90 @@
+@namespace Synker.MudMotion.Generative
+@using MudBlazor
+
+@foreach (var block in _blocks)
+{
+    if (block.Kind == "MudItem")
+    {
+        <MudItem @key="(block.Id, block.Kind)" xs="12" md="@((int)block.Parameters["md"])">@Content(block)</MudItem>
+    }
+    else
+    {
+        <div @key="(block.Id, block.Kind)" style="min-width:0">@Content(block)</div>
+    }
+}
+
+@code {
+    /// <summary>Owner of the form and action state.</summary>
+    [CascadingParameter] public GenerativeView Host { get; set; } = default!;
+    /// <summary>Validated tree.</summary>
+    [Parameter] public GenerativeDocument Document { get; set; } = default!;
+    /// <summary>Parent identifier, or null at the root.</summary>
+    [Parameter] public string? Parent { get; set; }
+    /// <summary>Input state revision.</summary>
+    [Parameter] public int Revision { get; set; }
+
+    private List<Block> _blocks = [];
+    private bool Visible(Block block) => Document.Blocks.Any(b => b.Parent == Parent && b.Id == block.Id);
+    protected override void OnParametersSet()
+    {
+        var next = Document.Blocks.Where(b => b.Parent == Parent).ToList();
+        for (var i = 0; i < _blocks.Count; i++)
+        {
+            var old = _blocks[i];
+            if (!Visible(old) && next.Count < Document.Count + Document.Catalog.MaxComponents)
+                next.Insert(Math.Min(i, next.Count), old);
+        }
+        _blocks = next;
+    }
+
+    private void Remove(Block block)
+    {
+        if (!Visible(block)) _blocks.Remove(block);
+    }
+
+    private RenderFragment Children(Block block) => @<BlockList Document="Document" Parent="@block.Id" Revision="Revision" />;
+
+    private RenderFragment Content(Block block) => @<MotionPresence Visible="@Visible(block)" AnimateOnFirstRender="true" OnExited="() => Remove(block)">
+        <div data-component="@block.Kind" data-id="@block.Id">
+            @switch (block.Kind)
+            {
+                case "MudGrid":
+                    <MudGrid>@Children(block)</MudGrid>
+                    break;
+                case "MudItem":
+                    @Children(block)
+                    break;
+                case "MudRow":
+                    <MudStack Row="true" Wrap="Wrap.Wrap">@Children(block)</MudStack>
+                    break;
+                case "MudStack":
+                    <MudStack>@Children(block)</MudStack>
+                    break;
+                case "MudCard":
+                    <MudCard><MudCardContent>@Children(block)</MudCardContent></MudCard>
+                    break;
+                case "MudPaper":
+                    <MudPaper Class="pa-4">@Children(block)</MudPaper>
+                    break;
+                default:
+                    @if (block.Component == typeof(TextBlock))
+                    {
+                        <TextBlock Kind="@block.Kind" Text="@((string)block.Parameters["text"])" OnClick="() => Host.Dispatch(block)" />
+                    }
+                    else if (block.Component == typeof(BoundControl))
+                    {
+                        <BoundControl Id="@block.Id" Document="Document" Revision="Revision" />
+                    }
+                    else
+                    {
+                        @if (typeof(MotionChartBase).IsAssignableFrom(block.Component) && block.Parameters.ContainsKey("Label"))
+                        {
+                            <div class="motion-chart-caption">@block.Parameters["Label"]</div>
+                        }
+                        <DynamicComponent Type="block.Component" Parameters="Host.Parameters(block)" />
+                    }
+                    break;
+            }
+        </div>
+    </MotionPresence>;
+}

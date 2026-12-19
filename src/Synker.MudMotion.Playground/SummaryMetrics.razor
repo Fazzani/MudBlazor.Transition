@@ -1,0 +1,17 @@
+@namespace Synker.MudMotion.Playground
+
+<dl class="gen-metrics">
+    @foreach (var metric in Metrics)
+    {
+        <div>
+            <dt>@metric.Label</dt>
+            <dd>@metric.Value <small>@metric.Unit</small></dd>
+        </div>
+    }
+</dl>
+
+@code {
+    /// <summary>Figures supplied by the host for the active period.</summary>
+    [CascadingParameter] public Metric[] Metrics { get; set; } = [];
+    public record Metric(string Label, string Value, string Unit);
+}

@@ -1,0 +1,245 @@
+@page "/generative"
+@namespace Synker.MudMotion.Playground
+@using Synker.MudMotion.Generative
+@using Microsoft.Agents.AI
+@using System.Text.Json
+@implements IDisposable
+@inject GenerativeCatalog Catalog
+@inject GenerationPolicy Policy
+@inject IServiceProvider Services
+
+<PageTitle>Generative UI · MudMotion</PageTitle>
+<main class="playbook gen">
+    <div class="page-heading">
+        <h1>Generative UI</h1>
+        <a class="examples-link" href="generative/schema.json" target="_blank" rel="noopener">@T("JSON schema", "Schéma JSON") <MudIcon Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small" /></a>
+    </div>
+    <p>@T("Pick a scenario, then ask for a chart or edit the JSON. All figures are simulated.",
+          "Choisissez un scénario, puis demandez un graphique ou modifiez le JSON. Les chiffres sont fictifs.")</p>
+    <div class="gen-choices" role="group" aria-label="@T("Scenario", "Scénario")">
+        @foreach (var example in _examples)
+        {
+            <button type="button" aria-pressed="@(example == _example ? "true" : "false")" @onclick="() => Select(example)">@example.Name</button>
+        }
+    </div>
+    <form class="gen-prompt" @onsubmit="Generate" @onsubmit:preventDefault>
+        <input aria-label="@T("Prompt", "Demande")" @bind="_prompt" maxlength="800" required disabled="@Busy" />
+        @if (Busy)
+        {
+            <MudButton Color="Color.Primary" Variant="Variant.Outlined" OnClick="Cancel">@T("Stop", "Arrêter")</MudButton>
+        }
+        else
+        {
+            <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.PlayArrow">@T("Generate", "Générer")</MudButton>
+        }
+    </form>
+    <div class="gen-mode">
+        @if (_agent != null)
+        {
+            <label><input type="checkbox" @bind="_live" @bind:after="SwitchProvider" disabled="@Busy" /> @T("Send prompt to configured model", "Envoyer la demande au modèle configuré")</label>
+        }
+        @if (!_live)
+        {
+            <span>@T("Simulation · Try “bar chart”, “line chart”, “area”, “donut” “ranking”, “compare” or “table”.", "Simulation · Essayez « barres », « courbe », « aire », « anneau » « classement », « comparer » ou « tableau ».")</span>
+        }
+    </div>
+    @if (_conversation.Prompts.Count > 0)
+    {
+        <div class="gen-history">
+            <details>
+                <summary>@T("Recent prompts", "Demandes récentes") (@_conversation.Prompts.Count)</summary>
+                <ol>@foreach (var entry in _conversation.Prompts) { <li>@entry</li> }</ol>
+            </details>
+            <MudButton Disabled="Busy" OnClick="Restart" Size="Size.Small">@T("New conversation", "Nouvelle conversation")</MudButton>
+        </div>
+    }
+    @if (_error != null)
+    {
+        <div role="alert" class="gen-error">@_error</div>
+    }
+    <div class="gen-workspace">
+        <section class="gen-panel" aria-label="@T("Preview", "Aperçu")">
+            <header>
+                <h2>@T("Preview", "Aperçu")</h2>
+                <span role="status">
+                    @if (Busy)
+                    {
+                        <ShimmerText Repeat="true">@T("Generating…", "Génération…")</ShimmerText>
+                    }
+                    else
+                    {
+                        @($"{_document.Count} {T("components", "composants")}")
+                    }
+                </span>
+            </header>
+            <div class="gen-result">
+                <CascadingValue Value="_example.Metrics">
+                    <GenerativeView @key="_session" Document="_document" Values="_fields" ValuesChanged="Edit"
+                                    OnAction="HandleAction" AuthorizeAction="Policy.AuthorizeAsync" />
+                </CascadingValue>
+                @if (Busy)
+                {
+                    <MudProgressLinear Color="Color.Tertiary" Indeterminate="true" aria-label="@T("Loading", "Chargement")" />
+                }
+            </div>
+        </section>
+        <section class="gen-panel gen-source">
+            <header>
+                <h2><label for="gen-json">JSON</label></h2>
+                <MudButton Size="Size.Small" Color="Color.Primary" OnClick="Apply" Disabled="@Busy">@T("Apply JSON", "Appliquer le JSON")</MudButton>
+            </header>
+            <textarea id="gen-json" spellcheck="false" maxlength="@Catalog.MaxBytes" readonly="@Busy" @bind="_source"></textarea>
+        </section>
+    </div>
+</main>
+
+@code {
+    private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private readonly DemoScenario[] _examples = DemoScenario.Examples();
+    private DemoScenario _example = default!;
+    private GenerativeDocument _document = default!;
+    private Dictionary<string, Series> _data = [];
+    private string _source = "", _prompt = "";
+    private string? _error;
+    private CancellationTokenSource? _run;
+    private AIAgent? _agent;
+    private bool _live;
+    private GenerativeDocument? _beforeRun;
+    private int _session;
+    private DemoConversation _conversation = default!;
+    private IReadOnlyDictionary<string, FieldValue> _fields = new Dictionary<string, FieldValue>();
+
+    private void Edit(IReadOnlyDictionary<string, FieldValue> values)
+    {
+        var next = new Dictionary<string, FieldValue>(values);
+        if (values.ContainsKey("range") && values.GetValueOrDefault("range") != _fields.GetValueOrDefault("range"))
+        {
+            var range = values["range"];
+            var labels = _example.Current.Labels;
+            next["pick"] = new(labels[Math.Clamp(range.Start, 0, labels.Length - 1)]);
+            next["search"] = new(labels[Math.Clamp(range.End ?? labels.Length - 1, 0, labels.Length - 1)]);
+        }
+        else if (values.ContainsKey("pick") || values.ContainsKey("search"))
+        {
+            var labels = _example.Current.Labels;
+            var start = Math.Max(0, Array.IndexOf(labels, values.GetValueOrDefault("pick")?.Text));
+            var end = Array.IndexOf(labels, values.GetValueOrDefault("search")?.Text);
+            next["range"] = new(null, start, end < 0 ? null : Math.Max(start, end));
+        }
+        _fields = next;
+    }
+
+    private void Restart() => Select(_example);
+    private void SwitchProvider()
+    {
+        var prompt = _prompt;
+        Restart();
+        _prompt = prompt;
+    }
+    private bool Busy => _run != null;
+
+    protected override void OnInitialized()
+    {
+        _agent = Services.GetService<AIAgent>();
+        Select(_examples[0]);
+    }
+
+    private void Select(DemoScenario example)
+    {
+        Cancel();
+        _conversation = new(Catalog, Policy);
+        _fields = new Dictionary<string, FieldValue>();
+        _session++;
+        _example = example;
+        _prompt = example.Prompt;
+        _data = new() { [example.Id] = example.Current, ["previous"] = example.Previous };
+        Show(Create(example.Components(_prompt)));
+    }
+
+    private GenerativeDocument Create(object[] components) =>
+        Catalog.Parse(JsonSerializer.Serialize(new { version = "1.0", id = _example.Id, components }), _data);
+
+    private void Show(GenerativeDocument document)
+    {
+        _document = document;
+        _source = JsonSerializer.Serialize(JsonSerializer.Deserialize<JsonElement>(document.Json), Pretty);
+        _error = null;
+    }
+
+    private void Apply()
+    {
+        try
+        {
+            var next = Catalog.Parse(_source, _data);
+            if (next.Id != _document.Id) { _fields = new Dictionary<string, FieldValue>(); _conversation.Reset(); }
+            Show(next);
+        }
+        catch (FormatException ex) { _error = ex.Message; }
+    }
+
+    private async Task Generate()
+    {
+        if (Busy || string.IsNullOrWhiteSpace(_prompt)) return;
+        using var run = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        _run = run;
+        _beforeRun = _document;
+        _error = null;
+        try
+        {
+            await _conversation.RunAsync(_example, _prompt, _live ? _agent : null, _document, _data, next =>
+            {
+                if (_run != run) return;
+                Show(next);
+                StateHasChanged();
+            }, run.Token);
+            if (_run == run) _prompt = _prompt.Trim();
+        }
+        catch (Exception ex)
+        {
+            if (_run != run) return;
+            if (_beforeRun != null) Show(_beforeRun);
+            _error = ex is FormatException ? ex.Message : T("Generation failed, timed out or reached its quota.",
+                "Échec de la génération, délai ou quota dépassé.");
+        }
+        finally
+        {
+            if (_run == run)
+            {
+                _run = null;
+                _beforeRun = null;
+            }
+        }
+    }
+
+    private void HandleAction(GenerativeAction action)
+    {
+        if (Busy || action.Name != "compare") return;
+        try
+        {
+            var active = _document.Contains("prior");
+            var chart = _document.GetComponentType("chart");
+            var toggle = active ? """{"op":"remove","id":"prior"}""" :
+                JsonSerializer.Serialize(new { op = "add", component = new {
+                    id = "prior", type = chart is "MotionBarChart" or "MotionLineChart" or "MotionAreaChart"
+                        or "MotionDonutChart" or "MotionRankingChart" ? chart : _example.Chart,
+                    props = new { Label = T("Last week · ", "Semaine précédente · ") + _example.Label, Color = "Primary" },
+                    data = new { Values = "previous", Labels = "previous" }
+                }});
+            var changed = Catalog.Apply(_document, toggle, _data);
+            var text = active ? T("Compare with last week", "Comparer à la semaine précédente") : T("Hide comparison", "Masquer la comparaison");
+            Show(Catalog.Apply(changed, JsonSerializer.Serialize(new { op = "update", id = action.Id, props = new { text } }), _data));
+        }
+        catch (FormatException ex) { _error = ex.Message; }
+    }
+
+    private void Cancel()
+    {
+        var running = _run;
+        _run = null;
+        running?.Cancel();
+        if (_beforeRun != null) Show(_beforeRun);
+        _beforeRun = null;
+    }
+
+    public void Dispose() => Cancel();
+}

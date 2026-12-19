@@ -1,0 +1,98 @@
+@namespace Synker.MudMotion.Generative
+
+<CascadingValue Value="this" IsFixed="true">
+    <BlockList @key="Document.Id" Document="Document" Revision="_revision" />
+    @if (_error != null)
+    {
+        <div role="alert">@_error</div>
+    }
+</CascadingValue>
+
+@code {
+    /// <summary>A validated document, including its resolved host data.</summary>
+    [Parameter, EditorRequired] public GenerativeDocument Document { get; set; } = default!;
+    /// <summary>Dispatches a validated action after explicit user interaction.</summary>
+    [Parameter] public EventCallback<GenerativeAction> OnAction { get; set; }
+    /// <summary>Optional server-side policy. Check authorization again in the business handler.</summary>
+    [Parameter] public Func<GenerativeAction, Task<bool>>? AuthorizeAction { get; set; }
+    /// <summary>Controlled input and range state keyed by component identifier.</summary>
+    [Parameter] public IReadOnlyDictionary<string, FieldValue>? Values { get; set; }
+    /// <summary>Receives a new immutable snapshot after a user edit.</summary>
+    [Parameter] public EventCallback<IReadOnlyDictionary<string, FieldValue>> ValuesChanged { get; set; }
+
+    private Dictionary<string, FieldValue> _state = [];
+    private GenerativeDocument? _previous;
+    private string? _error;
+    private bool _dispatching;
+    private int _revision;
+    internal string? Invalid { get; private set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_previous != Document) ClearError();
+        if (Values != null) _state = new(Values);
+        else if (_previous?.Id != Document.Id) _state.Clear();
+        foreach (var id in _state.Keys.ToArray())
+        {
+            if (!Document.Contains(id) || Values == null && _previous?.GetComponentType(id) != Document.GetComponentType(id))
+                _state.Remove(id);
+        }
+        _previous = Document;
+        _revision++;
+    }
+
+    private void ClearError() { Invalid = null; _error = null; }
+    internal FieldValue Read(string id) => _state.GetValueOrDefault(id) ?? new();
+
+    internal async Task Edit(string id, FieldValue value)
+    {
+        if (!Document.Contains(id)) return;
+        _state[id] = value;
+        ClearError();
+        _revision++;
+        StateHasChanged();
+        await ValuesChanged.InvokeAsync(new Dictionary<string, FieldValue>(_state).AsReadOnly());
+    }
+
+    internal Dictionary<string, object> Parameters(Block block)
+    {
+        var parameters = block.Parameters;
+        if (block.SeriesKey == null || block.Kind == "MotionRangePreview") return parameters;
+        var range = Document.Blocks.FirstOrDefault(b => b.Kind == "MotionRangePreview" && b.SeriesKey == block.SeriesKey);
+        if (range == null) return parameters;
+        var values = (double[])parameters["Values"];
+        var labels = (string[])parameters["Labels"];
+        var selection = Read(range.Id);
+        var start = Math.Clamp(selection.Start, 0, values.Length - 1);
+        var end = Math.Clamp(selection.End ?? values.Length - 1, start, values.Length - 1);
+        return new(parameters) { ["Values"] = values[start..(end + 1)], ["Labels"] = labels[start..(end + 1)] };
+    }
+
+    internal async Task Dispatch(Block block)
+    {
+        if (_dispatching || block.Action == null || !Document.Blocks.Contains(block)) return;
+        ClearError();
+        foreach (var field in Document.Blocks.Where(b => b.Parameters.ContainsKey("Required") && b.Component == typeof(BoundControl)))
+        {
+            var text = Read(field.Id).Text;
+            if ((bool)field.Parameters["Required"] && string.IsNullOrWhiteSpace(text) || text?.Length > 1024 ||
+                !string.IsNullOrEmpty(text) && field.Parameters.TryGetValue("Items", out var items) && !((string[])items).Contains(text))
+            {
+                Invalid = field.Id;
+                _error = MotionLanguage.T("Check the field", "Vérifiez le champ") + " " + field.Parameters["Label"];
+                _revision++;
+                StateHasChanged();
+                return;
+            }
+        }
+        var action = new GenerativeAction(block.Id, block.Action);
+        _dispatching = true;
+        try
+        {
+            if (AuthorizeAction != null && !await AuthorizeAction(action))
+                _error = MotionLanguage.T("Action denied.", "Action refusée.");
+            else if (Document.Blocks.Contains(block)) await OnAction.InvokeAsync(action);
+        }
+        finally { _dispatching = false; StateHasChanged(); }
+    }
+}

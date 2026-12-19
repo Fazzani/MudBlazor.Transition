@@ -2,6 +2,7 @@
 !src/
 !src/**
 !README.md
+!docs/generative.md
 !LICENSE
 **/bin/
 **/obj/
