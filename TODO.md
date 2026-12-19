@@ -34,7 +34,7 @@ Le [guide développeur](docs/generative.md) décrit les contrats et la configura
 ## P3 — Livraison
 
 - [x] Relire les API, mettre à jour le guide, compiler et empaqueter la preview.
-- [ ] Commit et push GitHub.
+- [x] Commit et push GitHub sur master (a23fbd1 et 88e263d).
 - [ ] Publication NuGet de Synker.MudMotion.Generative 0.1.0-preview.
 - [ ] Déploiement permanent de la démo publique sur /generative.
 
